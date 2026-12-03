@@ -34,8 +34,6 @@ const EFFICIENCY_ESTIMATOR_VERSION: &str = "efficiency_estimator_version";
 const SCREENSHOT_BASELINE_WIDTH: &str = "screenshot_baseline_width";
 const SCREENSHOT_BASELINE_HEIGHT: &str = "screenshot_baseline_height";
 const SCREENSHOT_TOKENS_PER_DISPATCH: &str = "screenshot_tokens_per_dispatch";
-const PHASE: &str = "phase";
-const VIA: &str = "via";
 const DAY: &str = "day";
 const TOTAL_CALLS: &str = "total_calls";
 const ERROR_CALLS: &str = "error_calls";
@@ -58,8 +56,6 @@ const STEP_COUNT_BUCKET: &str = "step_count_bucket";
 const REASON: &str = "reason";
 const STATUS: &str = "status";
 const RUNS_SINCE_VERIFIED: &str = "runs_since_verified";
-const ON: &str = "on";
-const TRIAL: &str = "trial";
 
 pub(crate) const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 
@@ -124,10 +120,6 @@ pub(crate) const RUN_REFUSAL_VALUES: [&str; 7] = [
     "ultrafast_off",
 ];
 
-/// Why ultrafast turned on or off on this computer.
-pub(crate) const ULTRAFAST_CHANGE_REASON_VALUES: [&str; 4] =
-    ["plan_added", "plan_ended", "unpaid", "hosted"];
-
 /// Where a skill's fast flow stopped running.
 pub(crate) const PAUSED_FLOW_STATUS_VALUES: [&str; 2] = ["broken", "off"];
 
@@ -158,12 +150,6 @@ pub fn step_count_bucket(steps: usize) -> &'static str {
         _ => "over_7",
     }
 }
-
-/// Where neo was when the person reached into a held page.
-pub(crate) const HOLD_PHASE_VALUES: [&str; 2] = ["working", "between"];
-
-/// How the person took a held page over.
-pub(crate) const TAKE_OVER_VIA_VALUES: [&str; 2] = ["button", "esc"];
 
 /// Fixed set of task kinds the agent may declare. Only these tokens leave the
 /// machine; the free-form session name never does. An unrecognized value is
@@ -199,9 +185,6 @@ enum PropertyKind {
     Boolean,
     RunRefusal,
     PausedFlowStatus,
-    UltrafastChangeReason,
-    HoldPhase,
-    TakeOverVia,
     ToolName,
     UnsignedInteger,
     SignedInteger,
@@ -268,11 +251,6 @@ impl PropertyDefinition {
             PropertyKind::Boolean => value.as_bool().map(Value::Bool),
             PropertyKind::RunRefusal => normalize_token(value, &RUN_REFUSAL_VALUES),
             PropertyKind::PausedFlowStatus => normalize_token(value, &PAUSED_FLOW_STATUS_VALUES),
-            PropertyKind::UltrafastChangeReason => {
-                normalize_token(value, &ULTRAFAST_CHANGE_REASON_VALUES)
-            }
-            PropertyKind::HoldPhase => normalize_token(value, &HOLD_PHASE_VALUES),
-            PropertyKind::TakeOverVia => normalize_token(value, &TAKE_OVER_VIA_VALUES),
             PropertyKind::ToolName => {
                 let raw = value.as_str()?;
                 is_reported_tool(raw).then(|| Value::String(raw.to_string()))
@@ -354,14 +332,13 @@ fn normalize_token(value: &Value, accepted: &[&str]) -> Option<Value> {
 
 /// Tools the server registers next to the shared browser catalog. Usage reports keep their names;
 /// anything else is dropped or reported as `other`.
-const SERVER_TOOL_NAMES: [&str; 7] = [
+const SERVER_TOOL_NAMES: [&str; 6] = [
     "save_skill",
     "mark_skill_run",
     "run_skill",
     "request_human_help",
     "await_human_help",
     "solve_captcha",
-    "pursue",
 ];
 
 fn is_reported_tool(name: &str) -> bool {
@@ -517,28 +494,6 @@ pub const AGENT_SESSION_EFFICIENCY_COMPUTED: EventDefinition = EventDefinition::
     ],
 );
 
-pub const PAGE_HOLD_STARTED: EventDefinition = EventDefinition::new(
-    "page_hold_started",
-    &[PropertyDefinition::new(
-        CLIENT_NAME,
-        PropertyKind::ClientName,
-    )],
-);
-pub const PAGE_REACH_IN: EventDefinition = EventDefinition::new(
-    "page_reach_in",
-    &[
-        PropertyDefinition::new(CLIENT_NAME, PropertyKind::ClientName),
-        PropertyDefinition::new(PHASE, PropertyKind::HoldPhase),
-    ],
-);
-pub const PAGE_TAKEN_OVER: EventDefinition = EventDefinition::new(
-    "page_taken_over",
-    &[
-        PropertyDefinition::new(CLIENT_NAME, PropertyKind::ClientName),
-        PropertyDefinition::new(VIA, PropertyKind::TakeOverVia),
-    ],
-);
-
 /// One per install and finished UTC day: how many tool calls it made, by tool and by client.
 pub const TOOL_CALLS_DAILY: EventDefinition = EventDefinition::new(
     "tool_calls_daily",
@@ -623,17 +578,7 @@ pub const SKILL_FLOW_PAUSED: EventDefinition = EventDefinition::new(
     ],
 );
 
-/// Ultrafast turned on or off on this computer as its plan changed.
-pub const ULTRAFAST_STATE_CHANGED: EventDefinition = EventDefinition::new(
-    "ultrafast_state_changed",
-    &[
-        PropertyDefinition::new(ON, PropertyKind::Boolean),
-        PropertyDefinition::new(REASON, PropertyKind::UltrafastChangeReason),
-        PropertyDefinition::optional(TRIAL, PropertyKind::Boolean),
-    ],
-);
-
-pub const ALL: [EventDefinition; 20] = [
+pub const ALL: [EventDefinition; 16] = [
     SERVER_STARTED,
     AGENT_SESSION_STARTED,
     AGENT_SESSION_TASK_DECLARED,
@@ -642,9 +587,6 @@ pub const ALL: [EventDefinition; 20] = [
     HARNESS_DISCONNECTED,
     AGENT_SESSION_TOOL_USAGE,
     AGENT_SESSION_EFFICIENCY_COMPUTED,
-    PAGE_HOLD_STARTED,
-    PAGE_REACH_IN,
-    PAGE_TAKEN_OVER,
     TOOL_CALLS_DAILY,
     SKILL_FIRST_RUN,
     SKILL_FLOW_VERIFIED,
@@ -653,7 +595,6 @@ pub const ALL: [EventDefinition; 20] = [
     RUN_SKILL_REFUSED,
     SKILL_FLOW_REPAIRED,
     SKILL_FLOW_PAUSED,
-    ULTRAFAST_STATE_CHANGED,
 ];
 
 pub(crate) fn by_wire_name(name: &str) -> Option<EventDefinition> {
@@ -704,18 +645,8 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn page_hold_tokens_are_fixed_sets() {
-        let via = PropertyDefinition::new(VIA, PropertyKind::TakeOverVia);
-        assert_eq!(via.normalize(&json!("esc")), Some(json!("esc")));
-        assert_eq!(via.normalize(&json!("keyboard")), None);
-        let phase = PropertyDefinition::new(PHASE, PropertyKind::HoldPhase);
-        assert_eq!(phase.normalize(&json!("between")), Some(json!("between")));
-        assert_eq!(phase.normalize(&json!("person")), None);
-    }
-
-    #[test]
     fn catalog_pins_wire_names_and_required_properties() {
-        assert_eq!(ALL.len(), 20);
+        assert_eq!(ALL.len(), 16);
         assert_eq!(
             ALL.map(EventDefinition::name),
             [
@@ -727,9 +658,6 @@ mod tests {
                 HARNESS_DISCONNECTED.name(),
                 AGENT_SESSION_TOOL_USAGE.name(),
                 AGENT_SESSION_EFFICIENCY_COMPUTED.name(),
-                PAGE_HOLD_STARTED.name(),
-                PAGE_REACH_IN.name(),
-                PAGE_TAKEN_OVER.name(),
                 TOOL_CALLS_DAILY.name(),
                 SKILL_FIRST_RUN.name(),
                 SKILL_FLOW_VERIFIED.name(),
@@ -738,12 +666,7 @@ mod tests {
                 RUN_SKILL_REFUSED.name(),
                 SKILL_FLOW_REPAIRED.name(),
                 SKILL_FLOW_PAUSED.name(),
-                ULTRAFAST_STATE_CHANGED.name(),
             ]
-        );
-        assert_eq!(
-            ULTRAFAST_STATE_CHANGED.property_names(),
-            vec!["on", "reason", "trial"]
         );
         assert_eq!(
             RUN_SKILL_REFUSED.property_names(),
@@ -789,8 +712,6 @@ mod tests {
                 "by_client",
             ]
         );
-        assert_eq!(PAGE_TAKEN_OVER.property_names(), vec!["client_name", "via"]);
-        assert_eq!(PAGE_REACH_IN.property_names(), vec!["client_name", "phase"]);
         assert_eq!(
             AGENT_SESSION_TASK_DECLARED.property_names(),
             vec!["task_category", "client_name", "task_summary"]
@@ -953,27 +874,6 @@ mod tests {
                 "status": "degraded",
                 "runs_since_verified": 4,
             })),
-            None
-        );
-    }
-
-    #[test]
-    fn ultrafast_state_changes_carry_trial_only_when_known() {
-        assert_eq!(
-            ULTRAFAST_STATE_CHANGED.sanitize(&json!({
-                "on": true,
-                "reason": "plan_added",
-                "trial": true,
-                "licence_key": "private",
-            })),
-            Some(json!({ "on": true, "reason": "plan_added", "trial": true }))
-        );
-        assert_eq!(
-            ULTRAFAST_STATE_CHANGED.sanitize(&json!({ "on": false, "reason": "unpaid" })),
-            Some(json!({ "on": false, "reason": "unpaid" }))
-        );
-        assert_eq!(
-            ULTRAFAST_STATE_CHANGED.sanitize(&json!({ "on": "yes", "reason": "plan_added" })),
             None
         );
     }
@@ -1467,13 +1367,13 @@ mod tests {
     }
 
     #[test]
-    fn daily_tool_calls_keep_pursue_named_and_unknown_tools_bucketed() {
+    fn daily_tool_calls_keep_server_tools_named_and_unknown_tools_bucketed() {
         let sanitized = TOOL_CALLS_DAILY.sanitize(&json!({
             "day": "2026-11-10",
             "total_calls": 3,
             "error_calls": 0,
             "distinct_tools": 2,
-            "by_tool": { "pursue": 2, "unknown_tool": 1 },
+            "by_tool": { "run_skill": 2, "unknown_tool": 1 },
             "by_client": { "Codex": 3 }
         }));
         assert_eq!(
@@ -1483,7 +1383,7 @@ mod tests {
                 "total_calls": 3,
                 "error_calls": 0,
                 "distinct_tools": 2,
-                "by_tool": { "pursue": 2, "other": 1 },
+                "by_tool": { "run_skill": 2, "other": 1 },
                 "by_client": { "codex": 3 }
             }))
         );

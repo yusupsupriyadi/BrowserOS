@@ -31,7 +31,7 @@ export function UseSkill({
 }: {
   name: string
   agents: readonly Harness[]
-  /** A quiet note under the paste line, such as the free plan's speed nudge. */
+  /** A quiet note under the paste line. */
   children?: ReactNode
 }) {
   const { copied, copy } = useCopyText()

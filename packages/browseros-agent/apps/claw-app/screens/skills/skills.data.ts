@@ -14,16 +14,12 @@ import {
   isUserFacingHarness,
 } from '@/components/harness/harness.types'
 import { useConnections } from '@/modules/api/connections.hooks'
-import { usePlan } from '@/modules/api/plan.hooks'
 import { useSkills } from '@/modules/api/skills.hooks'
-import { showsUltrafastNudge } from '@/modules/plan/plan.helpers'
 
 export interface SkillsScreenData {
   skills: Skill[]
   /** Every connected agent, in the usual order; each card narrows it to the skill's own. */
   connected: Harness[]
-  /** A free plan where ultrafast is on sale hears that ultrafast runs skills in seconds. */
-  nudge: boolean
   isLoading: boolean
   isError: boolean
 }
@@ -31,7 +27,6 @@ export interface SkillsScreenData {
 export function useSkillsScreenData(): SkillsScreenData {
   const query = useSkills()
   const connections = useConnections()
-  const plan = usePlan()
   const skills = query.data?.items ?? []
   const connected = (connections.data?.items ?? [])
     .filter((c) => c.installed && isUserFacingHarness(c.harness))
@@ -39,7 +34,6 @@ export function useSkillsScreenData(): SkillsScreenData {
   return {
     skills,
     connected: HARNESSES.filter((harness) => connected.includes(harness)),
-    nudge: showsUltrafastNudge(plan.data),
     isLoading: query.isPending,
     isError: query.isError,
   }

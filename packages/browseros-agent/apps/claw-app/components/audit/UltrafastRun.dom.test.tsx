@@ -175,61 +175,6 @@ describe('ultrafast run', () => {
   })
 })
 
-/** The recorded Google Flights task: pursue handed back after two clicks and typing. */
-const flights = {
-  outcome: 'handed_back',
-  durationMs: 5_662,
-  steps: [
-    { action: 'click' },
-    { action: 'click' },
-    { action: 'type', text: 'Singapore' },
-  ],
-} as const satisfies NonNullable<SessionSummary['pursue']>
-
-/** The recorded amazon.in task: pursue finished after typing and pressing Enter. */
-const colgate = {
-  outcome: 'completed',
-  durationMs: 7_317,
-  steps: [
-    { action: 'type', text: 'colgate toothpaste' },
-    { action: 'press', text: 'Enter' },
-  ],
-} as const satisfies NonNullable<SessionSummary['pursue']>
-
-describe('a task neo drove with pursue', () => {
-  it('says how many steps neo did and who it handed the page back to', async () => {
-    const task = session({ ultrafast: undefined, pursue: flights })
-    await render(<TaskRow task={task} now={Date.now()} />)
-    expect(text()).toContain('neo did 3 steps in 6 sec, then handed back')
-    await render(<TaskPageHeader session={task} />)
-    expect(text()).toContain(
-      'ultrafastneo did 3 steps in 6 sec, then handed the page back to Claude.',
-    )
-    expect(text()).not.toContain('tokens saved')
-  })
-
-  it('says neo finished on its own, and how many steps it took', async () => {
-    const task = session({ ultrafast: undefined, pursue: colgate })
-    await render(<TaskRow task={task} now={Date.now()} />)
-    expect(text()).toContain('neo finished it in 7 sec')
-    await render(<TaskPageHeader session={task} />)
-    expect(text()).toContain('neo finished the task on its own in 7 sec.')
-    expect(text()).toContain('2steps by neo')
-  })
-
-  it('adds pages and tokens on the task page once neo counted them', async () => {
-    const task = session({
-      pursue: flights,
-      ultrafast: { durationMs: 5_662, pagesRead: 4, tokensSaved: 12_310 },
-    })
-    await render(<TaskPageHeader session={task} />)
-    expect(text()).toContain('then handed the page back to Claude.')
-    expect(text()).toContain('12ktokens saved')
-    expect(text()).toContain('4pages read')
-    expect(text()).not.toContain('steps by neo')
-  })
-})
-
 describe('ultrafast on task rows', () => {
   const edges = () =>
     [...body.querySelectorAll('[data-task-row] *')].filter((node) =>
@@ -240,17 +185,6 @@ describe('ultrafast on task rows', () => {
     await render(<TaskRow task={session()} now={Date.now()} />)
     expect(text()).toContain('ultrafastneo ran it in 15 sec')
     expect(text()).not.toContain('ultrafast ·')
-    expect(edges()).toBe(0)
-  })
-
-  it('writes the line on a pursue row the same way', async () => {
-    await render(
-      <TaskRow
-        task={session({ ultrafast: undefined, pursue: flights })}
-        now={Date.now()}
-      />,
-    )
-    expect(text()).toContain('neo did 3 steps')
     expect(edges()).toBe(0)
   })
 

@@ -5,7 +5,7 @@ use tokio::sync::watch;
 
 pub struct UltrafastSwitch {
     on: watch::Sender<bool>,
-    /// Debug builds can pin it on for the MCP conformance suite; the plan then never turns it off.
+    /// Debug builds can pin it on for the MCP conformance suite; startup then never turns it off.
     pinned: std::sync::atomic::AtomicBool,
 }
 
@@ -34,7 +34,7 @@ impl UltrafastSwitch {
         })
     }
 
-    /// Keeps it on whatever the plan says.
+    /// Keeps it on, even where startup would turn it off.
     pub fn pin_on(&self) {
         self.pinned
             .store(true, std::sync::atomic::Ordering::Relaxed);

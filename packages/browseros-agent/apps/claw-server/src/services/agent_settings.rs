@@ -33,14 +33,12 @@ impl HumanHelp {
     }
 }
 
-/// The file's shape. A missing key keeps human help, the cleanup tip and the working overlay on,
-/// so `{}` changes nothing.
+/// The file's shape. A missing key keeps human help and the cleanup tip on, so `{}` changes nothing.
 #[derive(Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 struct SettingsFile {
     human_help_enabled: bool,
     task_cleanup_tip_enabled: bool,
-    working_overlay_enabled: bool,
 }
 
 impl Default for SettingsFile {
@@ -48,7 +46,6 @@ impl Default for SettingsFile {
         Self {
             human_help_enabled: true,
             task_cleanup_tip_enabled: true,
-            working_overlay_enabled: true,
         }
     }
 }
@@ -58,14 +55,12 @@ impl Default for SettingsFile {
 pub struct AgentSettingsUpdate {
     pub human_help: Option<HumanHelp>,
     pub task_cleanup_tip_enabled: Option<bool>,
-    pub working_overlay_enabled: Option<bool>,
 }
 
 pub struct AgentSettingsStore {
     files: JsonStore,
     human_help_enabled: AtomicBool,
     task_cleanup_tip_enabled: AtomicBool,
-    working_overlay_enabled: AtomicBool,
     /// Serializes saves, so the file and the live value never disagree.
     writes: Mutex<()>,
 }
@@ -84,7 +79,6 @@ impl AgentSettingsStore {
             files,
             human_help_enabled: AtomicBool::new(settings.human_help_enabled),
             task_cleanup_tip_enabled: AtomicBool::new(settings.task_cleanup_tip_enabled),
-            working_overlay_enabled: AtomicBool::new(settings.working_overlay_enabled),
             writes: Mutex::new(()),
         }
     }
@@ -97,13 +91,6 @@ impl AgentSettingsStore {
     #[must_use]
     pub fn task_cleanup_tip_enabled(&self) -> bool {
         self.task_cleanup_tip_enabled.load(Ordering::Acquire)
-    }
-
-    /// Whether pages neo acts on show the working overlay. The server's rollout switch gates it
-    /// too; this is the person's own off switch.
-    #[must_use]
-    pub fn working_overlay_enabled(&self) -> bool {
-        self.working_overlay_enabled.load(Ordering::Acquire)
     }
 
     /// Saves first and only then updates the live value, so a failed save changes nothing.
@@ -123,17 +110,12 @@ impl AgentSettingsStore {
             task_cleanup_tip_enabled: update
                 .task_cleanup_tip_enabled
                 .unwrap_or_else(|| self.task_cleanup_tip_enabled()),
-            working_overlay_enabled: update
-                .working_overlay_enabled
-                .unwrap_or_else(|| self.working_overlay_enabled()),
         };
         self.files.write_json(AGENT_SETTINGS_FILE, &file).await?;
         self.human_help_enabled
             .store(human_help.is_enabled(), Ordering::Release);
         self.task_cleanup_tip_enabled
             .store(file.task_cleanup_tip_enabled, Ordering::Release);
-        self.working_overlay_enabled
-            .store(file.working_overlay_enabled, Ordering::Release);
         Ok(())
     }
 }

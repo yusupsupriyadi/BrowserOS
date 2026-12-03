@@ -17,7 +17,6 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { NavLink } from 'react-router'
-import { UltrafastWordmark } from '@/components/audit/UltrafastMarks'
 import { CopyButton } from '@/components/copy/CopyButton'
 import { useCopyText } from '@/components/copy/copy.hooks'
 import { Favicon } from '@/components/favicon/Favicon'
@@ -35,7 +34,6 @@ import {
   CopyCueContent,
   SkillPhrase,
 } from '@/components/skills/SkillPhrase'
-import { UltrafastNudge } from '@/components/skills/UltrafastNudge'
 import { UltrafastState } from '@/components/skills/UltrafastState'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -61,7 +59,7 @@ const SEARCH_FROM = 6
 
 /** Things you ask for often, as cards: a click copies the phrase that runs one again. */
 export function Skills() {
-  const { skills, connected, nudge, isLoading, isError } = useSkillsScreenData()
+  const { skills, connected, isLoading, isError } = useSkillsScreenData()
   const [creating, setCreating] = useState(false)
   const [query, setQuery] = useState('')
   useUpgradeToasts(skills)
@@ -91,13 +89,6 @@ export function Skills() {
           )
         }
       />
-
-      {nudge ? (
-        <UltrafastNudge surface="skills_list" className="-mt-2">
-          Your skills run at normal speed. With <UltrafastWordmark />, neo runs
-          them in seconds.
-        </UltrafastNudge>
-      ) : null}
 
       {isError ? (
         <ErrorCard />

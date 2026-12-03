@@ -9,8 +9,8 @@ pub(super) mod surface;
 
 use super::{
     AGENT_NAME_ARG, AGENT_NAME_ARG_DESCRIPTION, AGENT_NAME_TASK_SENTENCE, AWAIT_HELP_TOOL_NAME,
-    ClawMcpService, PURSUE_TOOL_NAME, REQUEST_HELP_TOOL_NAME, TOOL_LIST_WATCH_LIVENESS,
-    await_help_tool, pursue, request_help_tool, session_handle, tab_grouping,
+    ClawMcpService, REQUEST_HELP_TOOL_NAME, TOOL_LIST_WATCH_LIVENESS, await_help_tool,
+    request_help_tool, session_handle, tab_grouping,
 };
 use crate::{
     AppState,
@@ -20,7 +20,7 @@ use rmcp::{
     model::{CallToolRequestParams, CallToolResult, ContentBlock, Tool},
     service::{Peer, RoleServer},
 };
-use serde_json::{Value, json};
+use serde_json::json;
 use std::{future::pending, sync::Arc};
 use surface::{Admission, Surface};
 use tokio::sync::watch;
@@ -30,12 +30,7 @@ pub(in crate::api::mcp::service) const REQUEST_HELP_DESCRIPTION: &str = "Ask a h
 const AGENT_NAME_TASK_SENTENCE_PLAYWRIGHT: &str =
     "Name your task with neo.createTask(name) in run.";
 
-const TOOLS: [&str; 4] = [
-    "run",
-    REQUEST_HELP_TOOL_NAME,
-    AWAIT_HELP_TOOL_NAME,
-    PURSUE_TOOL_NAME,
-];
+const TOOLS: [&str; 3] = ["run", REQUEST_HELP_TOOL_NAME, AWAIT_HELP_TOOL_NAME];
 
 /// Offers the SDK run and the host tools that understand native tab ids.
 pub(super) struct Playwright {
@@ -114,16 +109,10 @@ impl Playwright {
         let tool = match name {
             "run" => {
                 let snapshot = host.state.neo.tool_snapshot();
-                let run = Tool::new("run", snapshot.description, snapshot.input_schema);
-                if surface.listed(PURSUE_TOOL_NAME) {
-                    pursue::with_pursue_first(run)
-                } else {
-                    run
-                }
+                Tool::new("run", snapshot.description, snapshot.input_schema)
             }
             REQUEST_HELP_TOOL_NAME => self.request_help_tool.clone(),
             AWAIT_HELP_TOOL_NAME => self.await_help_tool.clone(),
-            PURSUE_TOOL_NAME => playwright_pursue_tool(),
             _ => return None,
         };
         Some(session_handle::offer_described(tool, SESSION_DESCRIPTION))
@@ -135,10 +124,6 @@ impl Playwright {
             Admission::Call => Admitted::Shared,
             Admission::Refuse(message) => {
                 Admitted::Reply(CallToolResult::error(vec![ContentBlock::text(message)]))
-            }
-            Admission::PursueHandback => {
-                let args = Value::Object(request.arguments.clone().unwrap_or_default());
-                Admitted::Reply(surface::gate_off(&args).into_call_tool_result())
             }
         }
     }
@@ -167,18 +152,6 @@ impl Playwright {
             }
         });
     }
-}
-
-fn playwright_pursue_tool() -> Tool {
-    let mut tool = pursue::pursue_tool();
-    Arc::make_mut(&mut tool.input_schema)["properties"]["page"]["description"] = json!(
-        "The native tab id from page.tabId in a run script. The returned page uses this same id."
-    );
-    if let Some(schema) = &mut tool.output_schema {
-        Arc::make_mut(schema)["properties"]["pagesRead"]["description"] =
-            json!("Page states inspected by neo without sending their contents to you.");
-    }
-    tool
 }
 
 /// Advertise definition changes on both MCP transports. Readiness changes alone need no notice.

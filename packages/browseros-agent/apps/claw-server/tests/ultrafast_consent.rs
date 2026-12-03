@@ -1,8 +1,5 @@
 //! Whether a skill that changes something runs with the user's agent or without it, as the Skills
-//! page sees it over HTTP, and how the plan turns ultrafast skills on and locks the choice.
-
-#[path = "support/fake_gateway.rs"]
-mod fake_gateway;
+//! page sees it over HTTP. A local server turns ultrafast on at startup.
 
 use axum::{
     Router,
@@ -13,7 +10,6 @@ use claw_server::{
     AppState, build_router,
     config::Config,
     services::{
-        billing::Billing,
         flow::{
             self, FlowStatus,
             store::{Effects, FlowDoc, FlowMeta, FlowStep},
@@ -21,11 +17,9 @@ use claw_server::{
         skills::{CreateSkill, SkillOrigin},
     },
 };
-use fake_gateway::FakeGateway;
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::{path::Path, sync::Arc, time::Duration};
 use tempfile::TempDir;
-use tokio_util::sync::CancellationToken;
 use tower::ServiceExt;
 
 const SKILL: &str = "neo-shop-add";
@@ -33,7 +27,7 @@ const SKILL: &str = "neo-shop-add";
 struct App {
     state: AppState,
     router: Router,
-    dir: TempDir,
+    _dir: TempDir,
 }
 
 impl App {
@@ -72,10 +66,6 @@ impl App {
         assert_eq!(status, StatusCode::OK, "{detail}");
         Ok(detail["skill"]["ultrafast"].clone())
     }
-
-    fn rebuild(&mut self) {
-        self.router = build_router(self.state.clone());
-    }
 }
 
 fn config_for(dir: &Path) -> Arc<Config> {
@@ -99,19 +89,15 @@ fn config_for(dir: &Path) -> Arc<Config> {
     })
 }
 
-async fn app(ultrafast: bool, gateway: Option<&FakeGateway>) -> anyhow::Result<App> {
+async fn app() -> anyhow::Result<App> {
     let dir = tempfile::tempdir()?;
-    let state = AppState::new_with_home_and_billing(
-        config_for(dir.path()),
-        dir.path().join("home"),
-        gateway.map(FakeGateway::config).transpose()?,
-    )
-    .await?;
-    state.ultrafast.set(ultrafast);
+    let state = AppState::new_with_home(config_for(dir.path()), dir.path().join("home")).await?;
+    // The runtime does this once at startup; tests take the same path.
+    state.start_ultrafast().await;
     Ok(App {
         router: build_router(state.clone()),
         state,
-        dir,
+        _dir: dir,
     })
 }
 
@@ -171,11 +157,11 @@ const ADD_TO_CART: &str = "async (s) => { await s.page.click({ name: 'Add to car
 #[tokio::test]
 async fn a_write_skill_runs_with_the_agent_until_the_user_chooses_for_its_click()
 -> anyhow::Result<()> {
-    let app = app(true, None).await?;
+    let app = app().await?;
     write_skill(&app.state, "Add it to the cart.", ADD_TO_CART).await?;
 
     let ultrafast = app.runs().await?;
-    assert_eq!(ultrafast["locked"], false);
+    assert!(ultrafast.get("locked").is_none(), "{ultrafast}");
     assert_eq!(ultrafast["writeApproved"], false);
     let runs = &ultrafast["runs"];
     assert_eq!(runs["mode"], "with_agent", "{ultrafast}");
@@ -253,7 +239,7 @@ async fn a_write_skill_runs_with_the_agent_until_the_user_chooses_for_its_click(
 
 #[tokio::test]
 async fn a_skill_that_places_an_order_always_runs_with_the_agent() -> anyhow::Result<()> {
-    let app = app(true, None).await?;
+    let app = app().await?;
     write_skill(
         &app.state,
         "Place the order.",
@@ -285,7 +271,7 @@ async fn a_skill_that_places_an_order_always_runs_with_the_agent() -> anyhow::Re
 
 #[tokio::test]
 async fn a_read_only_skill_has_nothing_to_choose() -> anyhow::Result<()> {
-    let app = app(true, None).await?;
+    let app = app().await?;
     write_skill(&app.state, "Add it to the cart.", ADD_TO_CART).await?;
     let mut read = write_flow("async (s) => { return 1 }");
     read.meta.effects = Effects::Read;
@@ -297,158 +283,21 @@ async fn a_read_only_skill_has_nothing_to_choose() -> anyhow::Result<()> {
     Ok(())
 }
 
+/// A local server needs no plan: ultrafast is on from startup, and the savings meter starts then.
 #[tokio::test]
-async fn the_meter_starts_the_moment_ultrafast_turns_on() -> anyhow::Result<()> {
-    let gateway = FakeGateway::start().await?;
-    let app = app(false, Some(&gateway)).await?;
+async fn a_local_server_turns_ultrafast_on_at_startup_and_starts_the_meter() -> anyhow::Result<()> {
+    let app = app().await?;
+    assert!(app.state.ultrafast_enabled());
     let since_file = app
         .state
         .config
         .browserclaw_dir
         .join("billing/ultrafast-since.json");
-    app.state.sync_ultrafast_with_plan().await;
-    assert!(!since_file.exists(), "no date before ultrafast is on");
-
-    let (_, started) = app
-        .call(
-            "POST",
-            "/api/v1/plan/checkout",
-            Some(json!({"plan": "ultrafast", "interval": "month"})),
-        )
-        .await?;
-    let id = started["checkoutId"]
-        .as_str()
-        .unwrap_or_default()
-        .to_string();
-    gateway.complete_checkout(&id);
-    app.call("GET", &format!("/api/v1/plan/checkout/{id}"), None)
-        .await?;
-    let before = now_ms();
-    assert!(app.state.sync_ultrafast_with_plan().await);
-    let after = now_ms();
-
-    // Saved by the switch itself, before Home has asked for anything.
     let saved: Value = serde_json::from_slice(&std::fs::read(&since_file)?)?;
     let since = saved["since"].as_i64().unwrap_or_default();
-    assert!(
-        (before..=after).contains(&since),
-        "{since} not in {before}..={after}"
-    );
-    let (_, savings) = app.call("GET", "/api/v1/plan/savings", None).await?;
+    assert!(since > 0, "{saved}");
+    let (status, savings) = app.call("GET", "/api/v1/plan/savings", None).await?;
+    assert_eq!(status, StatusCode::OK, "{savings}");
     assert_eq!(savings["meter"]["since"], since);
-    Ok(())
-}
-
-fn now_ms() -> i64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_millis() as i64)
-}
-
-#[tokio::test]
-async fn the_plan_turns_ultrafast_on_and_an_ended_plan_locks_running_without_the_agent()
--> anyhow::Result<()> {
-    let gateway = FakeGateway::start().await?;
-    let mut app = app(false, Some(&gateway)).await?;
-    write_skill(&app.state, "Add it to the cart.", ADD_TO_CART).await?;
-    let mut changes = app.state.ultrafast.subscribe();
-
-    assert!(
-        !app.state.sync_ultrafast_with_plan().await,
-        "no plan, nothing changes"
-    );
-    assert!(!app.state.ultrafast_enabled());
-
-    let (status, started) = app
-        .call(
-            "POST",
-            "/api/v1/plan/checkout",
-            Some(json!({"plan": "ultrafast", "interval": "month"})),
-        )
-        .await?;
-    assert_eq!(status, StatusCode::CREATED, "{started}");
-    let id = started["checkoutId"]
-        .as_str()
-        .unwrap_or_default()
-        .to_string();
-    gateway.complete_checkout(&id);
-    let (_, complete) = app
-        .call("GET", &format!("/api/v1/plan/checkout/{id}"), None)
-        .await?;
-    assert_eq!(complete["plan"]["features"], json!(["claw.ultrafast"]));
-
-    assert!(app.state.sync_ultrafast_with_plan().await);
-    assert!(app.state.ultrafast_enabled());
-    assert!(
-        changes.has_changed()?,
-        "connected agents hear that their tool list changed"
-    );
-    changes.borrow_and_update();
-    let body = app.state.skills.get(SKILL).await?.body;
-    assert!(body.contains("## Run it fast"), "{body}");
-    let (status, _) = app
-        .call(
-            "POST",
-            &format!("/api/v1/skills/{SKILL}/ultrafast/approve-write"),
-            None,
-        )
-        .await?;
-    assert_eq!(status, StatusCode::OK);
-
-    // The plan ends: this computer starts over with no licence.
-    app.state.billing = Arc::new(
-        Billing::open(
-            Some(gateway.config()?),
-            app.dir.path().join("fresh"),
-            CancellationToken::new(),
-        )
-        .await,
-    );
-    app.rebuild();
-    assert!(app.state.sync_ultrafast_with_plan().await);
-    assert!(!app.state.ultrafast_enabled());
-    assert!(changes.has_changed()?);
-
-    let ultrafast = app.runs().await?;
-    assert_eq!(ultrafast["locked"], true, "{ultrafast}");
-    assert_eq!(ultrafast["runs"]["mode"], "with_agent");
-    let body = app.state.skills.get(SKILL).await?.body;
-    assert!(
-        !body.contains("run_skill"),
-        "with the plan ended the skill runs with the agent: {body}"
-    );
-    let (status, _) = app
-        .call(
-            "POST",
-            &format!("/api/v1/skills/{SKILL}/ultrafast/approve-write"),
-            None,
-        )
-        .await?;
-    assert_eq!(status, StatusCode::NOT_FOUND);
-    let row = app.state.skills.flow_row(SKILL).await?;
-    assert!(
-        row.as_ref().is_some_and(|row| row.write_approved),
-        "the choice is kept for when the plan comes back"
-    );
-    Ok(())
-}
-
-#[tokio::test]
-async fn a_skill_shows_no_ultrafast_upsell_while_ultrafast_is_not_on_sale() -> anyhow::Result<()> {
-    let gateway = FakeGateway::start().await?;
-    let app = app(false, Some(&gateway)).await?;
-    write_skill(&app.state, "Add it to the cart.", ADD_TO_CART).await?;
-    assert_eq!(
-        app.runs().await?["locked"],
-        true,
-        "on sale, the skill shows it locked"
-    );
-
-    app.state.billing.set_offered(false);
-    let ultrafast = app.runs().await?;
-    assert!(
-        ultrafast.is_null(),
-        "off sale, no ultrafast state: {ultrafast}"
-    );
     Ok(())
 }

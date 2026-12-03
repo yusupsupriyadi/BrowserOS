@@ -2,7 +2,6 @@ import { skipToken } from '@tanstack/react-query'
 import { CockpitOnboarding } from '@/components/cockpit/CockpitOnboarding'
 import { InControlBar } from '@/components/cockpit/InControlBar'
 import { NeedsYouBanner } from '@/components/cockpit/NeedsYouBanner'
-import { PromoSlot, usePromoSlot } from '@/components/cockpit/PromoSlot'
 import { RecentActivity } from '@/components/cockpit/RecentActivity'
 import { RunningGrid } from '@/components/cockpit/RunningGrid'
 import { SavingsCard } from '@/components/cockpit/SavingsCard'
@@ -13,8 +12,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { useSessions } from '@/modules/api/audit.hooks'
 import { useCockpitStats } from '@/modules/api/cockpit.hooks'
 import { useConnections } from '@/modules/api/connections.hooks'
-import { usePlan, usePlanSavings } from '@/modules/api/plan.hooks'
-import { hasUltrafast } from '@/modules/plan/plan.helpers'
+import { usePlanSavings } from '@/modules/api/savings.hooks'
 import { useCockpitData } from './cockpit.data'
 import { homeLede, partOfDay } from './cockpit.helpers'
 import { useCurrentHour, useHelpTakeover } from './cockpit.hooks'
@@ -26,7 +24,6 @@ export function Cockpit() {
   const { sessions } = useCockpitData()
   const takeover = useHelpTakeover(sessions)
   const hour = useCurrentHour()
-  const promo = usePromoSlot()
 
   // When no live session is connected, these probes decide which onboarding
   // shell to show. Their stable keys are shared with RecentActivity and MCP.
@@ -80,12 +77,13 @@ export function Cockpit() {
     enabled: probesResolved && state === 'ready',
     refetchInterval: 60_000,
   })
-  const plan = usePlan()
-  const ultrafast = hasUltrafast(plan.data)
   const savings = usePlanSavings({
-    variables: ultrafast && state === 'ready' ? undefined : skipToken,
+    variables: state === 'ready' ? undefined : skipToken,
     refetchInterval: 60_000,
   })
+  // A local server always runs ultrafast, so its savings carry the meter. A server without one
+  // (hosted, where ultrafast is off) keeps the plain savings strip.
+  const noMeter = savings.isSuccess && !savings.data.meter
 
   const content =
     state !== 'ready' ? (
@@ -94,12 +92,11 @@ export function Cockpit() {
       </Page>
     ) : (
       <Page>
-        <PromoSlot {...promo} />
         <PageHeader
           title={`Good ${partOfDay(hour)}`}
           lede={homeLede(sessions, takeover.inControlSession)}
         />
-        {ultrafast ? (
+        {!noMeter ? (
           <UltrafastSummary savings={savings} />
         ) : stats.data && stats.data.allTime.sessionCount > 0 ? (
           // Pulled up so the strip reads as part of the greeting, not the next section.

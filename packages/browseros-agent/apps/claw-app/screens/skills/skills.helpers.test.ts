@@ -221,12 +221,6 @@ describe('ultrafastMark', () => {
     })
     expect(awaitsFirstRun({ ...fromTask, runCount: 1 })).toBe(false)
     expect(awaitsFirstRun({ ...fromTask, origin: 'agent' })).toBe(false)
-    expect(
-      awaitsFirstRun({
-        ...fromTask,
-        ultrafast: ultrafast({ status: 'none', locked: true }),
-      }),
-    ).toBe(false)
     expect(ultrafastMark(ultrafast({ status: 'pending' }), true)?.word).toBe(
       'on the way',
     )
@@ -267,17 +261,11 @@ describe('firstRunLearning', () => {
     })
   })
 
-  it('says nothing once verified, when locked, or for a skill an agent saved', () => {
+  it('says nothing once verified or for a skill an agent saved', () => {
     expect(
       firstRunLearning({
         ...fromTask,
         ultrafast: ultrafast({ status: 'verified', verifiedAt: 1 }),
-      }),
-    ).toBeNull()
-    expect(
-      firstRunLearning({
-        ...fromTask,
-        ultrafast: ultrafast({ status: 'pending', locked: true }),
       }),
     ).toBeNull()
     expect(firstRunLearning({ ...fromTask, origin: 'agent' })).toBeNull()
@@ -399,9 +387,9 @@ describe('runsChoice', () => {
     expect(choice?.slowLabel).toBeNull()
   })
 
-  it('shows each chosen, re-asked, locked and always-with state', () => {
-    const state = (runs: NonNullable<SkillUltrafast['runs']>, locked = false) =>
-      runsChoice(ultrafast({ effects: 'write', runs, locked }), [])
+  it('shows each chosen, re-asked and always-with state', () => {
+    const state = (runs: NonNullable<SkillUltrafast['runs']>) =>
+      runsChoice(ultrafast({ effects: 'write', runs }), [])
     expect(
       state(writeRuns({ chosen: true, mode: 'without_agent' }))?.state,
     ).toBe('without')
@@ -410,11 +398,7 @@ describe('runsChoice', () => {
     expect(state(writeRuns({ alwaysWithAgent: 'order' }))).toMatchObject({
       state: 'always',
       withoutLocked: true,
-      disabled: false,
     })
-    expect(
-      state(writeRuns({ chosen: true, mode: 'without_agent' }), true),
-    ).toMatchObject({ state: 'locked', disabled: true, selected: 'with_agent' })
   })
 
   it('stays quiet without a working fast version', () => {
@@ -534,8 +518,7 @@ describe('runsByItself', () => {
     ).toBe(true)
   })
 
-  it('is false when the plan is off or the run still needs the agent', () => {
-    expect(runsByItself(skill({ locked: true }))).toBe(false)
+  it('is false when the run still needs the agent', () => {
     expect(
       runsByItself(
         skill({
@@ -580,7 +563,7 @@ describe('cardStats', () => {
     ).toEqual({ choice: null, speed: '1.8 s', uses: '32 runs' })
   })
 
-  it('shows runs only for a skill that runs with the agent or on a plan without ultrafast', () => {
+  it('shows runs only for a skill that runs with the agent', () => {
     const always = ultrafast({
       status: 'verified',
       effects: 'write',
@@ -592,18 +575,6 @@ describe('cardStats', () => {
       speed: null,
       uses: '1 run',
     })
-    expect(
-      cardStats(
-        skill({
-          runCount: 3,
-          ultrafast: ultrafast({
-            status: 'verified',
-            p50Ms: 900,
-            locked: true,
-          }),
-        }),
-      ),
-    ).toEqual({ choice: null, speed: null, uses: '3 runs' })
   })
 
   it('asks for a choice a write skill still needs', () => {
@@ -644,14 +615,6 @@ describe('matchesQuery', () => {
     expect(matchesQuery(hn, 'ycombinator')).toBe(true)
     expect(matchesQuery(hn, 'flipkart')).toBe(false)
     expect(matchesQuery(hn, '  ')).toBe(true)
-  })
-})
-
-describe('ultrafastMark on a plan without ultrafast', () => {
-  it('shows no mark once the plan is off', () => {
-    expect(
-      ultrafastMark(ultrafast({ status: 'verified', locked: true })),
-    ).toBeNull()
   })
 })
 

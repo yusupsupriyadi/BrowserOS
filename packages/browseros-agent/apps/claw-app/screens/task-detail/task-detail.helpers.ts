@@ -9,7 +9,6 @@
  */
 
 import type {
-  SessionPursueRun,
   SessionScreenshot,
   SessionUltrafastRun,
 } from '@browseros/claw-api'
@@ -154,7 +153,7 @@ export type RailItem =
   | { kind: 'run'; takeover: number; steps: number[] }
 
 /**
- * The list's rows, with each neo run gathered behind the step where neo took over. A pursue call
+ * The list's rows, with each neo run gathered behind the step where neo took over. A takeover call
  * that failed or was stopped from the cockpit stays an ordinary row, so its error still shows.
  */
 export function railItems(steps: readonly DescribedStep[]): RailItem[] {
@@ -220,57 +219,25 @@ export interface UltrafastLineText {
  * Null when ultrafast did nothing in the task.
  */
 export function ultrafastLineText(
-  pursue: SessionPursueRun | undefined,
   ultrafast: SessionUltrafastRun | undefined,
   agent: string,
 ): UltrafastLineText | null {
-  let sentence: Phrase
-  if (pursue) {
-    const time = { figure: ultrafastTime(pursue.durationMs) }
-    const steps = pursue.steps.length
-    if (pursue.outcome === 'completed') {
-      sentence = ['neo finished the task on its own in ', time, '.']
-    } else if (steps === 0) {
-      sentence = [`neo handed the page back to ${agent} after `, time, '.']
-    } else {
-      sentence = [
-        'neo did ',
-        { figure: steps === 1 ? '1 step' : `${steps} steps` },
-        ' in ',
-        time,
-        `, then handed the page back to ${agent}.`,
-      ]
-    }
-  } else if (ultrafast) {
-    const time = { figure: ultrafastTime(ultrafast.durationMs) }
-    sentence =
-      ultrafast.pagesRead > 0
-        ? [
-            'neo read the pages itself in ',
-            time,
-            `, so ${agent} didn’t have to.`,
-          ]
-        : ['neo ran it in ', time, '.']
-  } else {
-    return null
-  }
+  if (!ultrafast) return null
+  const time = { figure: ultrafastTime(ultrafast.durationMs) }
+  const sentence: Phrase =
+    ultrafast.pagesRead > 0
+      ? ['neo read the pages itself in ', time, `, so ${agent} didn’t have to.`]
+      : ['neo ran it in ', time, '.']
   const figures: UltrafastLineText['figures'] = []
-  if (ultrafast && ultrafast.tokensSaved > 0) {
+  if (ultrafast.tokensSaved > 0) {
     figures.push({
       value: chipTokens(ultrafast.tokensSaved),
       label: 'tokens saved',
     })
   }
-  if (ultrafast && ultrafast.pagesRead > 0) {
+  if (ultrafast.pagesRead > 0) {
     const [value, ...rest] = pagesLabel(ultrafast.pagesRead).split(' ')
     figures.push({ value: value ?? '', label: `${rest.join(' ')} read` })
-  }
-  if (pursue?.outcome === 'completed' && pursue.steps.length > 0) {
-    const steps = pursue.steps.length
-    figures.push({
-      value: String(steps),
-      label: steps === 1 ? 'step by neo' : 'steps by neo',
-    })
   }
   return { sentence, figures }
 }

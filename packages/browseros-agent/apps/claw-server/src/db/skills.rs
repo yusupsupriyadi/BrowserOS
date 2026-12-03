@@ -2,8 +2,8 @@ use crate::{
     db::{
         Database,
         entities::{
-            prelude::{SkillDrafts, SkillFlows, SkillRunMarks, SkillRuns, Skills, ToolDispatches},
-            skill_drafts, skill_flows, skill_run_marks, skill_runs, skills, tool_dispatches,
+            prelude::{SkillFlows, SkillRunMarks, SkillRuns, Skills, ToolDispatches},
+            skill_flows, skill_run_marks, skill_runs, skills, tool_dispatches,
         },
     },
     error::AppResult,
@@ -68,40 +68,6 @@ impl SkillsRepository {
             .into_iter()
             .filter_map(|row| row.source_session_id.map(|session| (session, row.name)))
             .collect())
-    }
-
-    pub async fn get_draft(&self, session_id: &str) -> AppResult<Option<skill_drafts::Model>> {
-        Ok(SkillDrafts::find_by_id(session_id.to_owned())
-            .one(self.db.connection())
-            .await?)
-    }
-
-    pub async fn put_draft(&self, model: skill_drafts::Model) -> AppResult<()> {
-        let active = skill_drafts::ActiveModel {
-            session_id: Set(model.session_id),
-            status: Set(model.status),
-            request_id: Set(model.request_id),
-            draft_json: Set(model.draft_json),
-            failure_json: Set(model.failure_json),
-            created_at: Set(model.created_at),
-            updated_at: Set(model.updated_at),
-        };
-        SkillDrafts::insert(active)
-            .on_conflict(
-                OnConflict::column(skill_drafts::Column::SessionId)
-                    .update_columns([
-                        skill_drafts::Column::Status,
-                        skill_drafts::Column::RequestId,
-                        skill_drafts::Column::DraftJson,
-                        skill_drafts::Column::FailureJson,
-                        skill_drafts::Column::CreatedAt,
-                        skill_drafts::Column::UpdatedAt,
-                    ])
-                    .to_owned(),
-            )
-            .exec_without_returning(self.db.connection())
-            .await?;
-        Ok(())
     }
 
     /// Insert a skill only if its name is free. Returns `true` when the row was

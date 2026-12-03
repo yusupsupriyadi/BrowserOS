@@ -330,33 +330,25 @@ async fn desktop_lists_only_run_and_gated_exceptions() -> anyhow::Result<()> {
     let call = desktop_playwright_call("tabs", json!({})).await?;
     let service = ClawMcpService::new(call.state);
     for exceptions in [false, true] {
-        for pursue in [false, true] {
-            for help in [HumanHelp::Off, HumanHelp::On] {
-                let policy = surface::Surface {
-                    list_exceptions: exceptions,
-                    human_help: help,
-                    pursue_offered: pursue,
-                };
-                let tools = service
-                    .playwright
-                    .as_ref()
-                    .ok_or_else(|| anyhow::anyhow!("Playwright missing"))?
-                    .listed_tools_for(&service, true, policy);
-                let names = tools
-                    .iter()
-                    .map(|tool| tool.name.as_ref())
-                    .collect::<Vec<_>>();
-                let mut expected = vec!["run"];
-                if exceptions {
-                    if help == HumanHelp::On {
-                        expected.extend([REQUEST_HELP_TOOL_NAME, AWAIT_HELP_TOOL_NAME]);
-                    }
-                    if pursue {
-                        expected.push(PURSUE_TOOL_NAME);
-                    }
-                }
-                assert_eq!(names, expected);
+        for help in [HumanHelp::Off, HumanHelp::On] {
+            let policy = surface::Surface {
+                list_exceptions: exceptions,
+                human_help: help,
+            };
+            let tools = service
+                .playwright
+                .as_ref()
+                .ok_or_else(|| anyhow::anyhow!("Playwright missing"))?
+                .listed_tools_for(&service, true, policy);
+            let names = tools
+                .iter()
+                .map(|tool| tool.name.as_ref())
+                .collect::<Vec<_>>();
+            let mut expected = vec!["run"];
+            if exceptions && help == HumanHelp::On {
+                expected.extend([REQUEST_HELP_TOOL_NAME, AWAIT_HELP_TOOL_NAME]);
             }
+            assert_eq!(names, expected);
         }
     }
     for tool in service.catalog.iter().filter(|tool| tool.name != "run") {
@@ -395,9 +387,6 @@ async fn desktop_host_descriptions_do_not_teach_removed_tools() -> anyhow::Resul
     let call = desktop_playwright_call("run", json!({})).await?;
     let mut state = call.state;
     state.ultrafast.set(true);
-    state.decisions = Arc::new(crate::services::decisions::Decisions::new(Some(
-        "http://127.0.0.1:9/".parse()?,
-    )));
     let service = ClawMcpService::new(state);
     let mut texts = vec![service.state.neo.tool_snapshot().description];
     for modern in [false, true] {
@@ -425,7 +414,6 @@ async fn desktop_host_descriptions_do_not_teach_removed_tools() -> anyhow::Resul
     let off = surface::Surface {
         list_exceptions: false,
         human_help: HumanHelp::Off,
-        pursue_offered: false,
     };
     for name in ["snapshot", REQUEST_HELP_TOOL_NAME] {
         if let surface::Admission::Refuse(text) = off.admission(name) {
@@ -766,53 +754,12 @@ async fn run_skill_and_flow_fields_follow_the_ultrafast_switch() -> anyhow::Resu
     Ok(())
 }
 
+/// The tools, descriptions and instructions an agent sees stay pinned, with ultrafast off
+/// and on.
 #[tokio::test]
-async fn pursue_and_its_guidance_follow_the_ultrafast_switch() -> anyhow::Result<()> {
+async fn tools_stay_as_they_were() -> anyhow::Result<()> {
     let call = desktop_playwright_call("tabs", json!({})).await?;
-    let mut state = call.state.clone();
-    state.decisions = Arc::new(crate::services::decisions::Decisions::new(Some(
-        "http://127.0.0.1:9/".parse()?,
-    )));
-    let service = ClawMcpService::new(state.clone());
-    let check = |service: &ClawMcpService, expected: bool| -> anyhow::Result<()> {
-        let tools = service.listed_tools(false);
-        assert_eq!(
-            tools.iter().any(|tool| tool.name == PURSUE_TOOL_NAME),
-            expected
-        );
-        assert_eq!(service.get_tool(PURSUE_TOOL_NAME).is_some(), expected);
-        let run = tools
-            .iter()
-            .find(|tool| tool.name == "run")
-            .ok_or_else(|| anyhow::anyhow!("run missing"))?;
-        let description = run.description.as_deref().unwrap_or_default();
-        let sdk = service.state.neo.tool_snapshot();
-        assert!(description.ends_with(&sdk.description));
-        assert_eq!(description.starts_with("With pursue listed"), expected);
-        let instructions = service.get_info().instructions.unwrap_or_default();
-        assert_eq!(
-            instructions.contains("give pursue the whole outcome"),
-            expected
-        );
-        Ok(())
-    };
-    check(&service, false)?;
-    state.ultrafast.set(true);
-    check(&service, true)?;
-    state.ultrafast.set(false);
-    check(&service, false)?;
-    state.decisions = Arc::new(crate::services::decisions::Decisions::new(None));
-    state.ultrafast.set(true);
-    check(&ClawMcpService::new(state), false)?;
-    Ok(())
-}
-
-/// The tools, descriptions and instructions an agent without pursue sees stay as they were
-/// before pursue steering: off the plan, and on it without a decisions worker.
-#[tokio::test]
-async fn tools_without_pursue_stay_as_they_were() -> anyhow::Result<()> {
-    let call = desktop_playwright_call("tabs", json!({})).await?;
-    let mut state = call.state.clone();
+    let state = call.state.clone();
     let surface = |service: &ClawMcpService| -> anyhow::Result<String> {
         let mut text = String::new();
         for tool in service.listed_tools(false) {
@@ -827,21 +774,12 @@ async fn tools_without_pursue_stay_as_they_were() -> anyhow::Result<()> {
         Ok(format!("{text}=== instructions\n{instructions}\n"))
     };
 
-    state.decisions = Arc::new(crate::services::decisions::Decisions::new(Some(
-        "http://127.0.0.1:9/".parse()?,
-    )));
-    let free = ClawMcpService::new(state.clone());
-    assert!(free.get_tool(PURSUE_TOOL_NAME).is_none());
-    crate::free_path::assert_unchanged("playwright-tools.txt", &surface(&free)?)
+    let off = ClawMcpService::new(state.clone());
+    crate::free_path::assert_unchanged("playwright-tools.txt", &surface(&off)?)
         .map_err(|error| anyhow::anyhow!("{error}"))?;
 
-    state.decisions = Arc::new(crate::services::decisions::Decisions::new(None));
     state.ultrafast.set(true);
-    let without_worker = ClawMcpService::new(state);
-    assert!(without_worker.get_tool(PURSUE_TOOL_NAME).is_none());
-    crate::free_path::assert_unchanged(
-        "playwright-tools-ultrafast-without-pursue.txt",
-        &surface(&without_worker)?,
-    )
-    .map_err(|error| anyhow::anyhow!("{error}"))
+    let on = ClawMcpService::new(state);
+    crate::free_path::assert_unchanged("playwright-tools-ultrafast.txt", &surface(&on)?)
+        .map_err(|error| anyhow::anyhow!("{error}"))
 }

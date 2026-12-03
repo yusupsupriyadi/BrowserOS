@@ -7,8 +7,6 @@
 import type { SessionSummary } from '@browseros/claw-api'
 import { Check } from 'lucide-react'
 import { useState } from 'react'
-import { NavLink } from 'react-router'
-import { UltrafastWordmark } from '@/components/audit/UltrafastMarks'
 import { CopyButton } from '@/components/copy/CopyButton'
 import { agentIdentity } from '@/components/harness/harness.types'
 import { Button } from '@/components/motion/button/base'
@@ -18,8 +16,10 @@ import {
   CenterMorphModalContent,
 } from '@/components/motion/center-morph-modal'
 import { AnalyticsEvent, track } from '@/modules/analytics/events'
-import type { SkillCtaSurface } from '@/screens/skill-draft/skill-draft.helpers'
-import { SAVE_PHRASE } from '@/screens/skills/skills.helpers'
+import {
+  SAVE_PHRASE,
+  type SkillCtaSurface,
+} from '@/screens/skills/skills.helpers'
 
 interface FreeMakeSkillDialogProps {
   task: SessionSummary
@@ -29,8 +29,8 @@ interface FreeMakeSkillDialogProps {
 }
 
 /**
- * "Make it a skill" on a free plan: the agent that ran the task saves it, so neo writes nothing
- * and calls no paid service. Ultrafast, which does it in one click, is one quiet link.
+ * "Make it a skill": the line to paste into the chat of the agent that did the task, which then
+ * saves the skill to neo itself through MCP.
  */
 export function FreeMakeSkillDialog({
   task,
@@ -92,21 +92,9 @@ export function FreeMakeSkillDialog({
               Copied. Now paste it into {agent}.
             </p>
           ) : null}
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-border-2 border-t pt-4">
-            <p className="text-[13.5px] text-ink-3">
-              With <UltrafastWordmark />, neo does it in one click.{' '}
-              <NavLink
-                to="/pro"
-                onClick={() => onOpenChange(false)}
-                className="font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                Get ultrafast
-              </NavLink>
-            </p>
+          <div className="mt-2 flex flex-wrap justify-end gap-2 border-border-2 border-t pt-4">
             <CenterMorphModalClose>
-              <Button className="ml-auto h-[38px] px-4 font-semibold">
-                Done
-              </Button>
+              <Button className="h-[38px] px-4 font-semibold">Done</Button>
             </CenterMorphModalClose>
           </div>
         </div>

@@ -41,7 +41,6 @@ mock.module('@/modules/analytics/posthog', () => ({
 }))
 
 const { UltrafastSummary } = await import('./UltrafastSummary')
-const { SavingsHero } = await import('@/screens/pro/SavingsHero')
 const { MemoryRouter } = await import('react-router')
 
 function period(over: Partial<PlanSavingsPeriod> = {}): PlanSavingsPeriod {
@@ -312,31 +311,6 @@ describe('the ultrafast card on Home', () => {
       )
     })
     expect(refetched).toBe(true)
-  })
-
-  it('shows the same tokens saved figure as the ultrafast page', async () => {
-    const data: PlanSavings = {
-      ...at(3_240_000),
-      totals: { ...SAVINGS.totals, tokensSaved: 9_000 },
-    }
-    await act(async () =>
-      root.render(
-        <MemoryRouter>
-          <div id="card">
-            <UltrafastSummary savings={query({ data })} />
-          </div>
-          <div id="page">
-            <SavingsHero savings={query({ data })} onShowMe={() => {}} />
-          </div>
-        </MemoryRouter>,
-      ),
-    )
-    const figure = (id: string) =>
-      (body.querySelector(id)?.textContent ?? '').match(
-        /([\d.]+[kM]?)tokens saved/,
-      )?.[1]
-    expect(figure('#card')).toBe('3.2M')
-    expect(figure('#page')).toBe(figure('#card'))
   })
 })
 

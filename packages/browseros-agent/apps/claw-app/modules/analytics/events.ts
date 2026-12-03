@@ -36,24 +36,6 @@ export const AnalyticsEvent = {
   ManualSetupCommandCopied: 'manual_setup_command_copied',
   UltrafastBannerClicked: 'ultrafast_banner_clicked',
   HumanHelpToggled: 'human_help_toggled',
-  ProPageViewed: 'pro_page_viewed',
-  ProPageLeft: 'pro_page_left',
-  ProNavClicked: 'pro_nav_clicked',
-  ProTourOpened: 'pro_tour_opened',
-  ProQuestionOpened: 'pro_question_opened',
-  ProCheckoutStarted: 'pro_checkout_started',
-  ProCheckoutCompleted: 'pro_checkout_completed',
-  ProCheckoutAbandoned: 'pro_checkout_abandoned',
-  ProCheckoutRefused: 'pro_checkout_refused',
-  ProCancelConfirmed: 'pro_cancel_confirmed',
-  ProResumed: 'pro_resumed',
-  ProBillingOpened: 'pro_billing_opened',
-  ProKeyDialogOpened: 'pro_key_dialog_opened',
-  ProKeyActivated: 'pro_key_activated',
-  ProKeyActivationFailed: 'pro_key_activation_failed',
-  ProComputerRemoved: 'pro_computer_removed',
-  ProComputerRenamed: 'pro_computer_renamed',
-  ProKeyReset: 'pro_key_reset',
   SkillFromTaskCtaShown: 'skill_from_task_cta_shown',
   SkillFromTaskClicked: 'skill_from_task_clicked',
   SkillDraftGenerated: 'skill_draft_generated',
@@ -70,23 +52,6 @@ export const AnalyticsEvent = {
   SkillCopied: 'skill_copied',
   SkillPageViewed: 'skill_page_viewed',
   UltrafastDetailsOpened: 'ultrafast_details_opened',
-  ProPeriodSelected: 'pro_period_selected',
-  TrialBarShown: 'ultrafast_trial_bar_shown',
-  TrialBarDismissed: 'ultrafast_trial_bar_dismissed',
-  TrialTagShown: 'ultrafast_trial_tag_shown',
-  TrialStartClicked: 'ultrafast_trial_start_clicked',
-  TrialUnavailableShown: 'ultrafast_trial_unavailable_shown',
-  TrialStarted: 'ultrafast_trial_started',
-  TrialDaysLeftViewed: 'ultrafast_trial_days_left_viewed',
-  TrialEndingBarShown: 'ultrafast_trial_ending_bar_shown',
-  TrialEndingBarClicked: 'ultrafast_trial_ending_bar_clicked',
-  TrialEndingBarDismissed: 'ultrafast_trial_ending_bar_dismissed',
-  TrialCancelOpened: 'ultrafast_trial_cancel_opened',
-  TrialCancelConfirmed: 'ultrafast_trial_cancel_confirmed',
-  TrialKept: 'ultrafast_trial_kept',
-  TrialConverted: 'ultrafast_trial_converted',
-  TrialPaymentFailed: 'ultrafast_trial_payment_failed',
-  TrialEnded: 'ultrafast_trial_ended',
 } as const
 
 export type AnalyticsEventName =
@@ -118,12 +83,11 @@ export function trackOncePerSession(
 
 /**
  * Maps a cockpit route to its view event. The audit table, a task
- * detail, a replay and the ultrafast page are the surfaces we care about;
+ * detail, and a replay are the surfaces we care about;
  * the home and mcp routes are covered by `app_opened`.
  */
 export function screenEventForPath(path: string): AnalyticsEventName | null {
   if (path === '/audit') return AnalyticsEvent.AuditViewed
-  if (path === '/pro') return AnalyticsEvent.ProPageViewed
   if (/^\/audit\/[^/]+\/replay$/.test(path)) return AnalyticsEvent.ReplayViewed
   if (/^\/audit\/[^/]+$/.test(path)) return AnalyticsEvent.TaskDetailViewed
   return null

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'bun:test'
-import type { SessionPursueRun } from '@browseros/claw-api'
 import type { TaskStatus, TaskSummary } from '@/modules/api/audit.hooks'
 import {
   agentOptionsFor,
@@ -178,38 +177,13 @@ describe('ultrafast run numbers', () => {
 })
 
 describe('the ultrafast line under a task', () => {
-  const flights: SessionPursueRun = {
-    outcome: 'handed_back',
-    durationMs: 5_662,
-    steps: [{ action: 'click' }, { action: 'click' }, { action: 'type' }],
-  }
-  const finished: SessionPursueRun = {
-    outcome: 'completed',
-    durationMs: 7_317,
-    steps: [],
-  }
-
-  it('says what neo did with pursue', () => {
-    expect(ultrafastNote(flights, undefined)).toBe(
-      'neo did 3 steps in 6 sec, then handed back',
-    )
-    expect(ultrafastNote(finished, undefined)).toBe('neo finished it in 7 sec')
-    expect(ultrafastNote({ ...flights, steps: [] }, undefined)).toBe(
-      'neo handed back after 6 sec',
-    )
-  })
-
   it('says how long neo ran and what it read', () => {
     const run = { durationMs: 15_354, pagesRead: 9, tokensSaved: 61_942 }
-    expect(ultrafastNote(undefined, run)).toBe(
-      'neo ran it in 15 sec, read 9 pages',
-    )
-    expect(ultrafastNote(flights, run)).toBe(
-      'neo did 3 steps in 6 sec, then handed back, read 9 pages',
-    )
+    expect(ultrafastNote(run)).toBe('neo ran it in 15 sec, read 9 pages')
+    expect(ultrafastNote({ ...run, pagesRead: 0 })).toBe('neo ran it in 15 sec')
   })
 
   it('says nothing when ultrafast did nothing', () => {
-    expect(ultrafastNote(undefined, undefined)).toBe(null)
+    expect(ultrafastNote(undefined)).toBe(null)
   })
 })

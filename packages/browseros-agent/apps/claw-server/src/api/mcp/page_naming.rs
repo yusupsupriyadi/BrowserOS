@@ -1,4 +1,4 @@
-//! Translates MCP page arguments for help and pursue before those handlers use host page ids.
+//! Translates MCP page arguments for human help before those handlers use host page ids.
 
 use crate::AppState;
 use browseros_core::{PageId, TabId};
@@ -17,18 +17,6 @@ pub(super) struct NamedPage {
 }
 
 impl PageNaming {
-    pub(super) fn pursue_page(self, raw_args: &Value) -> Option<i64> {
-        match self {
-            // Match the catalog's pursue parser, which accepts page zero.
-            Self::HostPage => raw_args
-                .get("page")
-                .and_then(Value::as_u64)
-                .and_then(|page| u32::try_from(page).ok())
-                .map(i64::from),
-            Self::NativeTab => native_tab(raw_args),
-        }
-    }
-
     pub(super) async fn host_page(self, state: &AppState, said: i64) -> Option<PageId> {
         match self {
             Self::HostPage => u32::try_from(said).ok().map(PageId),
@@ -86,13 +74,6 @@ impl PageNaming {
 
     pub(super) fn help_reply_names_tab(self) -> bool {
         matches!(self, Self::NativeTab)
-    }
-
-    pub(super) fn new_task_hint(self) -> &'static str {
-        match self {
-            Self::HostPage => "name_session",
-            Self::NativeTab => "neo.createTask(name)",
-        }
     }
 }
 

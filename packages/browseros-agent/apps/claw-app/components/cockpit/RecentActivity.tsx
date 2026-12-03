@@ -4,7 +4,7 @@ import { TaskRow } from '@/components/audit/TaskRow'
 import { Card } from '@/components/motion/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSessions } from '@/modules/api/audit.hooks'
-import { newestDraftableId } from '@/screens/skill-draft/skill-draft.helpers'
+import { newestDraftableId } from '@/screens/skills/skills.helpers'
 
 const RECENT_TASK_COUNT = 4
 

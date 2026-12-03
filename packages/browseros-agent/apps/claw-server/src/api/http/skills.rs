@@ -406,11 +406,9 @@ fn skill_to_dto(view: SkillView) -> Skill {
     skill
 }
 
-/// Whether skill views carry their ultrafast state: while it is on, and on a computer that can
-/// buy it, so a skill whose plan ended still shows what it would do.
+/// Whether skill views carry their ultrafast state: while it is on for local servers.
 fn shows_ultrafast(state: &AppState) -> bool {
     state.ultrafast_enabled()
-        || (state.billing.is_available_now() && !state.config.mode.is_hosted())
 }
 
 /// Fills the detail's ultrafast state.
@@ -487,18 +485,16 @@ pub(super) fn ultrafast_to_dto(
     flow: Option<&skill_flows::Model>,
     runs: Option<models::SkillUltrafastRuns>,
 ) -> models::SkillUltrafast {
-    let locked = !state.ultrafast_enabled();
-    // While locked every skill runs with the agent; the stored choice waits for the plan.
+    // A hosted server has no ultrafast, so its skills always run with the agent.
+    let ultrafast_off = !state.ultrafast_enabled();
     let runs = runs.map(|mut runs| {
-        if locked {
+        if ultrafast_off {
             runs.mode = models::SkillUltrafastRunsMode::WithAgent;
         }
         runs
     });
     let Some(flow) = flow else {
-        let mut dto = models::SkillUltrafast::new(models::SkillUltrafastStatus::None, 0, false);
-        dto.locked = Some(locked);
-        return dto;
+        return models::SkillUltrafast::new(models::SkillUltrafastStatus::None, 0, false);
     };
     let status = match FlowStatus::parse(&flow.status) {
         FlowStatus::None => models::SkillUltrafastStatus::None,
@@ -521,7 +517,6 @@ pub(super) fn ultrafast_to_dto(
     dto.p50_ms = flow.p50_ms;
     dto.verified_at = flow.verified_at;
     dto.repaired_at = flow.repaired_at;
-    dto.locked = Some(locked);
     dto.runs = runs.map(Box::new);
     dto
 }

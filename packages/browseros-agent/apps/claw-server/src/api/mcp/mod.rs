@@ -9,13 +9,11 @@ pub mod naming;
 pub mod observers;
 mod page_naming;
 mod prompt;
-pub mod pursue;
 pub mod script_hook;
 mod service;
 mod session_handle;
 mod tab_grouping;
 mod timeouts;
-mod working_overlay;
 
 #[cfg(test)]
 pub mod test_support;

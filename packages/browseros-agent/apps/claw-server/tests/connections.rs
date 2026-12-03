@@ -292,8 +292,8 @@ async fn run_connections_case() -> anyhow::Result<()> {
     let restored_skill = service.run_skill_reconciliation().await?;
     assert_eq!(restored_skill.updated, 2);
 
-    // Subscribing swaps every connected agent's guide for the ultrafast one; cancelling puts the
-    // plain guide back. A repeat of the same state touches nothing.
+    // Turning ultrafast on swaps every connected agent's guide for the ultrafast one; turning
+    // it off puts the plain guide back. A repeat of the same state touches nothing.
     let switching = HarnessService::new_with_managed_skill(
         browserclaw_dir.join("mcp-manager"),
         browserclaw_dir.join("harness-integrations"),

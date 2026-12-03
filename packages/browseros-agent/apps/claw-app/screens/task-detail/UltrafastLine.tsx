@@ -11,7 +11,7 @@ import { ultrafastLineText } from './task-detail.helpers'
 /** What ultrafast did in this task: a tinted line under the title, ruled in Signal Blue. */
 export function UltrafastLine({ session }: { session: SessionSummary }) {
   const agent = agentIdentity(session.harness, session.label || session.slug)
-  const text = ultrafastLineText(session.pursue, session.ultrafast, agent.name)
+  const text = ultrafastLineText(session.ultrafast, agent.name)
   if (!text) return null
 
   return (

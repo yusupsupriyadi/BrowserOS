@@ -10,7 +10,7 @@ use crate::{
         naming::{SESSION_NAME_INPUT_MAX_LEN, normalize_small_name, session_group_title},
         observers::audit::{LocalToolDispatch, record_local_tool_dispatch},
         page_naming::{NamedPage, PageNaming},
-        prompt::{mcp_instructions, with_pursue_guidance},
+        prompt::mcp_instructions,
         session_handle, tab_grouping,
     },
     config::{ServerMode, TabGrouping},
@@ -68,10 +68,8 @@ const AGENT_NAME_ARG_DESCRIPTION: &str = "Optional fallback identifying your cli
 const AGENT_NAME_TASK_SENTENCE: &str = "Put your task name in name_session, not here.";
 const HOSTED_AGENT_NAME_TASK_SENTENCE: &str = "Put your task name in taskName, not here.";
 mod playwright;
-mod pursue;
 mod ultrafast;
 
-pub(super) use pursue::PURSUE_TOOL_NAME;
 pub(super) use ultrafast::RUN_SKILL_TOOL_NAME;
 pub(super) const SAVE_SKILL_TOOL_NAME: &str = "save_skill";
 const SAVE_SKILL_DESCRIPTION: &str = "When you finish a repeatable browser task the user is likely to run again, save it as a BrowserOS neo skill so it can be re-run by name later; save genuinely repeatable, user-valuable tasks, not one-offs. Give a lowercase-hyphen name, a one-line description, the ordered steps, and any shortcuts learned this run. In the steps, name the exact browser SDK calls you actually used this session (e.g. browser.wait, browser.read, browser.pages.newPage) so a later run reuses them verbatim; never invent, rename, or guess a method that is not in the run tool's SDK (there is no browser.waitFor, for example). The skill is saved and linked into your agents under a neo- prefix (neo-<name>) so it never clobbers your own skills and you can list them all by typing /neo; a name given without the prefix is namespaced automatically. Call again with the same name to update it in place.";
@@ -193,24 +191,18 @@ impl SessionClient {
     }
 }
 
-/// Captures one call's browser view: the task's saved binding, under what the plan withholds.
-/// Every path that runs browser work for an agent admits through here, so a Free computer stays
-/// in the original Default profile and a task bound to another profile stops there, with
-/// `plan_feature_unavailable`, instead of acting in that account.
+/// Captures one call's browser view with the task's saved binding.
+/// Every path that runs browser work for an agent admits through here.
 pub(in crate::api::mcp) async fn capture_view(
-    state: &AppState,
     browser: Arc<browseros_core::BrowserSession>,
     binding: Option<browseros_core::target::TargetBinding>,
     manages_target: bool,
 ) -> BrowserView {
-    BrowserView::capture_withholding(
-        browser,
-        binding,
-        None,
-        manages_target,
-        state.withheld_features(),
-    )
-    .await
+    if manages_target {
+        BrowserView::capture_for_management(browser, binding, None).await
+    } else {
+        BrowserView::capture(browser, binding, None).await
+    }
 }
 
 impl ClawMcpService {
@@ -232,15 +224,10 @@ impl ClawMcpService {
         }
     }
 
-    /// The connected browser as agents see it: what it implements, less what the plan
-    /// withholds. Discovery, tool descriptions and the instructions all read this, so a Free
-    /// computer neither lists nor teaches profile choice.
+    /// The connected browser as agents see it. Discovery, tool descriptions and the
+    /// instructions all read this, so profile choice is listed wherever the browser has it.
     fn native(&self) -> browseros_core::NativeCapabilities {
-        self.state
-            .config
-            .native
-            .capabilities
-            .withholding(self.state.withheld_features())
+        self.state.config.native.capabilities
     }
 
     fn mode(&self) -> ServerMode {
@@ -261,7 +248,7 @@ impl ClawMcpService {
         }
     }
 
-    /// Help and pursue share the host's page checks but speak the active tool family's page id.
+    /// Help uses the host's page checks and speaks the active tool family's page id.
     fn page_naming(&self) -> PageNaming {
         if self.playwright.is_some() {
             PageNaming::NativeTab
@@ -276,12 +263,8 @@ impl ClawMcpService {
 
     /// Whether the tool's definition promises structured results through an outputSchema.
     fn declares_output_schema(&self, name: &str) -> bool {
-        // pursue stays routed after the plan lapses so a cached caller is handed back to run;
-        // that reply is still an instance of the schema the caller was given.
-        name == PURSUE_TOOL_NAME
-            || self
-                .get_tool(name)
-                .is_some_and(|tool| tool.output_schema.is_some())
+        self.get_tool(name)
+            .is_some_and(|tool| tool.output_schema.is_some())
     }
 
     /// `declare_agent_name` gates the optional `agentName` fallback to clients on
@@ -307,7 +290,6 @@ impl ClawMcpService {
         // Tools whose native feature the connected browser lacks are not offered. The list is
         // fixed for the process (the identity is), and execute_tool refuses cached callers.
         let native = self.native();
-        let pursue_offered = self.pursue_offered();
         let mut tools = self
             .catalog
             .iter()
@@ -318,13 +300,6 @@ impl ClawMcpService {
                     self.state.config.behavior.run_policy,
                 )
             })
-            .map(|tool| {
-                if pursue_offered {
-                    pursue::with_pursue_first(tool)
-                } else {
-                    tool
-                }
-            })
             .map(&decorate)
             .collect::<Vec<_>>();
         let mut local = vec![
@@ -334,9 +309,6 @@ impl ClawMcpService {
         ];
         if self.ultrafast() {
             local.push(ultrafast::run_skill_tool());
-        }
-        if pursue_offered {
-            local.push(pursue::pursue_tool());
         }
         if self.state.captcha.is_some() {
             local.push(super::captcha::solve_captcha_tool());
@@ -666,8 +638,6 @@ impl ClawMcpService {
             title,
         };
         let entry = self.state.help.open(started.session.id(), params).await;
-        // The extension's takeover bar owns the page while the person helps.
-        self.state.page_hold.quiet(&named.page).await;
         self.run_help_wait(started, &entry, request_ct).await
     }
 
@@ -696,7 +666,7 @@ impl ClawMcpService {
             .map_err(|error| {
                 format!("request_human_help: could not resolve page {page_id}: {error}")
             })?;
-        let view = capture_view(&self.state, browser, binding, false).await;
+        let view = capture_view(browser, binding, false).await;
         match view.page(named.page.clone()).await {
             Ok(info) => Ok((info.tab_id.0, info.url, info.title)),
             Err(_) => Err(naming.help_page_not_yours(page_id)),
@@ -1330,18 +1300,13 @@ impl ServerHandler for ClawMcpService {
             .with_instructions(if let Some(playwright) = &self.playwright {
                 playwright.instructions(self)
             } else {
-                let instructions = mcp_instructions(
+                mcp_instructions(
                     self.mode(),
                     self.human_help(),
                     self.ultrafast(),
                     self.native(),
                     self.tab_grouping(),
-                );
-                if self.pursue_offered() {
-                    with_pursue_guidance(instructions)
-                } else {
-                    instructions
-                }
+                )
             })
     }
 
@@ -1465,9 +1430,6 @@ impl ServerHandler for ClawMcpService {
         if name == RUN_SKILL_TOOL_NAME {
             return self.run_skill_offer();
         }
-        if name == PURSUE_TOOL_NAME && self.pursue_offered() {
-            return Some(session_handle::offer(pursue::pursue_tool()));
-        }
         // Catalog-wide even for hidden tools: rmcp caches these input schemas by name, and a
         // cached caller should reach execute_tool's explanation, not method-not-found.
         let native = self.native();
@@ -1500,11 +1462,6 @@ impl ServerHandler for ClawMcpService {
         let is_request_help = request.name == REQUEST_HELP_TOOL_NAME;
         let is_await_help = request.name == AWAIT_HELP_TOOL_NAME;
         let is_run_skill = request.name == RUN_SKILL_TOOL_NAME && self.ultrafast();
-        // Routed on a desktop server with a worker even when the plan has lapsed, so a cached
-        // caller is handed back to run rather than told the tool does not exist.
-        let is_pursue = request.name == PURSUE_TOOL_NAME
-            && !self.mode().is_hosted()
-            && (self.playwright.is_some() || self.state.decisions.url().is_some());
         let is_solve_captcha = request.name == "solve_captcha" && self.state.captcha.is_some();
         let tool_index = self.find_tool_index(&request.name);
         if !playwright_run
@@ -1514,7 +1471,6 @@ impl ServerHandler for ClawMcpService {
             && !is_request_help
             && !is_await_help
             && !is_run_skill
-            && !is_pursue
             && !is_solve_captcha
             && tool_index.is_none()
         {
@@ -1637,10 +1593,6 @@ impl ServerHandler for ClawMcpService {
                 self.human_help() == HumanHelp::On,
             )
             .await)
-        } else if is_pursue {
-            Ok(self
-                .call_pursue(&started, &raw_args, context.ct.clone())
-                .await)
         } else if is_run_skill {
             Ok(self
                 .call_run_skill(&started, &raw_args, context.ct.clone())
@@ -1661,9 +1613,9 @@ impl ServerHandler for ClawMcpService {
                     .map_err(|error| McpError::invalid_request(error.to_string(), None))?;
                 let manages_target = self.catalog[tool_index].metadata.manages_target;
                 match &browser_session {
-                    Some(browser) => Some(
-                        capture_view(&self.state, browser.clone(), binding, manages_target).await,
-                    ),
+                    Some(browser) => {
+                        Some(capture_view(browser.clone(), binding, manages_target).await)
+                    }
                     None => None,
                 }
                 .map(|view| hosted::with_viewports(view, self.state.viewports.as_ref()))
@@ -2390,26 +2342,27 @@ mod tests {
             .collect()
     }
 
-    /// Choosing a browser profile comes with ultrafast: a Free computer neither lists nor
-    /// teaches the profile tools, and turning ultrafast on offers them again.
+    /// Choosing a browser profile is never withheld: a desktop server lists and teaches the
+    /// profile tools with ultrafast off and on.
     #[tokio::test]
-    async fn profile_choice_is_listed_and_taught_only_with_ultrafast() -> anyhow::Result<()> {
+    async fn profile_choice_is_listed_and_taught_whatever_ultrafast_is() -> anyhow::Result<()> {
         let service = viewport_test_service(ServerMode::Desktop).await?;
-        assert!(profile_tools_listed(&service).is_empty());
-        let free = service.get_info().instructions.unwrap_or_default();
-        assert!(!free.contains("browser_target action=\"set\""), "{free}");
-
-        service.state.ultrafast.set(true);
-        assert_eq!(
-            profile_tools_listed(&service),
-            ["browser_profiles", "browser_target"]
-        );
-        let on = service.get_info().instructions.unwrap_or_default();
-        assert!(on.contains("browser_target action=\"set\""), "{on}");
+        for on in [false, true] {
+            service.state.ultrafast.set(on);
+            assert_eq!(
+                profile_tools_listed(&service),
+                ["browser_profiles", "browser_target"]
+            );
+            let instructions = service.get_info().instructions.unwrap_or_default();
+            assert!(
+                instructions.contains("browser_target action=\"set\""),
+                "{instructions}"
+            );
+        }
         Ok(())
     }
 
-    /// Hosted servers keep profile choice whatever the plan.
+    /// Hosted servers keep profile choice too.
     #[tokio::test]
     async fn hosted_keeps_profile_choice_without_ultrafast() -> anyhow::Result<()> {
         let service = viewport_test_service(ServerMode::Hosted).await?;
@@ -2421,21 +2374,16 @@ mod tests {
         Ok(())
     }
 
-    /// An agent holding an older tool list still reaches the tool, which explains the plan.
+    /// A profile call with ultrafast off reaches the tool instead of a plan refusal.
     #[tokio::test]
-    async fn a_cached_profile_call_on_free_is_refused_as_a_plan_matter() -> anyhow::Result<()> {
+    async fn a_profile_call_with_ultrafast_off_is_not_refused_by_a_plan() -> anyhow::Result<()> {
         let service = viewport_test_service(ServerMode::Desktop).await?;
+        assert!(!service.state.ultrafast.is_on());
         let result = call_tool_value(service, "browser_profiles", json!({"action": "list"}))
             .await?
             .map_err(|error| anyhow::anyhow!("{error:?}"))?;
-        assert_eq!(result["isError"], true, "{result}");
         let text = result["content"][0]["text"].as_str().unwrap_or_default();
-        assert!(
-            text.contains(
-                "plan_feature_unavailable: choosing a browser profile is part of ultrafast"
-            ),
-            "{text}"
-        );
+        assert!(!text.contains("plan_feature_unavailable"), "{text}");
         Ok(())
     }
 
@@ -3352,12 +3300,7 @@ mod tests {
     #[tokio::test]
     async fn initialize_info_uses_browseros_neo_identity_and_prompt() -> anyhow::Result<()> {
         let call = crate::api::mcp::test_support::tool_call("tabs", json!({})).await?;
-        let native = call
-            .state
-            .config
-            .native
-            .capabilities
-            .withholding(call.state.withheld_features());
+        let native = call.state.config.native.capabilities;
         let service = ClawMcpService::new(call.state);
         let info = service.get_info();
         assert_eq!(info.server_info.name, SERVER_NAME);
@@ -3917,11 +3860,7 @@ mod tests {
                     ServerMode::Desktop,
                     HumanHelp::Off,
                     service.ultrafast(),
-                    call.state
-                        .config
-                        .native
-                        .capabilities
-                        .withholding(call.state.withheld_features()),
+                    call.state.config.native.capabilities,
                     service.tab_grouping()
                 )
                 .as_str(),
@@ -4357,54 +4296,12 @@ mod tests {
         Ok(())
     }
 
+    /// The tools, descriptions and instructions an agent sees stay pinned, with ultrafast off
+    /// and on.
     #[tokio::test]
-    async fn pursue_and_its_place_before_run_follow_the_ultrafast_switch() -> anyhow::Result<()> {
+    async fn tools_stay_as_they_were() -> anyhow::Result<()> {
         let call = crate::api::mcp::test_support::tool_call("tabs", json!({})).await?;
-        let mut state = call.state.clone();
-        state.decisions = Arc::new(crate::services::decisions::Decisions::new(Some(
-            "http://127.0.0.1:9/".parse()?,
-        )));
-        let service = ClawMcpService::new(state.clone());
-        let offered = |service: &ClawMcpService| {
-            let tools = service.listed_tools(false);
-            let run_names_pursue = tools
-                .iter()
-                .find(|tool| tool.name == "run")
-                .and_then(|tool| tool.description.as_deref())
-                .is_some_and(|description| description.contains("call pursue first"));
-            let instructions = service.get_info().instructions.unwrap_or_default();
-            (
-                tools.iter().any(|tool| tool.name == PURSUE_TOOL_NAME),
-                service.get_tool(PURSUE_TOOL_NAME).is_some(),
-                run_names_pursue,
-                instructions.contains("Pick the tool by the path, not the goal."),
-                instructions.contains("Reach for run first"),
-            )
-        };
-
-        assert_eq!(offered(&service), (false, false, false, false, true));
-        state.ultrafast.set(true);
-        assert_eq!(offered(&service), (true, true, true, true, false));
-        state.ultrafast.set(false);
-        assert_eq!(offered(&service), (false, false, false, false, true));
-
-        state.decisions = Arc::new(crate::services::decisions::Decisions::new(None));
-        state.ultrafast.set(true);
-        let without_worker = ClawMcpService::new(state);
-        assert_eq!(
-            offered(&without_worker),
-            (false, false, false, false, true),
-            "no decisions worker, no pursue"
-        );
-        Ok(())
-    }
-
-    /// The tools, descriptions and instructions an agent without pursue sees stay as they were
-    /// before pursue steering: off the plan, and on it without a decisions worker.
-    #[tokio::test]
-    async fn tools_without_pursue_stay_as_they_were() -> anyhow::Result<()> {
-        let call = crate::api::mcp::test_support::tool_call("tabs", json!({})).await?;
-        let mut state = call.state.clone();
+        let state = call.state.clone();
         let surface = |service: &ClawMcpService| -> anyhow::Result<String> {
             let mut text = String::new();
             for tool in service.listed_tools(false) {
@@ -4419,23 +4316,14 @@ mod tests {
             Ok(format!("{text}=== instructions\n{instructions}\n"))
         };
 
-        state.decisions = Arc::new(crate::services::decisions::Decisions::new(Some(
-            "http://127.0.0.1:9/".parse()?,
-        )));
-        let free = ClawMcpService::new(state.clone());
-        assert!(free.get_tool(PURSUE_TOOL_NAME).is_none());
-        crate::free_path::assert_unchanged("tools.txt", &surface(&free)?)
+        let off = ClawMcpService::new(state.clone());
+        crate::free_path::assert_unchanged("tools.txt", &surface(&off)?)
             .map_err(|error| anyhow::anyhow!("{error}"))?;
 
-        state.decisions = Arc::new(crate::services::decisions::Decisions::new(None));
         state.ultrafast.set(true);
-        let without_worker = ClawMcpService::new(state);
-        assert!(without_worker.get_tool(PURSUE_TOOL_NAME).is_none());
-        crate::free_path::assert_unchanged(
-            "tools-ultrafast-without-pursue.txt",
-            &surface(&without_worker)?,
-        )
-        .map_err(|error| anyhow::anyhow!("{error}"))
+        let on = ClawMcpService::new(state);
+        crate::free_path::assert_unchanged("tools-ultrafast.txt", &surface(&on)?)
+            .map_err(|error| anyhow::anyhow!("{error}"))
     }
 
     #[tokio::test]

@@ -52,7 +52,7 @@ export function TaskRow({
 }: TaskRowProps) {
   const location = useLocation()
   const screenshotBaseUrl = useTaskScreenshotBaseUrl()
-  const note = ultrafastNote(task.pursue, task.ultrafast)
+  const note = ultrafastNote(task.ultrafast)
   const shot =
     task.latestScreenshotId != null && screenshotBaseUrl !== null
       ? taskScreenshotUrl(

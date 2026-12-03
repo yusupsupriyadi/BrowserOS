@@ -1,5 +1,5 @@
-//! Golden copies of what an agent without ultrafast reads: instructions, tools and the guide.
-//! pursue steering is written for the ultrafast path only, so these must not move when it does.
+//! Golden copies of what an agent reads: instructions, tools and the guide, so a change to
+//! them is always deliberate.
 //! Run the tests with `BLESS_FREE_PATH=1` to rewrite the copies after a deliberate change.
 
 use std::{error::Error, fs, path::PathBuf};
@@ -18,7 +18,7 @@ pub(crate) fn assert_unchanged(name: &str, actual: &str) -> Result<(), Box<dyn E
     let expected = fs::read_to_string(&path)?;
     assert!(
         expected == actual,
-        "{name} changed for agents without ultrafast; if that is intended, rerun with BLESS_FREE_PATH=1 and review the diff"
+        "{name} changed; if that is intended, rerun with BLESS_FREE_PATH=1 and review the diff"
     );
     Ok(())
 }

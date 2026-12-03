@@ -7,7 +7,7 @@ import type { TaskSummary } from '@/modules/api/audit.hooks'
 import * as _auditHooks from '@/modules/api/audit.hooks'
 import * as _cockpitStatsHooks from '@/modules/api/cockpit.hooks'
 import * as _connectionsHooks from '@/modules/api/connections.hooks'
-import * as _planHooks from '@/modules/api/plan.hooks'
+import * as _savingsHooks from '@/modules/api/savings.hooks'
 import * as _cockpitData from './cockpit.data'
 import type { LiveSessionCardRecord } from './cockpit.helpers'
 
@@ -16,7 +16,6 @@ const connectionsHookResultKey = '__browserclawConnectionsHookResult'
 const sessionsHookResultKey = '__browserclawSessionsHookResult'
 const statsHookOptionsKey = '__browserclawStatsHookOptions'
 const statsHookResultKey = '__browserclawStatsHookResult'
-const planHookResultKey = '__browserclawPlanHookResult'
 const savingsHookResultKey = '__browserclawSavingsHookResult'
 
 function hookState() {
@@ -83,14 +82,8 @@ mock.module('@/modules/api/cockpit.hooks', () => ({
   },
 }))
 
-mock.module('@/modules/api/plan.hooks', () => ({
-  ..._planHooks,
-  usePlan: () =>
-    hookState()[planHookResultKey] ?? {
-      data: undefined,
-      isPending: true,
-      isError: false,
-    },
+mock.module('@/modules/api/savings.hooks', () => ({
+  ..._savingsHooks,
   usePlanSavings: () =>
     hookState()[savingsHookResultKey] ?? {
       data: undefined,
@@ -223,11 +216,6 @@ function renderApp(
   setSessionsState(options.sessions ?? 'history')
   setStatsState(options.stats ?? 'loading')
   hookState()[statsHookOptionsKey] = undefined
-  hookState()[planHookResultKey] = {
-    data: { features: options.ultrafast ? ['claw.ultrafast'] : [] },
-    isPending: false,
-    isError: false,
-  }
   hookState()[savingsHookResultKey] = options.ultrafast
     ? {
         data: {
@@ -245,8 +233,19 @@ function renderApp(
         },
         isPending: false,
         isError: false,
+        isSuccess: true,
       }
-    : undefined
+    : {
+        // A server whose savings carry no meter: ultrafast is off there.
+        data: {
+          totals: { durationMs: 0, pagesRead: 0, tokensSaved: 0 },
+          tasks: 0,
+          latest: [],
+        },
+        isPending: false,
+        isError: false,
+        isSuccess: true,
+      }
 
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -333,7 +332,7 @@ describe('Cockpit', () => {
     expect(none).not.toContain('aria-label="Savings"')
   })
 
-  it('gives an ultrafast customer the ultrafast card in place of the savings strip', () => {
+  it('shows the ultrafast card in place of the savings strip when the server has the meter', () => {
     const customer = renderApp({
       connections: 'installed',
       stats: 'measured',
@@ -346,8 +345,8 @@ describe('Cockpit', () => {
     expect(customer).toContain('steps done by neo')
     expect(customer).not.toContain('aria-label="Savings"')
 
-    const free = renderApp({ connections: 'installed', stats: 'measured' })
-    expect(free).toContain('aria-label="Savings"')
-    expect(free).not.toContain('aria-label="ultrafast"')
+    const noMeter = renderApp({ connections: 'installed', stats: 'measured' })
+    expect(noMeter).toContain('aria-label="Savings"')
+    expect(noMeter).not.toContain('aria-label="ultrafast"')
   })
 })

@@ -3,8 +3,8 @@
  * Copyright 2026 BrowserOS
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Home for an ultrafast customer: the tokens saved since this computer got ultrafast, with four
- * quieter figures beside it, on the ultrafast ink. Free installs keep SavingsCard.
+ * Home while ultrafast is on: the tokens saved since this computer got ultrafast, with four
+ * quieter figures beside it, on the ultrafast ink. A server without the meter keeps SavingsCard.
  */
 
 import type { PlanSavings, PlanSavingsMeter } from '@browseros/claw-api'

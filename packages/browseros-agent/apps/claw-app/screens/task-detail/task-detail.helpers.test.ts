@@ -210,49 +210,32 @@ describe('the ultrafast line on the task page', () => {
       .map((part) => (typeof part === 'string' ? part : part.figure))
       .join('')
 
-  it('says neo handed the page back, with the figures it saved', () => {
-    const text = ultrafastLineText(
-      {
-        outcome: 'handed_back',
-        durationMs: 5_662,
-        steps: [{ action: 'click' }, { action: 'click' }, { action: 'scroll' }],
-      },
-      { durationMs: 5_662, pagesRead: 4, tokensSaved: 46_210 },
-      'Claude',
-    )
-    expect(words(text)).toBe(
-      'neo did 3 steps in 6 sec, then handed the page back to Claude.',
-    )
-    expect(text?.figures).toEqual([
-      { value: '46k', label: 'tokens saved' },
-      { value: '4', label: 'pages read' },
-    ])
-  })
-
-  it('says neo finished on its own and adds its steps', () => {
-    const text = ultrafastLineText(
-      { outcome: 'completed', durationMs: 9_200, steps: [{ action: 'click' }] },
-      { durationMs: 9_200, pagesRead: 1, tokensSaved: 900 },
-      'Claude',
-    )
-    expect(words(text)).toBe('neo finished the task on its own in 9 sec.')
-    expect(
-      text?.figures.map((figure) => `${figure.value} ${figure.label}`),
-    ).toEqual(['900 tokens saved', '1 page read', '1 step by neo'])
-  })
-
   it('says neo read the pages itself on a skill run', () => {
     const text = ultrafastLineText(
-      undefined,
       { durationMs: 15_354, pagesRead: 9, tokensSaved: 61_942 },
       'Claude',
     )
     expect(words(text)).toBe(
       'neo read the pages itself in 15 sec, so Claude didn’t have to.',
     )
+    expect(text?.figures).toEqual([
+      { value: '62k', label: 'tokens saved' },
+      { value: '9', label: 'pages read' },
+    ])
+  })
+
+  it('says how long neo ran when it read no pages', () => {
+    const text = ultrafastLineText(
+      { durationMs: 9_200, pagesRead: 0, tokensSaved: 900 },
+      'Claude',
+    )
+    expect(words(text)).toBe('neo ran it in 9 sec.')
+    expect(
+      text?.figures.map((figure) => `${figure.value} ${figure.label}`),
+    ).toEqual(['900 tokens saved'])
   })
 
   it('says nothing on a task that ran the normal way', () => {
-    expect(ultrafastLineText(undefined, undefined, 'Claude')).toBe(null)
+    expect(ultrafastLineText(undefined, 'Claude')).toBe(null)
   })
 })

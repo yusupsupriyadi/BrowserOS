@@ -181,7 +181,7 @@ struct HttpPeer {
 }
 
 impl HttpPeer {
-    /// A desktop computer on ultrafast: choosing a browser profile comes with it.
+    /// A desktop computer with ultrafast on, as a local server runs after startup.
     async fn start() -> anyhow::Result<Self> {
         Self::start_with(|_| {}, true).await
     }

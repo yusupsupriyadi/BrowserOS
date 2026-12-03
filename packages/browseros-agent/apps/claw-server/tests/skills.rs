@@ -886,16 +886,6 @@ async fn a_skill_saved_from_a_task_is_kept_once_and_linked_to_it() -> anyhow::Re
     let router = &app.router;
     finished_task(&app.state, "hist-sess").await?;
 
-    let (status, draft) = request(
-        router,
-        "GET",
-        "/api/v1/sessions/hist-sess/skill-draft",
-        None,
-    )
-    .await?;
-    assert_eq!(status, StatusCode::OK);
-    assert_eq!(draft["status"], "none");
-
     let (status, created) = request(
         router,
         "POST",
@@ -928,15 +918,6 @@ async fn a_skill_saved_from_a_task_is_kept_once_and_linked_to_it() -> anyhow::Re
     let (_, list) = request(router, "GET", "/api/v1/skills", None).await?;
     assert_eq!(list["items"].as_array().map(Vec::len), Some(1));
 
-    let (_, draft) = request(
-        router,
-        "GET",
-        "/api/v1/sessions/hist-sess/skill-draft",
-        None,
-    )
-    .await?;
-    assert_eq!(draft["status"], "saved");
-    assert_eq!(draft["skillName"], "neo-flipkart-phones-under-budget");
     let (_, detail) = request(router, "GET", "/api/v1/sessions/hist-sess", None).await?;
     assert_eq!(
         detail["session"]["skillName"],
@@ -965,27 +946,6 @@ async fn a_skill_saved_from_a_task_is_kept_once_and_linked_to_it() -> anyhow::Re
     )
     .await?;
     assert_eq!(status, StatusCode::CREATED);
-    Ok(())
-}
-
-#[tokio::test]
-async fn drafting_a_skill_needs_the_plan_and_a_known_task() -> anyhow::Result<()> {
-    let app = test_app().await?;
-    let router = &app.router;
-    finished_task(&app.state, "hist-sess").await?;
-
-    let (status, refused) = request(
-        router,
-        "POST",
-        "/api/v1/sessions/hist-sess/skill-draft",
-        None,
-    )
-    .await?;
-    assert_eq!(status, StatusCode::FORBIDDEN);
-    assert_eq!(refused["code"], "not_entitled");
-
-    let (status, _) = request(router, "GET", "/api/v1/sessions/nope/skill-draft", None).await?;
-    assert_eq!(status, StatusCode::NOT_FOUND);
     Ok(())
 }
 

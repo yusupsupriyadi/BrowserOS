@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { StatefulButton } from '@/components/motion/button/stateful'
 import { Card } from '@/components/motion/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { newestDraftableId } from '@/screens/skill-draft/skill-draft.helpers'
+import { newestDraftableId } from '@/screens/skills/skills.helpers'
 import { HISTORY_PAGE_SIZE, useAuditScreenData } from './audit.data'
 
 /** Everything your AI agents did with neo, newest first, one card per day. */

@@ -2646,10 +2646,9 @@ async fn get_agent_settings(app: &TestApp) -> anyhow::Result<(StatusCode, Vec<u8
 fn assert_agent_settings(body: &serde_json::Value, human_help: bool) {
     assert_eq!(body["humanHelpEnabled"], json!(human_help));
     assert!(body["taskCleanupTipEnabled"].is_boolean());
-    assert!(body["workingOverlayEnabled"].is_boolean());
     assert_eq!(
         body.as_object().map(serde_json::Map::len),
-        Some(3),
+        Some(2),
         "the reply must carry nothing else"
     );
 }
@@ -2707,38 +2706,6 @@ async fn tests_that_cleanup_tip_is_on_by_default_and_saved_independently() -> an
 }
 
 #[tokio::test]
-async fn tests_that_the_working_overlay_is_on_by_default_and_saved_on_its_own() -> anyhow::Result<()>
-{
-    let app = test_app().await?;
-    let (_, bytes) = get_agent_settings(&app).await?;
-    assert_eq!(json_body(&bytes)?["workingOverlayEnabled"], true);
-    assert!(app.state.agent_settings.working_overlay_enabled());
-
-    let (status, bytes) =
-        put_agent_settings(&app, json!({ "taskCleanupTipEnabled": false }).to_string()).await?;
-    assert_eq!(status, StatusCode::OK);
-    assert_eq!(json_body(&bytes)?["workingOverlayEnabled"], true);
-
-    let (status, bytes) =
-        put_agent_settings(&app, json!({ "workingOverlayEnabled": false }).to_string()).await?;
-    assert_eq!(status, StatusCode::OK);
-    let body = json_body(&bytes)?;
-    assert_eq!(body["workingOverlayEnabled"], false);
-    assert_eq!(body["taskCleanupTipEnabled"], false);
-    assert!(!app.state.agent_settings.working_overlay_enabled());
-    let saved: serde_json::Value = serde_json::from_slice(
-        &tokio::fs::read(app.state.config.browserclaw_dir.join("agent-settings.json")).await?,
-    )?;
-    assert_eq!(saved["workingOverlayEnabled"], false);
-
-    let (status, bytes) =
-        put_agent_settings(&app, json!({ "workingOverlayEnabled": "off" }).to_string()).await?;
-    assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(json_body(&bytes)?["code"], "invalid_request");
-    Ok(())
-}
-
-#[tokio::test]
 async fn tests_that_cleanup_only_updates_preserve_the_saved_human_help_choice() -> anyhow::Result<()>
 {
     let app = test_app().await?;
@@ -2787,8 +2754,7 @@ async fn tests_that_a_non_boolean_human_help_setting_is_rejected() -> anyhow::Re
         let error = json_body(&bytes)?;
         assert_eq!(error["code"], "invalid_request", "{body}");
         assert_eq!(
-            error["message"],
-            "humanHelpEnabled, taskCleanupTipEnabled and workingOverlayEnabled must be booleans",
+            error["message"], "humanHelpEnabled and taskCleanupTipEnabled must be booleans",
             "{body}"
         );
     }
@@ -2857,59 +2823,33 @@ async fn extension_update_notification_is_an_origin_restricted_wakeup() -> anyho
     Ok(())
 }
 
+/// The fork serves no plan, pricing, checkout or licence routes; the local savings meter stays.
 #[tokio::test]
-async fn plan_routes_answer_in_the_contract_without_a_billing_gateway() -> anyhow::Result<()> {
+async fn plan_sales_routes_are_gone_and_savings_stay() -> anyhow::Result<()> {
     let app = test_app().await?;
-    let (status, headers, bytes) =
-        request(&app.router, "GET", "/api/v1/plan", None, Body::empty()).await?;
-    assert_eq!(status, StatusCode::OK);
-    assert_permissive_cors(&headers);
-    let plan: claw_api::models::Plan = serde_json::from_slice(&bytes)?;
-    assert!(!plan.available);
-    assert_eq!(plan.status, claw_api::models::PlanStatus::None);
-
-    for (method, uri, body) in [
-        ("GET", "/api/v1/plan/pricing", None),
-        ("GET", "/api/v1/plan/key", None),
-        ("POST", "/api/v1/plan/key/reset", None),
-        ("POST", "/api/v1/plan/refresh", None),
-        (
-            "POST",
-            "/api/v1/plan/key/activate",
-            Some(json!({ "key": "NEO-7K2QM" })),
-        ),
+    for (method, uri) in [
+        ("GET", "/api/v1/plan"),
+        ("GET", "/api/v1/plan/pricing"),
+        ("POST", "/api/v1/plan/checkout"),
+        ("GET", "/api/v1/plan/key"),
+        ("POST", "/api/v1/plan/key/activate"),
+        ("POST", "/api/v1/plan/key/reset"),
+        ("POST", "/api/v1/plan/cancel"),
+        ("POST", "/api/v1/plan/portal"),
+        ("POST", "/api/v1/plan/refresh"),
     ] {
-        let (content_type, payload) = match body {
-            Some(body) => (Some("application/json"), Body::from(body.to_string())),
-            None => (None, Body::empty()),
-        };
-        let (status, headers, bytes) =
-            request(&app.router, method, uri, content_type, payload).await?;
-        assert_eq!(status, StatusCode::NOT_FOUND, "{uri}");
-        let error: claw_api::models::ApiError = serde_json::from_slice(&bytes)?;
-        assert_eq!(error.code, "billing_unavailable", "{uri}");
-        assert_eq!(
-            error.request_id.as_deref(),
-            headers
-                .get("x-request-id")
-                .and_then(|value| value.to_str().ok()),
-            "{uri}"
-        );
+        let (status, _, _) = request(&app.router, method, uri, None, Body::empty()).await?;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{method} {uri}");
     }
-
-    let (status, headers, bytes) = request_with_headers(
+    let (status, _, _) = request(
         &app.router,
         "GET",
-        "/api/v1/plan",
+        "/api/v1/plan/savings",
         None,
-        &[("origin", "https://example.com")],
         Body::empty(),
     )
     .await?;
-    assert_eq!(status, StatusCode::FORBIDDEN);
-    assert!(!headers.contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN));
-    let error: claw_api::models::ApiError = serde_json::from_slice(&bytes)?;
-    assert_eq!(error.code, "forbidden");
+    assert_eq!(status, StatusCode::OK);
     Ok(())
 }
 
@@ -2929,113 +2869,6 @@ fn neo_step(session_id: &str, created_at: i64, args: Value) -> RecordToolDispatc
             )
         },
     )
-}
-
-#[tokio::test]
-async fn sessions_say_what_neo_did_with_pursue_even_before_pages_were_counted() -> anyhow::Result<()>
-{
-    let app = test_app().await?;
-    let handed_back = json!({ "outcome": "handed_back" });
-    let finished = json!({ "outcome": "completed" });
-    for row in [
-        in_session(
-            "flights",
-            ultrafast_dispatch(
-                "pursue",
-                1_000,
-                5_662,
-                &handed_back,
-                DispatchId::new(),
-                None,
-                273,
-            ),
-        ),
-        neo_step(
-            "flights",
-            2_000,
-            json!({ "kind": "focus", "page": 9, "ref": "e12" }),
-        ),
-        neo_step(
-            "flights",
-            2_200,
-            json!({ "kind": "click", "page": 9, "ref": "e12" }),
-        ),
-        neo_step(
-            "flights",
-            2_600,
-            json!({ "kind": "click", "page": 9, "ref": "e81" }),
-        ),
-        neo_step(
-            "flights",
-            4_000,
-            json!({ "kind": "fill", "page": 9, "ref": "e17", "value": "Singapore" }),
-        ),
-        neo_step(
-            "flights",
-            9_000,
-            json!({ "kind": "click", "page": 9, "ref": "e40" }),
-        ),
-        in_session(
-            "colgate",
-            ultrafast_dispatch(
-                "pursue",
-                20_000,
-                7_317,
-                &finished,
-                DispatchId::new(),
-                None,
-                82,
-            ),
-        ),
-        neo_step(
-            "colgate",
-            21_000,
-            json!({ "kind": "fill", "page": 3, "ref": "e57", "value": "colgate toothpaste" }),
-        ),
-        neo_step(
-            "colgate",
-            22_000,
-            json!({ "kind": "press", "page": 3, "ref": "e57", "key": "Enter" }),
-        ),
-    ] {
-        app.state.audit_log.record_tool_dispatch(row).await?;
-    }
-    seed_dispatch(&app, "ordinary-session").await?;
-
-    let flights = json!({
-        "outcome": "handed_back",
-        "durationMs": 5_662,
-        "steps": [
-            { "action": "click" },
-            { "action": "click" },
-            { "action": "type", "text": "Singapore" },
-        ],
-    });
-    let colgate = json!({
-        "outcome": "completed",
-        "durationMs": 7_317,
-        "steps": [
-            { "action": "type", "text": "colgate toothpaste" },
-            { "action": "press", "text": "Enter" },
-        ],
-    });
-    let detail = get_json(&app, "/api/v1/sessions/flights").await?;
-    assert_eq!(detail["session"]["pursue"], flights);
-    assert!(detail["session"].get("ultrafast").is_none());
-    let list = get_json(&app, "/api/v1/sessions").await?;
-    let items = list["items"]
-        .as_array()
-        .ok_or_else(|| anyhow::anyhow!("items missing"))?;
-    let pursue_of = |session: &str| {
-        items
-            .iter()
-            .find(|item| item["sessionId"] == session)
-            .and_then(|item| item.get("pursue").cloned())
-    };
-    assert_eq!(pursue_of("flights"), Some(flights));
-    assert_eq!(pursue_of("colgate"), Some(colgate));
-    assert_eq!(pursue_of("ordinary-session"), None);
-    Ok(())
 }
 
 #[tokio::test]
@@ -3136,16 +2969,13 @@ async fn savings_count_every_pursue_run_and_add_pages_only_where_neo_counted_the
         ["older-pursue", "counted-pursue", "ultrafast-session"]
     );
     assert!(latest[0].get("ultrafast").is_none());
-    assert_eq!(latest[0]["pursue"]["outcome"], "handed_back");
-    assert_eq!(
-        latest[0]["pursue"]["steps"].as_array().map(Vec::len),
-        Some(3)
-    );
     assert_eq!(
         latest[1]["ultrafast"],
         json!({ "durationMs": 6_000, "pagesRead": 4, "tokensSaved": 10_000 })
     );
-    assert_eq!(latest[1]["pursue"]["outcome"], "completed");
-    assert!(latest[2].get("pursue").is_none());
+    // Old pursue runs still count toward savings, but the cloud pursue detail is no longer served.
+    for item in latest {
+        assert!(item.get("pursue").is_none(), "{item}");
+    }
     Ok(())
 }

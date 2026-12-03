@@ -16,9 +16,7 @@ import {
   isUserFacingHarness,
 } from '@/components/harness/harness.types'
 import { useConnections } from '@/modules/api/connections.hooks'
-import { usePlan } from '@/modules/api/plan.hooks'
 import { useSkill } from '@/modules/api/skills.hooks'
-import { showsUltrafastNudge } from '@/modules/plan/plan.helpers'
 import { stillVerifying, verifyingPoll } from '@/screens/skills/skills.helpers'
 
 export interface SkillDetailScreenData {
@@ -30,14 +28,11 @@ export interface SkillDetailScreenData {
   isError: boolean
   /** A pending fast version is still being checked; false once the page stops checking. */
   checking: boolean
-  /** A free plan where ultrafast is on sale hears that ultrafast runs this skill in seconds. */
-  nudge: boolean
 }
 
 export function useSkillDetailData(): SkillDetailScreenData {
   const { name = '' } = useParams()
   const [openedAt] = useState(() => Date.now())
-  const plan = usePlan()
   const connections = useConnections()
   const connected = (connections.data?.items ?? [])
     .filter((c) => c.installed && isUserFacingHarness(c.harness))
@@ -56,6 +51,5 @@ export function useSkillDetailData(): SkillDetailScreenData {
     isError: query.isError,
     // Reading dataUpdatedAt re-renders on the check that crosses the window.
     checking: stillVerifying(openedAt, query.dataUpdatedAt),
-    nudge: showsUltrafastNudge(plan.data),
   }
 }

@@ -14,7 +14,7 @@ import {
   jest,
   mock,
 } from 'bun:test'
-import type { Plan, Skill } from '@browseros/claw-api'
+import type { Skill } from '@browseros/claw-api'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { parseHTML } from 'linkedom'
 import {
@@ -30,29 +30,12 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 
 const api = await import('@/modules/api/client')
 
-let features: string[]
-let available: boolean
 let skills: Skill[]
 let clipboard: string[]
-
-const plan = (): Plan => ({
-  available,
-  plan: features.length ? 'ultrafast' : null,
-  planName: features.length ? 'ultrafast' : null,
-  features,
-  status: features.length ? 'active' : 'none',
-  periodEnd: null,
-  endsAt: null,
-  graceUntil: null,
-  onKey: false,
-  checkedAt: null,
-  stale: false,
-})
 
 mock.module('@/modules/api/client', () => ({
   ...api,
   apiClient: async () => ({
-    getPlan: async () => plan(),
     listSkills: async () => ({ items: skills }),
     listConnections: async () => ({
       items: [
@@ -175,8 +158,6 @@ function many(count: number): Skill[] {
 }
 
 beforeEach(async () => {
-  features = []
-  available = true
   skills = many(2)
   const dom = parseHTML(
     '<!doctype html><html><body><div id="root"></div></body></html>',
@@ -258,52 +239,6 @@ async function click(target: Element | undefined) {
   })
 }
 
-const SPEED_LINE =
-  'Your skills run at normal speed. With ultrafast, neo runs them in seconds.'
-
-describe('the Skills list on a free plan', () => {
-  for (const count of [0, 2, 24]) {
-    it(`tests that the speed line shows with ${count} skills`, async () => {
-      skills = many(count)
-      await mount()
-
-      expect(text()).toContain(SPEED_LINE)
-      expect(buttons('See ultrafast')).toHaveLength(1)
-    })
-  }
-
-  it('tests that See ultrafast opens the dialog that sells speed', async () => {
-    await mount()
-    await click(buttons('See ultrafast')[0])
-
-    const dialog = container.querySelector('[role="dialog"]')
-    expect(dialog?.getAttribute('aria-label')).toBe(
-      'Run your skills in seconds',
-    )
-    expect(dialog?.textContent).toContain('Your skills run in seconds')
-    expect(buttons('Get ultrafast')[0]?.getAttribute('href') ?? undefined).toBe(
-      '/pro',
-    )
-  })
-})
-
-describe('the Skills list without the speed line', () => {
-  it('tests that an ultrafast plan does not hear about ultrafast', async () => {
-    features = ['claw.ultrafast']
-    await mount()
-
-    expect(text()).not.toContain('normal speed')
-    expect(buttons('See ultrafast')).toHaveLength(0)
-  })
-
-  it('tests that a build without ultrafast on sale shows no line', async () => {
-    available = false
-    await mount()
-
-    expect(text()).not.toContain('normal speed')
-  })
-})
-
 /** Types into the search box, which reads what was typed from each input event. */
 async function typeInto(input: Element, value: string) {
   await act(async () => {
@@ -321,7 +256,6 @@ function card(title: string): Element | undefined {
 
 describe('copying a skill from the list', () => {
   it('tests that clicking a card copies its phrase and says to paste it', async () => {
-    features = ['claw.ultrafast']
     await mount()
     expect(text()).not.toContain('Paste it into your agent')
 
@@ -334,7 +268,6 @@ describe('copying a skill from the list', () => {
   })
 
   it('tests that a copied card shows Copied and the paste hint, then its stats again', async () => {
-    features = ['claw.ultrafast']
     await mount()
     jest.useFakeTimers()
     try {
@@ -401,7 +334,6 @@ describe('copying a skill from the list', () => {
 
   it('tests that no skills shows what a skill is and how to save one', async () => {
     skills = []
-    features = ['claw.ultrafast']
     await mount()
 
     expect(text()).toContain('No skills yet')
@@ -417,29 +349,6 @@ describe('copying a skill from the list', () => {
     })
     expect(clipboard).toEqual(['save this as a skill in neo'])
     expect(text()).toContain('Copied. Paste it after your next task')
-  })
-
-  it('tests that a free plan shows no ultrafast marks on its skills', async () => {
-    skills = [
-      skill(1, {
-        origin: 'history',
-        runCount: 4,
-        ultrafast: {
-          status: 'verified',
-          flowVersion: 1,
-          writeApproved: false,
-          p50Ms: 1800,
-          locked: true,
-        },
-      }),
-    ]
-    await mount()
-
-    expect(text()).toContain('4 runs')
-    const marks = [...container.querySelectorAll('li span')].filter(
-      (span) => (span.textContent ?? '').trim() === 'ultrafast',
-    )
-    expect(marks).toHaveLength(0)
   })
 })
 

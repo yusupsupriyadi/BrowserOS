@@ -1,8 +1,4 @@
-import type {
-  AuditAgent,
-  SessionPursueRun,
-  SessionUltrafastRun,
-} from '@browseros/claw-api'
+import type { AuditAgent, SessionUltrafastRun } from '@browseros/claw-api'
 import { agentIdentity } from '@/components/harness/harness.types'
 import type { TaskSummary } from '@/modules/api/audit.hooks'
 
@@ -176,43 +172,16 @@ export function chipTokens(tokens: number): string {
   return `${Math.round(value / 1_000).toLocaleString('en-US')}k`
 }
 
-function stepsLabel(steps: number): string {
-  return steps === 1 ? '1 step' : `${steps} steps`
-}
-
-/** What neo did in a pursue task, in one short phrase after the wordmark. */
-export function pursueNote(pursue: SessionPursueRun): string {
-  if (pursue.outcome === 'completed') {
-    return `neo did it in ${ultrafastTime(pursue.durationMs)}`
-  }
-  if (pursue.steps.length === 0) return 'neo handed back'
-  return `neo did ${stepsLabel(pursue.steps.length)}`
-}
-
 /**
- * What ultrafast did in a task, in words, for the line under its name: "neo did 3 steps in 6 sec,
- * then handed back", "neo finished it in 7 sec", "neo ran it in 15 sec, read 9 pages".
+ * What ultrafast did in a task, in words, for the line under its name: "neo ran it in 15 sec, read 9 pages".
  * Null when ultrafast did nothing in the task.
  */
 export function ultrafastNote(
-  pursue: SessionPursueRun | undefined,
   ultrafast: SessionUltrafastRun | undefined,
 ): string | null {
-  const parts: string[] = []
-  if (pursue) {
-    const time = ultrafastTime(pursue.durationMs)
-    parts.push(
-      pursue.outcome === 'completed'
-        ? `neo finished it in ${time}`
-        : pursue.steps.length === 0
-          ? `neo handed back after ${time}`
-          : `neo did ${stepsLabel(pursue.steps.length)} in ${time}, then handed back`,
-    )
-  } else if (ultrafast) {
-    parts.push(`neo ran it in ${ultrafastTime(ultrafast.durationMs)}`)
-  }
-  if (ultrafast && ultrafast.pagesRead > 0) {
-    parts.push(`read ${pagesLabel(ultrafast.pagesRead)}`)
-  }
-  return parts.length > 0 ? parts.join(', ') : null
+  if (!ultrafast) return null
+  const ran = `neo ran it in ${ultrafastTime(ultrafast.durationMs)}`
+  return ultrafast.pagesRead > 0
+    ? `${ran}, read ${pagesLabel(ultrafast.pagesRead)}`
+    : ran
 }

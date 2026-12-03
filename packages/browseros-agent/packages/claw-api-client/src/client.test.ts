@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from 'bun:test'
-import { Harness, type Plan } from '@browseros/claw-api'
+import { Harness } from '@browseros/claw-api'
 import {
   ApiResponseError,
   buildSessionPreviewUrl,
@@ -159,7 +159,6 @@ describe('ClawApiClient', () => {
         return Response.json({
           humanHelpEnabled: false,
           taskCleanupTipEnabled: false,
-          workingOverlayEnabled: true,
         })
       },
     })
@@ -167,7 +166,6 @@ describe('ClawApiClient', () => {
     const settings = {
       humanHelpEnabled: false,
       taskCleanupTipEnabled: false,
-      workingOverlayEnabled: true,
     } as const
     await expect(client.getAgentSettings()).resolves.toEqual(settings)
     await expect(
@@ -336,36 +334,26 @@ describe('ClawApiClient', () => {
   })
 
   it('reads the code, message and details of an API error body', async () => {
-    const computers = [
-      {
-        installId: '2a9b7c6d-1e0f-4a3b-8c5d-6e7f8091a2b3',
-        label: 'DESKTOP-4FQ7K2L',
-        platform: 'windows',
-        lastSeenAt: 1_793_059_200_000,
-        activatedAt: 1_792_627_200_000,
-        thisComputer: false,
-      },
-    ]
     const body = {
-      code: 'key_full',
-      message: 'This key is already on 5 computers. Remove one to use it here.',
-      requestId: 'request-key-full',
-      computers,
+      code: 'session_busy',
+      message: 'This task is still stopping. Try again in a moment.',
+      requestId: 'request-session-busy',
+      retryAfterMs: 500,
     }
     const client = new ClawApiClient(baseUrl, {
       fetch: async () => Response.json(body, { status: 409 }),
     })
 
     const error = await client
-      .activatePlanKey({ key: 'pasted-key' })
+      .cancelSession({ sessionId: 'session-1' })
       .catch((caught: unknown) => caught)
 
     expect(error).toBeInstanceOf(ApiResponseError)
     const apiError = error as ApiResponseError
-    expect(apiError.code).toBe('key_full')
+    expect(apiError.code).toBe('session_busy')
     expect(apiError.apiMessage).toBe(body.message)
-    expect(apiError.requestId).toBe('request-key-full')
-    expect(apiError.details).toEqual({ computers })
+    expect(apiError.requestId).toBe('request-session-busy')
+    expect(apiError.details).toEqual({ retryAfterMs: 500 })
     expect(apiError.response.status).toBe(409)
     await expect(apiError.response.json()).resolves.toEqual(body)
   })
@@ -380,7 +368,7 @@ describe('ClawApiClient', () => {
     })
 
     const error = await client
-      .startPlanCheckout({ plan: 'ultrafast', interval: 'month' })
+      .cancelSession({ sessionId: 'session-1' })
       .catch((caught: unknown) => caught)
 
     expect(error).toBeInstanceOf(ApiResponseError)
@@ -393,108 +381,6 @@ describe('ClawApiClient', () => {
     expect(apiError.details).toBeUndefined()
     expect(apiError.response.status).toBe(400)
     await expect(apiError.response.text()).resolves.toBe('Bad Request')
-  })
-
-  it('sends plan requests to their exact routes', async () => {
-    const plan: Plan = {
-      available: true,
-      plan: 'ultrafast',
-      planName: 'ultrafast',
-      features: ['claw.ultrafast'],
-      status: 'ending',
-      periodEnd: 1_795_737_600_000,
-      endsAt: 1_795_737_600_000,
-      graceUntil: null,
-      onKey: true,
-      checkedAt: 1_793_145_600_000,
-      stale: false,
-    }
-    const key = { hint: '7K2QM', cap: 5, computers: [] }
-    const requests: Request[] = []
-    const client = new ClawApiClient(baseUrl, {
-      fetch: async (input, init) => {
-        const request =
-          input instanceof Request ? input : new Request(input, init)
-        requests.push(request)
-        const { pathname } = new URL(request.url)
-        if (pathname.endsWith('/rename')) return Response.json(key)
-        if (pathname.startsWith('/api/v1/plan/checkout/')) {
-          return Response.json({ status: 'open', plan: null })
-        }
-        return Response.json(plan)
-      },
-    })
-    const installId = '2a9b7c6d-1e0f-4a3b-8c5d-6e7f8091a2b3'
-
-    await expect(
-      client.renamePlanComputer({ installId, name: 'Studio iMac' }),
-    ).resolves.toEqual(key)
-    await expect(
-      client.getPlanCheckout({ checkoutId: 'checkout-1' }),
-    ).resolves.toEqual({ status: 'open', plan: null })
-    await expect(client.cancelPlan()).resolves.toEqual(plan)
-    await expect(client.refreshPlan()).resolves.toEqual(plan)
-
-    expect(
-      requests.map((request) => [
-        request.method,
-        new URL(request.url).pathname,
-      ]),
-    ).toEqual([
-      ['POST', `/api/v1/plan/key/computers/${installId}/rename`],
-      ['GET', '/api/v1/plan/checkout/checkout-1'],
-      ['POST', '/api/v1/plan/cancel'],
-      ['POST', '/api/v1/plan/refresh'],
-    ])
-    await expect(requests[0]?.json()).resolves.toEqual({ name: 'Studio iMac' })
-    await expect(requests[2]?.json()).resolves.toEqual({})
-  })
-
-  it('finds the developer tools only on a debug build and forgets this computer', async () => {
-    const free: Plan = {
-      available: true,
-      plan: null,
-      planName: null,
-      features: [],
-      status: 'none',
-      periodEnd: null,
-      endsAt: null,
-      graceUntil: null,
-      onKey: false,
-      checkedAt: null,
-      stale: false,
-    }
-    const requests: Request[] = []
-    const debug = new ClawApiClient(baseUrl, {
-      fetch: async (input, init) => {
-        const request =
-          input instanceof Request ? input : new Request(input, init)
-        requests.push(request)
-        return new URL(request.url).pathname === '/api/v1/plan/dev'
-          ? new Response(null, { status: 204 })
-          : Response.json(free)
-      },
-    })
-    await expect(debug.hasPlanDevTools()).resolves.toBe(true)
-    await expect(debug.forgetThisComputer()).resolves.toEqual(free)
-    expect(
-      requests.map((request) => [
-        request.method,
-        new URL(request.url).pathname,
-      ]),
-    ).toEqual([
-      ['GET', '/api/v1/plan/dev'],
-      ['POST', '/api/v1/plan/dev/forget-this-computer'],
-    ])
-
-    const release = new ClawApiClient(baseUrl, {
-      fetch: async () =>
-        Response.json(
-          { code: 'not_found', message: 'not found' },
-          { status: 404 },
-        ),
-    })
-    await expect(release.hasPlanDevTools()).resolves.toBe(false)
   })
 
   it('does not clone successful response bodies', async () => {

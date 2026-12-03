@@ -26,10 +26,6 @@ pub struct Behavior {
     /// page cannot see or tamper with (`browseros_core::page_js`). Off runs every script in the
     /// page's own world, as before isolated worlds; it is the rollout's off switch.
     pub isolated_world: bool,
-    /// Whether pages neo acts on show the working overlay and hold the person's input until they
-    /// take over (`browseros_core::overlay`). The person can still turn it off in Settings; this
-    /// is the rollout's off switch.
-    pub working_overlay: bool,
     /// Hard/default script budget, shared by MCP discovery, execution and saved flows.
     pub run_policy: browseros_mcp::RunPolicy,
     /// Desktop rollout request set by `CLAW_PLAYWRIGHT_RUN`. It stays out of [`KNOBS`] so
@@ -50,11 +46,6 @@ impl Behavior {
             // needs to outlast a short pause before it stops crowding the tab strip.
             tab_close_after: Duration::from_secs(30 * 60),
             isolated_world: true,
-            // A hosted harness drives tabs nobody sits in front of.
-            working_overlay: match mode {
-                ServerMode::Desktop => true,
-                ServerMode::Hosted => false,
-            },
             run_policy: browseros_mcp::RunPolicy::default(),
             playwright_run: false,
         }
@@ -159,14 +150,6 @@ const KNOBS: &[Knob] = &[
         key: "isolated_world",
         apply: |behavior, value| {
             behavior.isolated_world = value.try_into()?;
-            Ok(())
-        },
-    },
-    Knob {
-        section: "pages",
-        key: "working_overlay",
-        apply: |behavior, value| {
-            behavior.working_overlay = value.try_into()?;
             Ok(())
         },
     },

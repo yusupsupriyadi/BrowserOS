@@ -305,127 +305,6 @@ export interface SkillDetail {
 /**
  *
  * @export
- * @interface SkillDraft
- */
-export interface SkillDraft {
-    /**
-     * The skill's slug, without the neo- prefix.
-     * @type {string}
-     * @memberof SkillDraft
-     */
-    name: string;
-    /**
-     *
-     * @type {string}
-     * @memberof SkillDraft
-     */
-    title: string;
-    /**
-     *
-     * @type {string}
-     * @memberof SkillDraft
-     */
-    description: string;
-    /**
-     *
-     * @type {string}
-     * @memberof SkillDraft
-     */
-    site: string;
-    /**
-     *
-     * @type {Array<string>}
-     * @memberof SkillDraft
-     */
-    steps: Array<string>;
-    /**
-     *
-     * @type {Array<SkillDraftInput>}
-     * @memberof SkillDraft
-     */
-    inputs: Array<SkillDraftInput>;
-    /**
-     *
-     * @type {Array<string>}
-     * @memberof SkillDraft
-     */
-    notes: Array<string>;
-    /**
-     *
-     * @type {SkillDraftEffects}
-     * @memberof SkillDraft
-     */
-    effects: SkillDraftEffects;
-    /**
-     *
-     * @type {SkillDraftConfidence}
-     * @memberof SkillDraft
-     */
-    confidence: SkillDraftConfidence;
-}
-
-/**
- *
- * @export
- */
-export const SkillDraftConfidence = {
-    High: 'high',
-    Low: 'low'
-} as const;
-export type SkillDraftConfidence = typeof SkillDraftConfidence[keyof typeof SkillDraftConfidence];
-
-/**
- *
- * @export
- */
-export const SkillDraftEffects = {
-    Read: 'read',
-    Write: 'write'
-} as const;
-export type SkillDraftEffects = typeof SkillDraftEffects[keyof typeof SkillDraftEffects];
-
-/**
- *
- * @export
- * @interface SkillDraftFailure
- */
-export interface SkillDraftFailure {
-    /**
-     *
-     * @type {SkillDraftFailureCode}
-     * @memberof SkillDraftFailure
-     */
-    code: SkillDraftFailureCode;
-    /**
-     *
-     * @type {SkillDraftLimitScope}
-     * @memberof SkillDraftFailure
-     */
-    scope?: SkillDraftLimitScope;
-    /**
-     * When the limit resets, as an ISO 8601 UTC time.
-     * @type {string}
-     * @memberof SkillDraftFailure
-     */
-    resetsAt?: string;
-}
-
-/**
- *
- * @export
- */
-export const SkillDraftFailureCode = {
-    LimitReached: 'limit_reached',
-    DraftsPaused: 'drafts_paused',
-    DraftUnusable: 'draft_unusable',
-    UpstreamError: 'upstream_error',
-    InProgress: 'in_progress'
-} as const;
-export type SkillDraftFailureCode = typeof SkillDraftFailureCode[keyof typeof SkillDraftFailureCode];
-
-/**
- *
- * @export
  * @interface SkillDraftInput
  */
 export interface SkillDraftInput {
@@ -465,73 +344,6 @@ export const SkillDraftInputKind = {
     Date: 'date'
 } as const;
 export type SkillDraftInputKind = typeof SkillDraftInputKind[keyof typeof SkillDraftInputKind];
-
-/**
- *
- * @export
- */
-export const SkillDraftLimitScope = {
-    Day: 'day',
-    Month: 'month'
-} as const;
-export type SkillDraftLimitScope = typeof SkillDraftLimitScope[keyof typeof SkillDraftLimitScope];
-
-/**
- *
- * @export
- */
-export const SkillDraftState = {
-    None: 'none',
-    Writing: 'writing',
-    Ready: 'ready',
-    Failed: 'failed',
-    Saved: 'saved'
-} as const;
-export type SkillDraftState = typeof SkillDraftState[keyof typeof SkillDraftState];
-
-/**
- *
- * @export
- * @interface SkillDraftStatus
- */
-export interface SkillDraftStatus {
-    /**
-     *
-     * @type {SkillDraftState}
-     * @memberof SkillDraftStatus
-     */
-    status: SkillDraftState;
-    /**
-     *
-     * @type {string}
-     * @memberof SkillDraftStatus
-     */
-    draftId?: string;
-    /**
-     *
-     * @type {SkillDraft}
-     * @memberof SkillDraftStatus
-     */
-    draft?: SkillDraft;
-    /**
-     * The skill saved from this task, once it is saved.
-     * @type {string}
-     * @memberof SkillDraftStatus
-     */
-    skillName?: string;
-    /**
-     * Epoch ms after which a draft that was not saved is written again.
-     * @type {number}
-     * @memberof SkillDraftStatus
-     */
-    expiresAt?: number;
-    /**
-     *
-     * @type {SkillDraftFailure}
-     * @memberof SkillDraftStatus
-     */
-    failure?: SkillDraftFailure;
-}
 
 /**
  *
@@ -741,7 +553,7 @@ export interface SkillTokenSavings {
 }
 
 /**
- * The skill's ultrafast flow. Present while ultrafast skills are enabled, and after the plan that turned them on ends (then `locked`).
+ * The skill's ultrafast flow. Present while ultrafast skills are enabled.
  * @export
  * @interface SkillUltrafast
  */
@@ -794,12 +606,6 @@ export interface SkillUltrafast {
      * @memberof SkillUltrafast
      */
     repairedAt?: number;
-    /**
-     * Ultrafast skills are off for this computer, so every skill runs with the agent and the choice can't change.
-     * @type {boolean}
-     * @memberof SkillUltrafast
-     */
-    locked?: boolean;
     /**
      *
      * @type {SkillUltrafastRuns}

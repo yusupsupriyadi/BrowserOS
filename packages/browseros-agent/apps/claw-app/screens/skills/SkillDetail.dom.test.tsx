@@ -17,7 +17,6 @@ import {
 } from 'bun:test'
 import type {
   SkillDetail as Detail,
-  Plan,
   Skill,
   SkillRun,
   SkillUltrafast,
@@ -48,7 +47,6 @@ mock.module('@/modules/analytics/posthog', () => ({
 
 let ultrafast: SkillUltrafast
 let overrides: Partial<Skill> = {}
-let features: string[]
 let runs: SkillRun[]
 let clipboard: string[]
 // Runs inside each fetch, so a test can move the clock while the page waits on the server.
@@ -83,19 +81,6 @@ mock.module('@/modules/api/client', () => ({
     },
     listConnections: async () => ({
       items: [{ harness: 'Claude Code', installed: true }],
-    }),
-    getPlan: async (): Promise<Plan> => ({
-      available: true,
-      plan: features.length ? 'ultrafast' : null,
-      planName: features.length ? 'ultrafast' : null,
-      features,
-      status: features.length ? 'active' : 'none',
-      periodEnd: null,
-      endsAt: null,
-      graceUntil: null,
-      onKey: false,
-      checkedAt: null,
-      stale: false,
     }),
   }),
 }))
@@ -190,7 +175,6 @@ beforeEach(async () => {
   captured.length = 0
   capturing = true
   overrides = {}
-  features = ['claw.ultrafast']
   runs = []
   duringFetch = () => {}
   ultrafast = {
@@ -273,73 +257,6 @@ async function openMore() {
     trigger.dispatchEvent(new Event('click', { bubbles: true }))
   })
 }
-
-function link(label: string): Element | undefined {
-  return [...container.querySelectorAll('a')].find(
-    (candidate) => (candidate.textContent ?? '').trim() === label,
-  )
-}
-
-describe('the skill page without ultrafast', () => {
-  it('tests that a skill that changes a site shows the skills picture and the way to ultrafast', async () => {
-    ultrafast = { ...ultrafast, locked: true }
-    await mount()
-    expect(text()).not.toContain('ultrafast is off on this computer')
-    await openMore()
-
-    expect(text()).toContain('ultrafast is off on this computer')
-    expect(text()).toContain('Reorder my usual toothpaste')
-    expect(text()).toContain('Reorder my regular coffee from Starbucks')
-    expect(link('See ultrafast')?.getAttribute('href')).toBe('/pro')
-  })
-
-  it('tests that the picture stays away once ultrafast is on', async () => {
-    await mount()
-    await openMore()
-
-    expect(text()).toContain('Reorder my usual toothpaste')
-    expect(text()).not.toContain('Reorder my regular coffee from Starbucks')
-    expect(link('See ultrafast')).toBeUndefined()
-  })
-})
-
-describe('the skill page on a free plan', () => {
-  function speedNote(): string | undefined {
-    return [...container.querySelectorAll('p')]
-      .map((line) => (line.textContent ?? '').replace(/\s+/g, ' ').trim())
-      .find((line) => line.startsWith('Runs at normal speed'))
-  }
-
-  it('tests that the page says the skill runs at normal speed, with its usual time', async () => {
-    features = []
-    runs = [
-      {
-        id: 'r1',
-        skillName: 'reorder-toothpaste',
-        sessionId: 's1',
-        runNumber: 1,
-        agentId: 'claude',
-        createdAt: 0,
-        clean: true,
-        mode: 'agent',
-        durationMs: 41_000,
-      },
-    ]
-    await mount()
-
-    expect(speedNote()).toContain(
-      'Runs at normal speed, about 41 sec a run. With ultrafast, neo runs it in seconds.',
-    )
-    expect(speedNote()).toContain('See ultrafast')
-    expect(speedNote()).not.toContain('your agent')
-  })
-
-  it('tests that an ultrafast plan gets no speed note', async () => {
-    await mount()
-
-    expect(speedNote()).toBeUndefined()
-  })
-})
 
 describe('the skill page with ultrafast', () => {
   function heading(): string | undefined {
@@ -544,23 +461,6 @@ describe('using a skill from its page', () => {
 
     expect(tiles()).toEqual(['4runs: last used today'])
   })
-
-  it('tests that a free plan sees no wordmark up top, one speed note, and the off state in the fold', async () => {
-    features = []
-    ultrafast = { ...ultrafast, locked: true }
-    await mount()
-
-    const notes = [...container.querySelectorAll('p')].filter((line) =>
-      (line.textContent ?? '').startsWith('Runs at normal speed'),
-    )
-    expect(notes).toHaveLength(1)
-    const header = container.querySelector('header')
-    expect(header?.textContent).not.toContain('ultrafast')
-    expect(text()).not.toContain('ultrafast is off on this computer')
-
-    await openMore()
-    expect(text()).toContain('ultrafast is off on this computer')
-  })
 })
 
 describe('counting skill page views', () => {
@@ -576,17 +476,6 @@ describe('counting skill page views', () => {
 
     expect(views()).toEqual([
       { usage_level: 'lot', ultrafast_state: 'verified' },
-    ])
-  })
-
-  it('tests that a skill on a free plan counts as locked, and a new one as never used', async () => {
-    features = []
-    overrides = { runCount: 0 }
-    ultrafast = { ...ultrafast, locked: true }
-    await mount()
-
-    expect(views()).toEqual([
-      { usage_level: 'never', ultrafast_state: 'locked' },
     ])
   })
 

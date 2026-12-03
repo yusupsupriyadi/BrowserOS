@@ -1,6 +1,5 @@
 //! Projects named SDK tasks onto the host session label after tab reconciliation.
 //! SDK task touches are the rename signal, including tasks created before a failed run.
-//! Desktop rename reminders live here so pursue's internal dispatches cannot consume them.
 
 use super::super::super::StartedSession;
 use crate::{
@@ -31,13 +30,6 @@ pub(in crate::api::mcp::service::playwright) async fn apply(
     started: &StartedSession,
     outcome: &RunOutcome,
 ) -> Vec<String> {
-    if outcome
-        .tasks
-        .iter()
-        .any(|task| task.kind == TaskTouchKind::Created)
-    {
-        started.session.reset_pursue_handoff();
-    }
     if let Some(name) = created_task_name(outcome) {
         started.session.rename(name.clone()).await;
         // Keep search metadata bounded to the same local label as the cockpit.
@@ -137,48 +129,6 @@ mod tests {
             kind,
             tabs: Vec::new(),
         })
-    }
-
-    #[tokio::test]
-    async fn a_created_task_with_the_same_name_resets_pursue() -> anyhow::Result<()> {
-        let (state, started) = fixture(TabGrouping::Automatic).await?;
-        started
-            .session
-            .rename("invoice-processing".to_string())
-            .await;
-        started.session.mark_pursue_handed_back();
-        apply(
-            &state,
-            &started,
-            &outcome(
-                RunStatus::Ok,
-                vec![task(TaskTouchKind::Created, Some("invoice processing"))?],
-            ),
-        )
-        .await;
-        assert!(!started.session.pursue_handed_back());
-        Ok(())
-    }
-
-    #[tokio::test]
-    async fn a_reused_task_keeps_its_pursue_handback() -> anyhow::Result<()> {
-        let (state, started) = fixture(TabGrouping::Automatic).await?;
-        started
-            .session
-            .rename("invoice-processing".to_string())
-            .await;
-        started.session.mark_pursue_handed_back();
-        apply(
-            &state,
-            &started,
-            &outcome(
-                RunStatus::Ok,
-                vec![task(TaskTouchKind::Fetched, Some("invoice processing"))?],
-            ),
-        )
-        .await;
-        assert!(started.session.pursue_handed_back());
-        Ok(())
     }
 
     #[tokio::test]

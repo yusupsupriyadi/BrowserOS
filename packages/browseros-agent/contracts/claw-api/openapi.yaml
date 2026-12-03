@@ -36,8 +36,6 @@ paths:
     $ref: ./paths/sessions.yaml#/cancel
   /api/v1/sessions/{sessionId}/help/resolve:
     $ref: ./paths/sessions.yaml#/resolveHelp
-  /api/v1/sessions/{sessionId}/skill-draft:
-    $ref: ./paths/sessions.yaml#/skillDraft
   /api/v1/sessions/{sessionId}/recording:
     $ref: ./paths/recordings.yaml#/metadata
   /api/v1/sessions/{sessionId}/recording/events:
@@ -82,36 +80,6 @@ paths:
     $ref: ./paths/skills.yaml#/directoryItem
   /api/v1/directory/{name}/add:
     $ref: ./paths/skills.yaml#/directoryAdd
-  /api/v1/plan:
-    $ref: ./paths/plan.yaml#/plan
-  /api/v1/plan/pricing:
-    $ref: ./paths/plan.yaml#/pricing
-  /api/v1/plan/checkout:
-    $ref: ./paths/plan.yaml#/checkout
-  /api/v1/plan/checkout/{checkoutId}:
-    $ref: ./paths/plan.yaml#/checkoutStatus
-  /api/v1/plan/key:
-    $ref: ./paths/plan.yaml#/key
-  /api/v1/plan/key/activate:
-    $ref: ./paths/plan.yaml#/activateKey
-  /api/v1/plan/key/computers/{installId}/remove:
-    $ref: ./paths/plan.yaml#/removeComputer
-  /api/v1/plan/key/computers/{installId}/rename:
-    $ref: ./paths/plan.yaml#/renameComputer
-  /api/v1/plan/key/reset:
-    $ref: ./paths/plan.yaml#/resetKey
-  /api/v1/plan/cancel:
-    $ref: ./paths/plan.yaml#/cancel
-  /api/v1/plan/resume:
-    $ref: ./paths/plan.yaml#/resume
-  /api/v1/plan/portal:
-    $ref: ./paths/plan.yaml#/portal
-  /api/v1/plan/refresh:
-    $ref: ./paths/plan.yaml#/refresh
-  /api/v1/plan/dev:
-    $ref: ./paths/plan.yaml#/devTools
-  /api/v1/plan/dev/forget-this-computer:
-    $ref: ./paths/plan.yaml#/forgetThisComputer
   /api/v1/plan/savings:
     $ref: ./paths/plan.yaml#/savings
 components:
@@ -132,10 +100,6 @@ components:
       $ref: ./parameters.yaml#/RecordingBatchId
     RecordingGap:
       $ref: ./parameters.yaml#/RecordingGap
-    CheckoutId:
-      $ref: ./parameters.yaml#/CheckoutId
-    InstallId:
-      $ref: ./parameters.yaml#/InstallId
   responses:
     BadRequest:
       $ref: ./responses.yaml#/BadRequest
@@ -151,12 +115,6 @@ components:
       $ref: ./responses.yaml#/InternalError
     PlanForbidden:
       $ref: ./responses.yaml#/PlanForbidden
-    PlanNotFound:
-      $ref: ./responses.yaml#/PlanNotFound
-    PlanRateLimited:
-      $ref: ./responses.yaml#/PlanRateLimited
-    BillingUnreachable:
-      $ref: ./responses.yaml#/BillingUnreachable
   schemas:
     ApiError:
       $ref: ./schemas/common.yaml#/ApiError
@@ -200,8 +158,6 @@ components:
       $ref: ./schemas/settings.yaml#/UpdateAgentSettingsRequest
     SessionStatus:
       $ref: ./schemas/sessions.yaml#/SessionStatus
-    SessionStopReason:
-      $ref: ./schemas/sessions.yaml#/SessionStopReason
     SessionBrowserProfile:
       $ref: ./schemas/sessions.yaml#/SessionBrowserProfile
     LiveSessionActivityState:
@@ -214,10 +170,6 @@ components:
       $ref: ./schemas/sessions.yaml#/SessionTokenUsage
     SessionUltrafastRun:
       $ref: ./schemas/sessions.yaml#/SessionUltrafastRun
-    SessionPursueStep:
-      $ref: ./schemas/sessions.yaml#/SessionPursueStep
-    SessionPursueRun:
-      $ref: ./schemas/sessions.yaml#/SessionPursueRun
     SessionSummary:
       $ref: ./schemas/sessions.yaml#/SessionSummary
     SessionList:
@@ -312,76 +264,16 @@ components:
       $ref: ./schemas/skills.yaml#/SkillCreate
     SkillUpdate:
       $ref: ./schemas/skills.yaml#/SkillUpdate
-    SkillDraftEffects:
-      $ref: ./schemas/skills.yaml#/SkillDraftEffects
-    SkillDraftConfidence:
-      $ref: ./schemas/skills.yaml#/SkillDraftConfidence
     SkillDraftInputKind:
       $ref: ./schemas/skills.yaml#/SkillDraftInputKind
     SkillDraftInput:
       $ref: ./schemas/skills.yaml#/SkillDraftInput
-    SkillDraft:
-      $ref: ./schemas/skills.yaml#/SkillDraft
-    SkillDraftState:
-      $ref: ./schemas/skills.yaml#/SkillDraftState
-    SkillDraftFailureCode:
-      $ref: ./schemas/skills.yaml#/SkillDraftFailureCode
-    SkillDraftLimitScope:
-      $ref: ./schemas/skills.yaml#/SkillDraftLimitScope
-    SkillDraftFailure:
-      $ref: ./schemas/skills.yaml#/SkillDraftFailure
-    SkillDraftStatus:
-      $ref: ./schemas/skills.yaml#/SkillDraftStatus
     DirectorySkill:
       $ref: ./schemas/skills.yaml#/DirectorySkill
     DirectorySkillList:
       $ref: ./schemas/skills.yaml#/DirectorySkillList
     DirectorySkillDetail:
       $ref: ./schemas/skills.yaml#/DirectorySkillDetail
-    PlanStatus:
-      $ref: ./schemas/plan.yaml#/PlanStatus
-    Plan:
-      $ref: ./schemas/plan.yaml#/Plan
-    PlanTrialKind:
-      $ref: ./schemas/plan.yaml#/PlanTrialKind
-    PriceInterval:
-      $ref: ./schemas/plan.yaml#/PriceInterval
-    PlanPrice:
-      $ref: ./schemas/plan.yaml#/PlanPrice
-    PricedPlan:
-      $ref: ./schemas/plan.yaml#/PricedPlan
-    PlanPricing:
-      $ref: ./schemas/plan.yaml#/PlanPricing
-    StartPlanCheckoutRequest:
-      $ref: ./schemas/plan.yaml#/StartPlanCheckoutRequest
-    PlanCheckout:
-      $ref: ./schemas/plan.yaml#/PlanCheckout
-    PlanCheckoutPhase:
-      $ref: ./schemas/plan.yaml#/PlanCheckoutPhase
-    PlanCheckoutStatus:
-      $ref: ./schemas/plan.yaml#/PlanCheckoutStatus
-    PlanComputer:
-      $ref: ./schemas/plan.yaml#/PlanComputer
-    PlanKey:
-      $ref: ./schemas/plan.yaml#/PlanKey
-    ActivatePlanKeyRequest:
-      $ref: ./schemas/plan.yaml#/ActivatePlanKeyRequest
-    RenamePlanComputerRequest:
-      $ref: ./schemas/plan.yaml#/RenamePlanComputerRequest
-    PlanKeyChange:
-      $ref: ./schemas/plan.yaml#/PlanKeyChange
-    PlanKeyFullError:
-      $ref: ./schemas/plan.yaml#/PlanKeyFullError
-    PlanRateLimitedError:
-      $ref: ./schemas/plan.yaml#/PlanRateLimitedError
-    CancelPlanRequest:
-      $ref: ./schemas/plan.yaml#/CancelPlanRequest
-    PlanPortalFlow:
-      $ref: ./schemas/plan.yaml#/PlanPortalFlow
-    PlanPortalRequest:
-      $ref: ./schemas/plan.yaml#/PlanPortalRequest
-    PlanPortal:
-      $ref: ./schemas/plan.yaml#/PlanPortal
     PlanSavings:
       $ref: ./schemas/plan.yaml#/PlanSavings
     PlanSavingsMeter:

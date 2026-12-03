@@ -6,11 +6,19 @@
  * Pure formatters for the Skills list and page. No React, no side effects.
  */
 
-import type { Skill, SkillRun, SkillUltrafast } from '@browseros/claw-api'
+import type {
+  SessionSummary,
+  Skill,
+  SkillRun,
+  SkillUltrafast,
+} from '@browseros/claw-api'
 import type { Harness } from '@/components/harness/harness.types'
 import { verbForTool } from '@/lib/step-sentences'
 import type { ReplayVerb } from '@/modules/api/replay.hooks'
 import { siteHost } from '@/modules/favicon/favicon.helpers'
+
+/** Where "Make it a skill" was shown, as analytics names it. */
+export type SkillCtaSurface = 'home' | 'history' | 'task_page'
 
 /** Every skill is namespaced under this prefix so it never collides with a
  *  user's own agent skills and the whole set autocompletes on `/neo`. */
@@ -76,6 +84,29 @@ export function parseSkillBody(body: string): {
 
 /** What a person tells their AI agent, after a task, to save it here. */
 export const SAVE_PHRASE = 'save this as a skill in neo'
+
+/** A finished, or stopped but error-free, task with at least two steps and no skill yet can become one. */
+function isDraftable(task: SessionSummary): boolean {
+  const ended =
+    task.status === 'done' ||
+    (task.status === 'cancelled' && task.errorCount === 0)
+  return ended && task.dispatchCount >= 2 && !task.skillName
+}
+
+/**
+ * Whether a task shows "Make it a skill": a draftable task, or one that already has a skill (the
+ * button opens it).
+ */
+export function canShowMakeSkill(task: SessionSummary): boolean {
+  return Boolean(task.skillName) || isDraftable(task)
+}
+
+/** The newest task in a list that could become a skill: its button is always shown. */
+export function newestDraftableId(
+  tasks: readonly SessionSummary[],
+): string | undefined {
+  return tasks.find(isDraftable)?.sessionId
+}
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -163,14 +194,12 @@ export interface UltrafastMark {
 /**
  * How a skill's ultrafast state reads beside the wordmark, or nothing for a plain skill.
  * `afterFirstRun` marks a skill made from a task that has not run yet: it has no flow, but its
- * first run in an agent makes it ultrafast, so it says so. A plan without ultrafast (`locked`)
- * shows no mark at all, since every skill then runs the normal way.
+ * first run in an agent makes it ultrafast, so it says so.
  */
 export function ultrafastMark(
   ultrafast: SkillUltrafast | undefined,
   afterFirstRun = false,
 ): UltrafastMark | null {
-  if (ultrafast?.locked === true) return null
   switch (ultrafast?.status) {
     case 'verified':
       return { dim: false, word: null, tone: 'muted' }
@@ -194,8 +223,7 @@ export function awaitsFirstRun(skill: Skill): boolean {
   return (
     skill.origin === 'history' &&
     skill.runCount === 0 &&
-    skill.ultrafast?.status === 'none' &&
-    skill.ultrafast.locked !== true
+    skill.ultrafast?.status === 'none'
   )
 }
 
@@ -243,8 +271,7 @@ export function firstRunLearning(
   if (
     skill.origin !== 'history' ||
     ultrafast?.status !== 'pending' ||
-    ultrafast.verifiedAt ||
-    ultrafast.locked === true
+    ultrafast.verifiedAt
   ) {
     return null
   }
@@ -344,16 +371,13 @@ export type RunsChoiceState =
   | 'with'
   | 'reask'
   | 'always'
-  | 'locked'
 
 export interface RunsChoice {
   state: RunsChoiceState
   /** The option shown as selected. */
   selected: 'with_agent' | 'without_agent'
-  /** "Without your agent" can't be picked: always-with skills and a plan that is off. */
+  /** "Without your agent" can't be picked: skills that always run with the agent. */
   withoutLocked: boolean
-  /** Neither option can be picked: the plan is off. */
-  disabled: boolean
   chip: string
   /** `ultrafast` chips read after the wordmark. */
   chipTone: 'ultrafast' | 'amber' | 'muted'
@@ -378,7 +402,7 @@ function median(values: number[]): number | null {
 }
 
 /** How long a run done the normal way usually takes, "about 41 sec", from the skill's runs. */
-export function normalRunLabel(
+function normalRunLabel(
   runs: Pick<SkillRun, 'mode' | 'durationMs'>[],
 ): string | null {
   return durationLabel(
@@ -404,18 +428,7 @@ export function runsChoice(
   if (!live) return null
   const fastLabel = durationLabel(ultrafast.p50Ms)
   const slowLabel = normalRunLabel(runs)
-  const base = { fastLabel, slowLabel, withoutLocked: false, disabled: false }
-  if (ultrafast.locked) {
-    return {
-      ...base,
-      state: 'locked',
-      selected: 'with_agent',
-      withoutLocked: true,
-      disabled: true,
-      chip: 'Off',
-      chipTone: 'muted',
-    }
-  }
+  const base = { fastLabel, slowLabel, withoutLocked: false }
   const choice = ultrafast.runs
   if (!choice) {
     return {
@@ -544,12 +557,11 @@ export function matchesQuery(
   )
 }
 
-/** A skill's fast flow as analytics reports it: its status, or `locked` once the plan ended. */
+/** A skill's fast flow as analytics reports it: its status. */
 export function ultrafastStateToken(
   ultrafast: SkillUltrafast | undefined,
 ): string {
-  if (!ultrafast) return 'none'
-  return ultrafast.locked ? 'locked' : ultrafast.status
+  return ultrafast ? ultrafast.status : 'none'
 }
 
 /** How much a skill is used: the skill page's value row changes shape with it. */
@@ -612,7 +624,7 @@ export function skillValue(
         body: 'Your agent does it the normal way the first time. Next time it takes seconds.',
       }
     }
-    if (skill.ultrafast?.status === 'pending' && !skill.ultrafast.locked) {
+    if (skill.ultrafast?.status === 'pending') {
       return {
         kind: 'invite',
         fast: false,

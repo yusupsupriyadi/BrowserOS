@@ -246,19 +246,11 @@ fn decode_run(value: Value) -> Result<RunOutcome, EngineUnavailable> {
     })
 }
 
-/// The run's `_meta`: the host's data and task, and any features the plan withholds, which the
-/// engine refuses in the script (raw CDP included) as it would on a browser without them.
+/// The run's `_meta`: the host's data and, for an agent call, its task.
 fn run_meta(call: &RunCall) -> Value {
     let mut host = json!({ "hostData": call.host_data });
     if let Some(task) = &call.task {
         host["taskId"] = json!(task.as_str());
-    }
-    if !call.withheld.is_empty() {
-        host["withheld"] = call
-            .withheld
-            .features()
-            .map(|feature| feature.key())
-            .collect();
     }
     host
 }
@@ -269,25 +261,18 @@ mod tests {
     use crate::services::neo::{Effects, RunStatus};
     use serde_json::json;
 
-    /// A Free computer's runs carry the plan's limit to the engine, which refuses raw profile
-    /// commands in the script; an ultrafast computer's runs carry none.
+    /// Runs carry the host's data and never a list of withheld browser features: every
+    /// computer gets the whole browser, profile choice included.
     #[test]
-    fn run_meta_names_what_the_plan_withholds() -> Result<(), Box<dyn std::error::Error>> {
+    fn run_meta_withholds_nothing() -> Result<(), Box<dyn std::error::Error>> {
         use crate::services::neo::RunCall;
-        use browseros_core::{NativeFeature, WithheldFeatures};
-        let call = |withheld| RunCall {
+        let meta = run_meta(&RunCall {
             args: serde_json::Map::new(),
             task: None,
             host_data: json!({"session": "s"}),
-            withheld,
-        };
-        let free = run_meta(&call(
-            WithheldFeatures::none().with(NativeFeature::ProfileTargeting),
-        ));
-        assert_eq!(free["withheld"], json!(["profileTargeting"]));
-        assert_eq!(free["hostData"], json!({"session": "s"}));
-        let ultrafast = run_meta(&call(WithheldFeatures::none()));
-        assert!(ultrafast.get("withheld").is_none(), "{ultrafast}");
+        });
+        assert_eq!(meta["hostData"], json!({"session": "s"}));
+        assert!(meta.get("withheld").is_none(), "{meta}");
         Ok(())
     }
 

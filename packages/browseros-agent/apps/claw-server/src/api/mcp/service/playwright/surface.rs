@@ -1,22 +1,11 @@
 //! Governs discovery and cached MCP calls on the Playwright tool list.
-//! Pursue still dispatches catalog tools inside the host.
 
-use super::super::{
-    AWAIT_HELP_TOOL_NAME, ClawMcpService, PURSUE_TOOL_NAME, PageNaming, REQUEST_HELP_TOOL_NAME,
-    pursue,
-};
+use super::super::{AWAIT_HELP_TOOL_NAME, ClawMcpService, REQUEST_HELP_TOOL_NAME};
 use crate::services::agent_settings::HumanHelp;
-use browseros_mcp::ToolResult;
-use serde_json::Value;
 
-/// Hides the shared tools when false. Cached waits can still drain and cached
-/// pursue calls receive a handback.
+/// Hides the shared tools when false. Cached waits can still drain.
 pub(super) const LIST_EXCEPTIONS: bool = true;
-const EXCEPTIONS: [&str; 3] = [
-    PURSUE_TOOL_NAME,
-    REQUEST_HELP_TOOL_NAME,
-    AWAIT_HELP_TOOL_NAME,
-];
+const EXCEPTIONS: [&str; 2] = [REQUEST_HELP_TOOL_NAME, AWAIT_HELP_TOOL_NAME];
 #[derive(Clone, Copy)]
 enum Exposure {
     Run,
@@ -73,7 +62,6 @@ fn exposure(name: &str) -> Exposure {
 pub(in crate::api::mcp::service) enum Admission {
     Call,
     Refuse(&'static str),
-    PursueHandback,
 }
 
 /// One matcher for host-authored desktop prose. Ordinary English and SDK method
@@ -113,7 +101,6 @@ const HELP_OFF_MESSAGE: &str = "Human help is turned off in BrowserOS neo settin
 pub(in crate::api::mcp::service) struct Surface {
     pub(in crate::api::mcp::service) list_exceptions: bool,
     pub(in crate::api::mcp::service) human_help: HumanHelp,
-    pub(in crate::api::mcp::service) pursue_offered: bool,
 }
 
 impl Surface {
@@ -121,7 +108,6 @@ impl Surface {
         Self {
             list_exceptions: LIST_EXCEPTIONS,
             human_help: host.human_help(),
-            pursue_offered: host.pursue_offered(),
         }
     }
 
@@ -129,7 +115,6 @@ impl Surface {
         match exposure(name) {
             Exposure::Run => true,
             Exposure::Exception if self.list_exceptions => match name {
-                PURSUE_TOOL_NAME => self.pursue_offered,
                 REQUEST_HELP_TOOL_NAME | AWAIT_HELP_TOOL_NAME => self.human_help == HumanHelp::On,
                 _ => unreachable!("exception names come from EXCEPTIONS"),
             },
@@ -141,14 +126,12 @@ impl Surface {
         match exposure(name) {
             Exposure::Run => Admission::Call,
             Exposure::Exception => match name {
-                PURSUE_TOOL_NAME if !self.list_exceptions => Admission::PursueHandback,
                 REQUEST_HELP_TOOL_NAME
                     if !self.list_exceptions || self.human_help == HumanHelp::Off =>
                 {
                     Admission::Refuse(HELP_OFF_MESSAGE)
                 }
-                // Await drains a request opened before help was disabled. Pursue
-                // rechecks its own plan and worker before starting any decisions.
+                // Await drains a request opened before help was disabled.
                 _ => Admission::Call,
             },
             Exposure::Internal | Exposure::Retired => Admission::Refuse(REMOVED_MESSAGE),
@@ -156,37 +139,9 @@ impl Surface {
     }
 }
 
-/// Answer a cached pursue caller without opening a session or contacting the worker.
-pub(super) fn gate_off(raw_args: &Value) -> ToolResult {
-    let Some(page) = PageNaming::NativeTab.pursue_page(raw_args) else {
-        return ToolResult::error("pursue needs page.tabId from a run script");
-    };
-    pursue::not_started(page, "fast browsing is turned off")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn gate_off_returns_a_native_tab_handback_without_work() {
-        let result = gate_off(&serde_json::json!({"page": 5000000000i64}));
-        assert!(!result.is_error);
-        let body = result.structured_content.unwrap_or_default();
-        assert_eq!(body["page"], 5000000000i64);
-        assert_eq!(body["continueWith"], "run");
-        assert_eq!(body["decisions"], 0);
-        for reply in [
-            pursue::not_started(7, "the worker is unavailable"),
-            pursue::already_handed_back(7, PageNaming::NativeTab),
-        ] {
-            for block in reply.content {
-                if let Some(text) = block.as_text() {
-                    assert_eq!(removed_tool_reference(&text.text), None);
-                }
-            }
-        }
-    }
 
     #[test]
     fn wording_matcher_distinguishes_tool_references_from_ordinary_words() {
@@ -229,49 +184,34 @@ mod tests {
             "run",
             REQUEST_HELP_TOOL_NAME,
             AWAIT_HELP_TOOL_NAME,
-            PURSUE_TOOL_NAME,
             "snapshot",
         ];
         for exceptions in [false, true] {
-            for pursue in [false, true] {
-                let surface = Surface {
-                    list_exceptions: exceptions,
-                    human_help: HumanHelp::On,
-                    pursue_offered: pursue,
-                };
-                let listed = names
-                    .into_iter()
-                    .filter(|name| surface.listed(name))
-                    .collect::<Vec<_>>();
-                let mut expected = vec!["run"];
-                if exceptions {
-                    expected.extend([REQUEST_HELP_TOOL_NAME, AWAIT_HELP_TOOL_NAME]);
-                    if pursue {
-                        expected.push(PURSUE_TOOL_NAME);
-                    }
-                }
-                assert_eq!(listed, expected);
-                assert!(
-                    matches!(surface.admission("snapshot"), Admission::Refuse(message) if message.contains("run"))
-                );
-                assert_eq!(surface.admission(AWAIT_HELP_TOOL_NAME), Admission::Call);
-                assert_eq!(
-                    surface.admission(PURSUE_TOOL_NAME),
-                    if exceptions {
-                        Admission::Call
-                    } else {
-                        Admission::PursueHandback
-                    }
-                );
-                assert_eq!(
-                    surface.admission(REQUEST_HELP_TOOL_NAME),
-                    if exceptions {
-                        Admission::Call
-                    } else {
-                        Admission::Refuse(HELP_OFF_MESSAGE)
-                    }
-                );
+            let surface = Surface {
+                list_exceptions: exceptions,
+                human_help: HumanHelp::On,
+            };
+            let listed = names
+                .into_iter()
+                .filter(|name| surface.listed(name))
+                .collect::<Vec<_>>();
+            let mut expected = vec!["run"];
+            if exceptions {
+                expected.extend([REQUEST_HELP_TOOL_NAME, AWAIT_HELP_TOOL_NAME]);
             }
+            assert_eq!(listed, expected);
+            assert!(
+                matches!(surface.admission("snapshot"), Admission::Refuse(message) if message.contains("run"))
+            );
+            assert_eq!(surface.admission(AWAIT_HELP_TOOL_NAME), Admission::Call);
+            assert_eq!(
+                surface.admission(REQUEST_HELP_TOOL_NAME),
+                if exceptions {
+                    Admission::Call
+                } else {
+                    Admission::Refuse(HELP_OFF_MESSAGE)
+                }
+            );
         }
     }
 }

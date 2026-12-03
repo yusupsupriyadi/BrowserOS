@@ -31,7 +31,6 @@ import * as api from '@/modules/api/client'
 const settingsOf = (overrides: Partial<AgentSettings> = {}): AgentSettings => ({
   humanHelpEnabled: true,
   taskCleanupTipEnabled: false,
-  workingOverlayEnabled: true,
   ...overrides,
 })
 
@@ -352,36 +351,9 @@ describe('Settings screen interactions', () => {
     }
   })
 
-  it('tests that the working overlay switch is on by default and says what it does', () => {
+  it('tests that settings offer no working overlay switch', () => {
     const page = renderPage(settingsOf())
-    const toggle = switchIn(page, OVERLAY_SWITCH)
-    expect(toggle.getAttribute('aria-checked')).toBe('true')
-    const description = page.getElementById(
-      toggle.getAttribute('aria-describedby') ?? '',
-    )
-    expect(description?.textContent).toContain('holds your clicks and typing')
-  })
-
-  it('tests that turning the working overlay off saves only that switch', async () => {
-    let saved = settingsOf({ humanHelpEnabled: false })
-    server.read = async () => ({ ...saved })
-    server.save = async (body) => {
-      saved = { ...saved, ...body }
-      return saved
-    }
-    await mount()
-
-    await clickSwitch(OVERLAY_SWITCH)
-
-    expect(server.saves.at(-1)).toEqual({ workingOverlayEnabled: false })
-    expect(saved).toMatchObject({
-      humanHelpEnabled: false,
-      taskCleanupTipEnabled: false,
-      workingOverlayEnabled: false,
-    })
-    expect(
-      switchIn(container, OVERLAY_SWITCH).getAttribute('aria-checked'),
-    ).toBe('false')
+    expect(page.querySelector(OVERLAY_SWITCH)).toBeNull()
   })
 
   it('tests that a saved custom history period shows its own days once it loads', async () => {

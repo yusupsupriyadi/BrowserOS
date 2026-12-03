@@ -1,12 +1,10 @@
 import type {
-  ActivatePlanKeyRequest,
   AgentSettings,
   AppendRecordingEventsResponse,
   AuditAgentList,
   AuditCleanupResult,
   AuditRetention,
   AuditStorageState,
-  CancelPlanRequest,
   CancelSessionResponse,
   ClaudeDesktopExtension,
   ClaudeDesktopInstallResult,
@@ -15,14 +13,6 @@ import type {
   ConnectionList,
   FeedbackInvitation,
   HealthResponse,
-  Plan,
-  PlanCheckout,
-  PlanCheckoutStatus,
-  PlanKey,
-  PlanKeyChange,
-  PlanPortal,
-  PlanPortalRequest,
-  PlanPricing,
   PlanSavings,
   RecordFeedbackInviteRequest,
   RecordingMetadata,
@@ -35,12 +25,10 @@ import type {
   Skill,
   SkillCreate,
   SkillDetail,
-  SkillDraftStatus,
   SkillFlowSource,
   SkillList,
   SkillRunList,
   SkillUpdate,
-  StartPlanCheckoutRequest,
   SystemInfo,
   TelemetryState,
   UpdateAgentSettingsRequest,
@@ -96,17 +84,6 @@ export interface ListSkillRunsRequest {
   name: SkillNameRequest['name']
   cursor?: number
   limit?: number
-}
-
-export type PlanCheckoutRequest =
-  operations['getPlanCheckout']['parameters']['path']
-
-export type PlanComputerRequest =
-  operations['removePlanComputer']['parameters']['path']
-
-export interface RenamePlanComputerOperationRequest {
-  installId: PlanComputerRequest['installId']
-  name: string
 }
 
 type ApiResult<T> =
@@ -231,26 +208,6 @@ export class ClawApiClient {
   async cancelSession(request: SessionRequest): Promise<CancelSessionResponse> {
     return this.unwrap(
       await this.client.POST('/api/v1/sessions/{sessionId}/cancel', {
-        params: { path: request },
-      }),
-    )
-  }
-
-  /** Where making a skill from this finished task stands. */
-  async getSkillDraft(request: SessionRequest): Promise<SkillDraftStatus> {
-    return this.unwrap(
-      await this.client.GET('/api/v1/sessions/{sessionId}/skill-draft', {
-        params: { path: request },
-      }),
-    )
-  }
-
-  /** Writes a skill draft from this finished task, or returns the one already written. */
-  async draftSkillFromSession(
-    request: SessionRequest,
-  ): Promise<SkillDraftStatus> {
-    return this.unwrap(
-      await this.client.POST('/api/v1/sessions/{sessionId}/skill-draft', {
         params: { path: request },
       }),
     )
@@ -444,107 +401,8 @@ export class ClawApiClient {
     )
   }
 
-  async getPlan(): Promise<Plan> {
-    return this.unwrap(await this.client.GET('/api/v1/plan'))
-  }
-
-  async getPlanPricing(): Promise<PlanPricing> {
-    return this.unwrap(await this.client.GET('/api/v1/plan/pricing'))
-  }
-
   async getPlanSavings(): Promise<PlanSavings> {
     return this.unwrap(await this.client.GET('/api/v1/plan/savings'))
-  }
-
-  async startPlanCheckout(
-    body: StartPlanCheckoutRequest,
-  ): Promise<PlanCheckout> {
-    return this.unwrap(
-      await this.client.POST('/api/v1/plan/checkout', { body }),
-    )
-  }
-
-  async getPlanCheckout(
-    request: PlanCheckoutRequest,
-  ): Promise<PlanCheckoutStatus> {
-    return this.unwrap(
-      await this.client.GET('/api/v1/plan/checkout/{checkoutId}', {
-        params: { path: request },
-      }),
-    )
-  }
-
-  async getPlanKey(): Promise<PlanKey> {
-    return this.unwrap(await this.client.GET('/api/v1/plan/key'))
-  }
-
-  /** The key is sent once and never comes back in any reply. */
-  async activatePlanKey(body: ActivatePlanKeyRequest): Promise<PlanKeyChange> {
-    return this.unwrap(
-      await this.client.POST('/api/v1/plan/key/activate', { body }),
-    )
-  }
-
-  async removePlanComputer(
-    request: PlanComputerRequest,
-  ): Promise<PlanKeyChange> {
-    return this.unwrap(
-      await this.client.POST('/api/v1/plan/key/computers/{installId}/remove', {
-        params: { path: request },
-      }),
-    )
-  }
-
-  async renamePlanComputer(
-    request: RenamePlanComputerOperationRequest,
-  ): Promise<PlanKey> {
-    return this.unwrap(
-      await this.client.POST('/api/v1/plan/key/computers/{installId}/rename', {
-        params: { path: { installId: request.installId } },
-        body: { name: request.name },
-      }),
-    )
-  }
-
-  /** The new key is emailed; the reply carries only its hint. */
-  async resetPlanKey(): Promise<PlanKeyChange> {
-    return this.unwrap(await this.client.POST('/api/v1/plan/key/reset'))
-  }
-
-  async cancelPlan(body: CancelPlanRequest = {}): Promise<Plan> {
-    return this.unwrap(await this.client.POST('/api/v1/plan/cancel', { body }))
-  }
-
-  async resumePlan(): Promise<Plan> {
-    return this.unwrap(await this.client.POST('/api/v1/plan/resume'))
-  }
-
-  async openPlanPortal(body: PlanPortalRequest): Promise<PlanPortal> {
-    return this.unwrap(await this.client.POST('/api/v1/plan/portal', { body }))
-  }
-
-  async refreshPlan(): Promise<Plan> {
-    return this.unwrap(await this.client.POST('/api/v1/plan/refresh'))
-  }
-
-  /** Debug builds only. False where the server has no developer tools: every release build. */
-  async hasPlanDevTools(): Promise<boolean> {
-    try {
-      this.expectSuccess(await this.client.GET('/api/v1/plan/dev'))
-      return true
-    } catch (error) {
-      if (error instanceof ApiResponseError && error.response.status === 404) {
-        return false
-      }
-      throw error
-    }
-  }
-
-  /** Debug builds only: takes this computer off its plan, the way a new computer starts. */
-  async forgetThisComputer(): Promise<Plan> {
-    return this.unwrap(
-      await this.client.POST('/api/v1/plan/dev/forget-this-computer'),
-    )
   }
 
   private unwrap<T>(result: ApiResult<T | undefined>): T {

@@ -8,7 +8,7 @@ use futures_util::future::BoxFuture;
 use rmcp::model::ContentBlock;
 
 /// Appends a bounded rename reminder while the generated session label remains active.
-/// The SDK run owns its reminder. Its internal pursue dispatches must leave that budget alone.
+/// The SDK run owns its own reminder, so this effect stands aside on the Playwright tool list.
 pub fn apply(context: ToolEffectContext<'_>) -> BoxFuture<'_, anyhow::Result<Option<ToolResult>>> {
     Box::pin(async move {
         if context.call.state.config.serves_playwright_run() {

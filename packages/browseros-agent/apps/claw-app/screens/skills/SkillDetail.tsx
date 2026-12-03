@@ -32,7 +32,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { NavLink, useNavigate } from 'react-router'
 import { CodeBlock } from '@/components/agents/code-block'
 import { SessionStatusBadge } from '@/components/audit/SessionStatusBadge'
 import { UltrafastWordmark } from '@/components/audit/UltrafastMarks'
@@ -46,13 +46,11 @@ import {
   CollapsibleIndicator,
   CollapsibleTrigger,
 } from '@/components/motion/collapsible'
-import { SkillPicture } from '@/components/pro/UltrafastPictures'
 import { NowUltrafastStrip } from '@/components/skills/NowUltrafast'
 import { RunsChoiceDialog } from '@/components/skills/RunsChoiceDialog'
 import { SiteBadge } from '@/components/skills/SiteBadge'
 import { SkillActions } from '@/components/skills/SkillActions'
 import { SkillValue } from '@/components/skills/SkillValue'
-import { UltrafastNudge } from '@/components/skills/UltrafastNudge'
 import { UltrafastState } from '@/components/skills/UltrafastState'
 import { UseSkill } from '@/components/skills/UseSkill'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -72,7 +70,6 @@ import {
   firstRunLearning,
   healthLine,
   type LearningStep,
-  normalRunLabel,
   parseSkillBody,
   type RunsChoice,
   runModeCounts,
@@ -92,8 +89,7 @@ const BACK = { to: '/skills', label: 'Skills' }
  * the file wait in one closed fold.
  */
 export function SkillDetail() {
-  const { detail, agents, isLoading, isError, checking, nudge } =
-    useSkillDetailData()
+  const { detail, agents, isLoading, isError, checking } = useSkillDetailData()
   const navigate = useNavigate()
   const viewed = useRef<string | null>(null)
   const viewedSkill = detail?.skill
@@ -176,13 +172,7 @@ export function SkillDetail() {
         }
       />
 
-      <UseSkill name={skill.name} agents={agents}>
-        {nudge ? (
-          <UltrafastNudge surface="skill_page" className="text-[14px]">
-            <SpeedNote normal={normalRunLabel(runs)} />
-          </UltrafastNudge>
-        ) : null}
-      </UseSkill>
+      <UseSkill name={skill.name} agents={agents} />
 
       <NowUltrafastStrip skill={skill} />
       {learning ? (
@@ -233,16 +223,6 @@ export function SkillDetail() {
 }
 
 // ---------------------------------------------------------------------------
-
-/** "Runs at normal speed, about 41 sec a run. With ultrafast, neo runs it in seconds." */
-function SpeedNote({ normal }: { normal: string | null }) {
-  return (
-    <>
-      Runs at normal speed{normal ? `, ${normal} a run` : ''}. With{' '}
-      <UltrafastWordmark />, neo runs it in seconds.
-    </>
-  )
-}
 
 /** The closed fold that holds everything but the copy box and the skill's value. */
 function MoreAboutSkill({ children }: { children: ReactNode }) {
@@ -348,7 +328,7 @@ function SkillFile({ body }: { body: string }) {
 /** A state that needs a word above the fold: a fast version that needs a repair or is paused. */
 function StateNotice({ skill }: { skill: Skill }) {
   const ultrafast = skill.ultrafast
-  if (!ultrafast || ultrafast.locked) return null
+  if (!ultrafast) return null
   if (ultrafast.status === 'degraded') {
     return (
       <Note tone="amber" icon={<Wrench aria-hidden className="size-4" />}>
@@ -413,11 +393,9 @@ function UltrafastSection({
   if (!ultrafast || ultrafast.status === 'none') {
     return (
       <p className="text-[14px] text-ink-2">
-        {ultrafast?.locked
-          ? 'Runs at normal speed.'
-          : awaitsFirstRun(skill)
-            ? 'After its first run, neo runs this skill the ultrafast way.'
-            : 'This skill runs with your agent.'}
+        {awaitsFirstRun(skill)
+          ? 'After its first run, neo runs this skill the ultrafast way.'
+          : 'This skill runs with your agent.'}
       </p>
     )
   }
@@ -429,25 +407,18 @@ function UltrafastSection({
     )
   }
   const counts = runModeCounts(runs)
-  const health = ultrafast.locked ? '' : healthLine(ultrafast, Date.now())
+  const health = healthLine(ultrafast, Date.now())
   const ranFast = counts.ultrafast + counts.handedBack > 0
   const choice = runsChoice(ultrafast, runs)
   return (
     <div className="overflow-hidden rounded-2xl border border-border-2 bg-card">
       <div className="relative flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 border-accent-tint-2 border-b bg-accent-tint py-3.5 pr-4 pl-5 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-primary dark:border-primary/25 dark:bg-primary/12">
         <h3>
-          {ultrafast.locked ? (
-            <span className="inline-flex items-baseline gap-1.5 text-[14px]">
-              <UltrafastWordmark className="text-[17px] text-ink-3" />
-              <span className="font-semibold text-ink-3">off</span>
-            </span>
-          ) : (
-            <UltrafastState
-              ultrafast={ultrafast}
-              wordmarkClassName="text-[17px]"
-              className="text-[14px]"
-            />
-          )}
+          <UltrafastState
+            ultrafast={ultrafast}
+            wordmarkClassName="text-[17px]"
+            className="text-[14px]"
+          />
         </h3>
         {health ? <p className="text-[13px] text-ink-2">{health}</p> : null}
       </div>
@@ -469,9 +440,7 @@ function UltrafastSection({
         {choice && !urgent ? (
           <RunsChoiceBlock skill={skill} choice={choice} />
         ) : null}
-        {ultrafast.flowVersion > 0 && !ultrafast.locked ? (
-          <FlowFile name={skill.name} />
-        ) : null}
+        {ultrafast.flowVersion > 0 ? <FlowFile name={skill.name} /> : null}
       </div>
     </div>
   )
@@ -610,16 +579,7 @@ function RunsChoiceBlock({
       {choice.state === 'always' && detail?.alwaysWithAgent ? (
         <p>{ALWAYS_WITH_REASON[detail.alwaysWithAgent]}</p>
       ) : null}
-      {choice.state === 'locked' ? (
-        <p>
-          ultrafast is off on this computer, so this skill runs step by step
-          now.
-        </p>
-      ) : null}
-      {choice.state !== 'reask' &&
-      choice.state !== 'always' &&
-      choice.state !== 'locked' &&
-      click ? (
+      {choice.state !== 'reask' && choice.state !== 'always' && click ? (
         <p>
           This skill changes something{site ? ` on ${site}` : ''}. Its last
           step: “{click}”
@@ -628,7 +588,6 @@ function RunsChoiceBlock({
       <RadioGroup
         aria-label="How it runs when you ask for it"
         value={choice.selected}
-        disabled={choice.disabled}
         onValueChange={(value) => {
           if (value === 'with_agent' || value === 'without_agent') {
             if (value !== choice.selected) setTarget(value)
@@ -642,7 +601,7 @@ function RunsChoiceBlock({
         <RunsOption
           value="with_agent"
           selected={choice.selected === 'with_agent'}
-          disabled={choice.disabled}
+          disabled={false}
           icon={<UserRoundCheck aria-hidden className="size-4" />}
           title="Step by step"
           time={choice.slowLabel}
@@ -697,19 +656,6 @@ function RunsChoiceBlock({
           Skills that pay, place an order, send a message or delete something
           always run step by step, so your agent can check each page first.
         </Note>
-      ) : null}
-      {choice.state === 'locked' ? (
-        <div className="max-w-sm">
-          <SkillPicture />
-        </div>
-      ) : null}
-      {choice.state === 'locked' ? (
-        <Link
-          to="/pro"
-          className="self-start rounded-lg bg-primary px-3 py-1.5 font-semibold text-[13.5px] text-primary-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          See ultrafast
-        </Link>
       ) : null}
       <RunsChoiceDialog
         name={skill.name}

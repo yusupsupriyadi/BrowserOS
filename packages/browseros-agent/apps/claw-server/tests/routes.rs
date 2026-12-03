@@ -523,8 +523,10 @@ async fn mcp_initialize_list_guard_audit_and_delete() -> anyhow::Result<()> {
         .iter()
         .filter_map(|tool| tool["name"].as_str())
         .collect();
-    // Free: choosing a browser profile comes with ultrafast, so the profile tools are not listed.
+    // Choosing a browser profile is never withheld, so the profile tools come first.
     let expected = vec![
+        "browser_profiles",
+        "browser_target",
         "tabs",
         "tab_groups",
         "history",
@@ -3574,10 +3576,10 @@ async fn record_marked_dispatch(
     Ok(())
 }
 
-/// Task detail names the profile a task was set to, says when it stopped because ultrafast is
-/// off, and says when a Free agent's profile choice was refused.
+/// Task detail names the profile a task was set to. Plan marks an older server wrote into the
+/// history (a profile stop, a refused profile tool) no longer show as a stop or a lock.
 #[tokio::test]
-async fn session_detail_explains_profile_choice_and_plan_stops() -> anyhow::Result<()> {
+async fn session_detail_names_the_profile_and_ignores_old_plan_marks() -> anyhow::Result<()> {
     let app = test_app().await?;
     let stopped = test_session(SessionId::new("session-profile-stop"), "codex-a", "codex");
     record_marked_dispatch(&app, &stopped, "navigate", "profileStop").await?;
@@ -3602,7 +3604,7 @@ async fn session_detail_explains_profile_choice_and_plan_stops() -> anyhow::Resu
     .await?;
     assert_eq!(status, StatusCode::OK, "{detail}");
     assert_eq!(detail["session"]["browserProfile"]["name"], "Work");
-    assert_eq!(detail["session"]["stopReason"], "profileNeedsUltrafast");
+    assert!(detail["session"]["stopReason"].is_null(), "{detail}");
     assert!(detail["session"]["profileLocked"].is_null(), "{detail}");
 
     let refused = test_session(SessionId::new("session-profile-locked"), "codex-b", "codex");
@@ -3615,7 +3617,7 @@ async fn session_detail_explains_profile_choice_and_plan_stops() -> anyhow::Resu
     )
     .await?;
     assert_eq!(status, StatusCode::OK, "{detail}");
-    assert_eq!(detail["session"]["profileLocked"], true);
+    assert!(detail["session"]["profileLocked"].is_null(), "{detail}");
     assert!(detail["session"]["stopReason"].is_null(), "{detail}");
     assert!(detail["session"]["browserProfile"].is_null(), "{detail}");
     Ok(())
