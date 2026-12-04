@@ -40,11 +40,18 @@ The owner uses the installed BrowserOS neo at `%LOCALAPPDATA%\BrowserClaw`, pinn
   `Application\155.0.8318.26\BrowserClawServer\`. The browser runs a downloaded server from
   `User Data\.browseros\BrowserClawServer\current_version` only when it is newer than the
   built-in one; that marker is deliberately absent.
+- Since 2026-12-04 the built-in `default\resources\bin\browseros-claw-server.exe` is a
+  self-built 0.0.93: the same commit, built with
+  `cargo build --release --locked --target x86_64-pc-windows-msvc -p claw-server`, with one
+  change. MCP dispatch no longer calls `with_pointer`, so agent input draws no cursor or click
+  ripple. It carries no PostHog or Sentry key. The official binary and the steps to restore it
+  are in the backup folder under `server-builtin-0.0.93\`.
 - "BrowserOS neo" extension (`pjimfkbpehlcllblajnpfamdfjhhlgkc`): built-in **0.2.56.0**
   (commit `b04405ad9`).
 - Browser, server and extension updates are frozen by two lines in
   `C:\Windows\System32\drivers\etc\hosts`: `0.0.0.0 cdn.browseros.com` and `:: cdn.browseros.com`.
-- Rollback backups (hosts, server 0.0.104, extension 0.2.70.0, sqlite, profile prefs):
+- Rollback backups (hosts, server 0.0.104, official built-in server 0.0.93, extension
+  0.2.70.0, sqlite, profile prefs):
   `C:\Users\yusup\BrowserOS-rollback-2026-12-04\`.
 
 Never, unless the owner asks in that same request:

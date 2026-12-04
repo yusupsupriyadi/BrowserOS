@@ -5,9 +5,7 @@ use crate::{
     ids::{ConvoId, DispatchId, SessionId},
     services::sessions::Session,
 };
-use browseros_core::{
-    BrowserSession, PageId, pages::PageInfo, pointer::Pointer, target::BrowserView,
-};
+use browseros_core::{BrowserSession, PageId, pages::PageInfo, target::BrowserView};
 use browseros_mcp::{
     BrowserToolDefaults, BrowserToolOptions, OutputFileAccess, TargetStore, ToolCtx, ToolDef,
     ToolResult, execute_tool,
@@ -559,7 +557,9 @@ async fn execute_with_cancellation(call: &ToolCall) -> DispatchExecution {
         };
         Some(
             ToolCtx::new(BrowserToolOptions {
-                browser: view.clone().with_pointer(Pointer::default()),
+                // No agent pointer: input never draws a cursor or click ripple into the
+                // page, and clicks skip the cursor's glide toward the target.
+                browser: view.clone(),
                 target: Some(call.target_store.clone()),
                 defaults: BrowserToolDefaults {
                     default_window_id: None,
