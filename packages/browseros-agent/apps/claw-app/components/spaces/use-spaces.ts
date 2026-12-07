@@ -1,0 +1,152 @@
+/**
+ * @license
+ * Copyright 2026 BrowserOS
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Live views for the Spaces sidebar. Chrome is the source of truth for tabs
+ * and groups and extension storage for everything else; both push changes as
+ * events, so the sidebar re-reads on every event rather than keeping its own
+ * copy that could drift from the browser.
+ */
+
+import { useEffect, useState } from 'react'
+import { parseArchive, parseState } from '@/modules/spaces/spaces.model'
+import {
+  ARCHIVE_KEY,
+  SPACES_KEY,
+  WINDOW_SPACE_KEY,
+} from '@/modules/spaces/spaces.storage'
+import type { ArchivedTab, SpacesState } from '@/modules/spaces/spaces.types'
+
+/** The stored Spaces state and archive, kept current with storage. */
+export function useSpacesStore(): {
+  state: SpacesState | null
+  archive: ArchivedTab[]
+} {
+  const [state, setState] = useState<SpacesState | null>(null)
+  const [archive, setArchive] = useState<ArchivedTab[]>([])
+
+  useEffect(() => {
+    let alive = true
+    void chrome.storage.local.get([SPACES_KEY, ARCHIVE_KEY]).then((stored) => {
+      if (!alive) return
+      setState(parseState(stored[SPACES_KEY]))
+      setArchive(parseArchive(stored[ARCHIVE_KEY]))
+    })
+    const onChanged = (
+      changes: Record<string, chrome.storage.StorageChange>,
+      area: string,
+    ) => {
+      if (area !== 'local') return
+      if (changes[SPACES_KEY])
+        setState(parseState(changes[SPACES_KEY].newValue))
+      if (changes[ARCHIVE_KEY]) {
+        setArchive(parseArchive(changes[ARCHIVE_KEY].newValue))
+      }
+    }
+    chrome.storage.onChanged.addListener(onChanged)
+    return () => {
+      alive = false
+      chrome.storage.onChanged.removeListener(onChanged)
+    }
+  }, [])
+
+  return { state, archive }
+}
+
+/** Which space each window shows, from session storage. */
+export function useWindowSpaces(): Record<string, string> {
+  const [picks, setPicks] = useState<Record<string, string>>({})
+  useEffect(() => {
+    let alive = true
+    const read = (value: unknown) =>
+      typeof value === 'object' && value !== null
+        ? (value as Record<string, string>)
+        : {}
+    void chrome.storage.session.get(WINDOW_SPACE_KEY).then((stored) => {
+      if (alive) setPicks(read(stored[WINDOW_SPACE_KEY]))
+    })
+    const onChanged = (
+      changes: Record<string, chrome.storage.StorageChange>,
+      area: string,
+    ) => {
+      if (area === 'session' && changes[WINDOW_SPACE_KEY]) {
+        setPicks(read(changes[WINDOW_SPACE_KEY].newValue))
+      }
+    }
+    chrome.storage.onChanged.addListener(onChanged)
+    return () => {
+      alive = false
+      chrome.storage.onChanged.removeListener(onChanged)
+    }
+  }, [])
+  return picks
+}
+
+/** The window this sidebar belongs to. */
+export function useCurrentWindowId(): number | null {
+  const [windowId, setWindowId] = useState<number | null>(null)
+  useEffect(() => {
+    void chrome.windows.getCurrent().then((win) => {
+      if (typeof win.id === 'number') setWindowId(win.id)
+    })
+  }, [])
+  return windowId
+}
+
+export interface WindowTabs {
+  tabs: chrome.tabs.Tab[]
+  groups: chrome.tabGroups.TabGroup[]
+}
+
+const TAB_EVENTS = [
+  'onCreated',
+  'onUpdated',
+  'onRemoved',
+  'onMoved',
+  'onActivated',
+  'onAttached',
+  'onDetached',
+  'onReplaced',
+] as const
+const GROUP_EVENTS = ['onCreated', 'onUpdated', 'onRemoved', 'onMoved'] as const
+
+/** The window's tabs in strip order and its tab groups, kept current. */
+export function useWindowTabs(windowId: number | null): WindowTabs {
+  const [view, setView] = useState<WindowTabs>({ tabs: [], groups: [] })
+
+  useEffect(() => {
+    if (windowId === null) return
+    let alive = true
+    // Events arrive in bursts (a page load fires several onUpdated), so one
+    // read per animation frame is plenty.
+    let pending = 0
+    const read = () => {
+      if (pending) return
+      pending = requestAnimationFrame(() => {
+        pending = 0
+        void Promise.all([
+          chrome.tabs.query({ windowId }),
+          chrome.tabGroups.query({ windowId }),
+        ]).then(([tabs, groups]) => {
+          if (alive) setView({ tabs, groups })
+        })
+      })
+    }
+    read()
+    const tabEvents = TAB_EVENTS.map((name) => chrome.tabs[name])
+    const groupEvents = GROUP_EVENTS.map((name) => chrome.tabGroups[name])
+    for (const event of [...tabEvents, ...groupEvents]) {
+      ;(event as chrome.events.Event<() => void>).addListener(read)
+    }
+    return () => {
+      alive = false
+      cancelAnimationFrame(pending)
+      for (const event of [...tabEvents, ...groupEvents]) {
+        ;(event as chrome.events.Event<() => void>).removeListener(read)
+      }
+    }
+  }, [windowId])
+
+  return view
+}

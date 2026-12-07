@@ -1,0 +1,120 @@
+/**
+ * @license
+ * Copyright 2026 BrowserOS
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The service-worker half of Spaces. The sidebar only runs while it is open,
+ * so the background does the work that must happen at any time:
+ *
+ *   tab created  -> after a short wait, file it into the window's space
+ *                   (unless something else, such as an agent, grouped it)
+ *   tab activated -> remember it as the space's last tab, for switching back
+ *   tab closed   -> keep it in the archive with the space it was closed in
+ *
+ * Nothing runs until the person has opened the sidebar once (state.enabled),
+ * and the toolbar button opens the sidebar.
+ */
+
+import { spaceById } from './spaces.model'
+import {
+  addToArchive,
+  loadSpaces,
+  rememberLastTab,
+  windowSpaceId,
+} from './spaces.storage'
+import { addTabsToSpace, spaceOfTab } from './spaces.tabs'
+
+/**
+ * How long a new tab stays unfiled. BrowserOS neo groups an agent's tab right
+ * after creating it; waiting lets that happen first, so Spaces never pulls an
+ * agent's tab out of its group.
+ */
+export const ADOPT_DELAY_MS = 1500
+
+interface KnownTab {
+  url: string
+  title: string
+  groupId: number
+  windowId: number
+}
+
+const isWebPage = (url: string | undefined): url is string =>
+  !!url && /^https?:\/\//.test(url)
+
+export function registerSpaces() {
+  // The toolbar button opens the sidebar. Older builds without the API keep
+  // working without it.
+  void chrome.sidePanel
+    ?.setPanelBehavior?.({ openPanelOnActionClick: true })
+    .catch(() => {})
+
+  // onRemoved only carries the tab id, so the archive needs what the tab was
+  // showing; the worker can restart at any time, so it is primed on start.
+  const known = new Map<number, KnownTab>()
+  const remember = (tab: chrome.tabs.Tab) => {
+    if (typeof tab.id !== 'number') return
+    known.set(tab.id, {
+      url: tab.url ?? tab.pendingUrl ?? '',
+      title: tab.title ?? '',
+      groupId: tab.groupId,
+      windowId: tab.windowId,
+    })
+  }
+  void chrome.tabs
+    .query({})
+    .then((tabs) => tabs.forEach(remember))
+    .catch(() => {})
+
+  chrome.tabs.onUpdated.addListener((_tabId, _change, tab) => remember(tab))
+
+  chrome.tabs.onCreated.addListener((created) => {
+    remember(created)
+    if (created.pinned || created.groupId !== -1) return
+    setTimeout(() => void adopt(created.id), ADOPT_DELAY_MS)
+  })
+
+  chrome.tabs.onActivated.addListener(({ tabId, windowId }) => {
+    void (async () => {
+      const state = await loadSpaces()
+      if (!state.enabled) return
+      const tab = await chrome.tabs.get(tabId)
+      const groups = await chrome.tabGroups.query({ windowId })
+      const space = spaceOfTab(tab, groups, state.spaces)
+      if (space) await rememberLastTab(windowId, space.id, tabId)
+    })().catch(() => {})
+  })
+
+  chrome.tabs.onRemoved.addListener((tabId, { isWindowClosing }) => {
+    const tab = known.get(tabId)
+    known.delete(tabId)
+    // Closing a whole window is not closing its tabs one by one: Chrome's own
+    // history restores windows, and the archive would flood.
+    if (isWindowClosing || !tab || !isWebPage(tab.url)) return
+    void (async () => {
+      const state = await loadSpaces()
+      if (!state.enabled) return
+      const groups =
+        tab.groupId === -1
+          ? []
+          : await chrome.tabGroups.query({ windowId: tab.windowId })
+      const space = spaceOfTab(tab, groups, state.spaces)
+      await addToArchive({
+        title: tab.title || tab.url,
+        url: tab.url,
+        spaceName: space?.name ?? null,
+        closedAt: Date.now(),
+      })
+    })().catch(() => {})
+  })
+}
+
+/** Files a new tab into its window's space if it is still ungrouped. */
+async function adopt(tabId: number | undefined) {
+  if (typeof tabId !== 'number') return
+  const state = await loadSpaces()
+  if (!state.enabled) return
+  const tab = await chrome.tabs.get(tabId).catch(() => null)
+  if (!tab || tab.pinned || tab.groupId !== -1) return
+  const space = spaceById(state, await windowSpaceId(tab.windowId, state))
+  if (space) await addTabsToSpace([tabId], tab.windowId, space).catch(() => {})
+}

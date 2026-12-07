@@ -1,0 +1,196 @@
+/**
+ * @license
+ * Copyright 2026 BrowserOS
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * What the sidebar's controls do, for one window: each action edits the
+ * stored state through the pure model, moves tabs through the tab-group
+ * layer, or both, in the order that keeps the two in step (a space is renamed
+ * in storage and then in every window's group title).
+ */
+
+import {
+  addFavorite,
+  addFolder,
+  addSpace,
+  moveSpace,
+  moveToFolder,
+  pinTab,
+  removeFavorite,
+  removeSpace,
+  renamePinned,
+  renameSpace,
+  setSpaceIcon,
+  spaceById,
+  spaceNameProblem,
+  toggleFolder,
+  unpin,
+} from './spaces.model'
+import {
+  loadSpaces,
+  setWindowSpaceId,
+  updateArchive,
+  updateSpaces,
+  windowSpaceId,
+} from './spaces.storage'
+import {
+  adoptLooseTabs,
+  findTabForUrl,
+  moveTabToSpace,
+  openInSpace,
+  releaseSpaceTabs,
+  renameSpaceGroups,
+  switchSpace,
+} from './spaces.tabs'
+import type { ArchivedTab, Favorite, Space, SpaceIcon } from './spaces.types'
+
+type Tab = chrome.tabs.Tab
+
+const pageOf = (tab: Tab) => ({
+  title: tab.title ?? '',
+  url: tab.url ?? tab.pendingUrl ?? '',
+})
+
+export function spacesActions(windowId: number) {
+  const shownSpace = async (): Promise<Space> => {
+    const state = await loadSpaces()
+    return (
+      spaceById(state, await windowSpaceId(windowId, state)) ?? state.spaces[0]
+    )
+  }
+
+  return {
+    /**
+     * First opening of the sidebar: switches Spaces on and files the
+     * window's loose tabs into the space it shows.
+     */
+    async enable() {
+      const state = await updateSpaces((current) => ({
+        ...current,
+        enabled: true,
+      }))
+      const spaceId = await windowSpaceId(windowId, state)
+      const space = spaceById(state, spaceId) ?? state.spaces[0]
+      await setWindowSpaceId(windowId, space.id)
+      await adoptLooseTabs(windowId, space)
+    },
+
+    activateTab: (tabId: number) => chrome.tabs.update(tabId, { active: true }),
+    closeTab: (tabId: number) => chrome.tabs.remove(tabId),
+
+    async newTab() {
+      await openInSpace(windowId, await shownSpace())
+    },
+
+    /** A pinned page: its open tab if there is one, else a new tab for it. */
+    async openPinned(url: string, tabId?: number) {
+      if (typeof tabId === 'number') {
+        await chrome.tabs.update(tabId, { active: true })
+        return
+      }
+      await openInSpace(windowId, await shownSpace(), url)
+    },
+
+    /**
+     * A favourite focuses a tab already showing it anywhere in the window
+     * (switching to that tab's space), else opens in the space on screen.
+     */
+    async openFavorite(favorite: Favorite, tabs: readonly Tab[]) {
+      const existing = findTabForUrl(tabs, favorite.url)
+      if (typeof existing?.id === 'number') {
+        await chrome.tabs.update(existing.id, { active: true })
+        return
+      }
+      await openInSpace(windowId, await shownSpace(), favorite.url)
+    },
+
+    async switchTo(spaceId: string) {
+      await switchSpace(windowId, await loadSpaces(), spaceId)
+    },
+
+    pinTab: (spaceId: string, tab: Tab) =>
+      updateSpaces((state) => pinTab(state, spaceId, pageOf(tab))),
+    unpin: (spaceId: string, id: string) =>
+      updateSpaces((state) => unpin(state, spaceId, id)),
+    renamePinned: (spaceId: string, id: string, name: string) =>
+      updateSpaces((state) => renamePinned(state, spaceId, id, name)),
+    toggleFolder: (spaceId: string, id: string) =>
+      updateSpaces((state) => toggleFolder(state, spaceId, id)),
+    moveToFolder: (spaceId: string, id: string, folderId: string | null) =>
+      updateSpaces((state) => moveToFolder(state, spaceId, id, folderId)),
+
+    /** Makes a folder and returns its id, so the sidebar can rename it. */
+    async addFolder(spaceId: string): Promise<string> {
+      let folderId = ''
+      await updateSpaces((state) => {
+        const made = addFolder(state, spaceId)
+        folderId = made.folder.id
+        return made.state
+      })
+      return folderId
+    },
+
+    addFavorite: (tab: Tab) =>
+      updateSpaces((state) => addFavorite(state, pageOf(tab))),
+    addFavoritePage: (page: { title: string; url: string }) =>
+      updateSpaces((state) => addFavorite(state, page)),
+    removeFavorite: (id: string) =>
+      updateSpaces((state) => removeFavorite(state, id)),
+
+    async moveTab(tab: Tab, spaceId: string) {
+      await moveTabToSpace(tab, await loadSpaces(), spaceId)
+    },
+
+    /** Adds a space, shows it in this window and returns it for renaming. */
+    async createSpace(): Promise<Space | null> {
+      let created: Space | null = null
+      await updateSpaces((state) => {
+        const result = addSpace(state)
+        created = result.space
+        return result.state
+      })
+      const space = created as Space | null
+      if (space) await switchSpace(windowId, await loadSpaces(), space.id)
+      return space
+    },
+
+    async renameSpace(space: Space, name: string) {
+      const state = await loadSpaces()
+      if (spaceNameProblem(state, name, space.id)) return
+      await updateSpaces((current) => renameSpace(current, space.id, name))
+      await renameSpaceGroups(space.name, name.trim())
+    },
+
+    setIcon: (spaceId: string, icon: SpaceIcon) =>
+      updateSpaces((state) => setSpaceIcon(state, spaceId, icon)),
+    moveSpace: (spaceId: string, delta: -1 | 1) =>
+      updateSpaces((state) => moveSpace(state, spaceId, delta)),
+
+    /**
+     * Deletes a space. Its tabs stay open and leave the group; when it is the
+     * space on screen, the window moves to another space first.
+     */
+    async deleteSpace(space: Space) {
+      const state = await loadSpaces()
+      if (state.spaces.length <= 1) return
+      const shown = await windowSpaceId(windowId, state)
+      if (shown === space.id) {
+        const next = state.spaces.find((candidate) => candidate.id !== space.id)
+        if (next) await switchSpace(windowId, state, next.id)
+      }
+      await releaseSpaceTabs(space)
+      await updateSpaces((current) => removeSpace(current, space.id))
+    },
+
+    /** Opens an archived tab in the space on screen and takes it off the list. */
+    async restore(entry: ArchivedTab) {
+      await openInSpace(windowId, await shownSpace(), entry.url)
+      await updateArchive((archive) =>
+        archive.filter((candidate) => candidate.id !== entry.id),
+      )
+    },
+    clearArchive: () => updateArchive(() => []),
+  }
+}
+
+export type SpacesActions = ReturnType<typeof spacesActions>

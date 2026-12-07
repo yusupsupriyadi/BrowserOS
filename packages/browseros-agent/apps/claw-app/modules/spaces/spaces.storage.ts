@@ -1,0 +1,112 @@
+/**
+ * @license
+ * Copyright 2026 BrowserOS
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Where Spaces keeps its state. The spaces themselves, pinned tabs and
+ * favourites persist in chrome.storage.local; the archive has its own key so
+ * the background (which adds closed tabs) and the sidebar (which edits
+ * spaces) rarely write the same value. Which space each window shows lives in
+ * chrome.storage.session: window ids do not survive a browser restart.
+ */
+
+import { archiveTab, parseArchive, parseState } from './spaces.model'
+import type { ArchivedTab, SpacesState } from './spaces.types'
+
+export const SPACES_KEY = 'goat.spaces.v1'
+export const ARCHIVE_KEY = 'goat.spaces.archive.v1'
+export const WINDOW_SPACE_KEY = 'goat.spaces.windows'
+export const LAST_TAB_KEY = 'goat.spaces.lastTab'
+
+export async function loadSpaces(): Promise<SpacesState> {
+  const stored = await chrome.storage.local.get(SPACES_KEY)
+  return parseState(stored[SPACES_KEY])
+}
+
+// One queue per page context, so two edits made in quick succession in the
+// sidebar apply in order instead of the second overwriting the first.
+let queue: Promise<unknown> = Promise.resolve()
+
+/** Reads, edits and writes the state as one step; resolves to what was saved. */
+export function updateSpaces(
+  edit: (state: SpacesState) => SpacesState,
+): Promise<SpacesState> {
+  const run = queue.then(async () => {
+    const next = edit(await loadSpaces())
+    await chrome.storage.local.set({ [SPACES_KEY]: next })
+    return next
+  })
+  queue = run.catch(() => {})
+  return run
+}
+
+export async function loadArchive(): Promise<ArchivedTab[]> {
+  const stored = await chrome.storage.local.get(ARCHIVE_KEY)
+  return parseArchive(stored[ARCHIVE_KEY])
+}
+
+export function updateArchive(
+  edit: (archive: ArchivedTab[]) => ArchivedTab[],
+): Promise<ArchivedTab[]> {
+  const run = queue.then(async () => {
+    const next = edit(await loadArchive())
+    await chrome.storage.local.set({ [ARCHIVE_KEY]: next })
+    return next
+  })
+  queue = run.catch(() => {})
+  return run
+}
+
+export function addToArchive(tab: Omit<ArchivedTab, 'id'>) {
+  return updateArchive((archive) => archiveTab(archive, tab))
+}
+
+type WindowSpaces = Record<string, string>
+
+async function readSession<T extends object>(key: string): Promise<T> {
+  const stored = await chrome.storage.session.get(key)
+  const value = stored[key]
+  return (typeof value === 'object' && value !== null ? value : {}) as T
+}
+
+/** The space a window shows: its own pick, else the last space used. */
+export async function windowSpaceId(
+  windowId: number,
+  state: SpacesState,
+): Promise<string> {
+  const picks = await readSession<WindowSpaces>(WINDOW_SPACE_KEY)
+  const pick = picks[String(windowId)]
+  return pick && state.spaces.some((space) => space.id === pick)
+    ? pick
+    : state.lastSpaceId
+}
+
+export async function setWindowSpaceId(windowId: number, spaceId: string) {
+  const picks = await readSession<WindowSpaces>(WINDOW_SPACE_KEY)
+  await chrome.storage.session.set({
+    [WINDOW_SPACE_KEY]: { ...picks, [String(windowId)]: spaceId },
+  })
+}
+
+const lastTabKey = (windowId: number, spaceId: string) =>
+  `${windowId}:${spaceId}`
+
+/** The tab last shown in a space of a window, to return to on switching. */
+export async function lastTabInSpace(
+  windowId: number,
+  spaceId: string,
+): Promise<number | null> {
+  const tabs = await readSession<Record<string, number>>(LAST_TAB_KEY)
+  return tabs[lastTabKey(windowId, spaceId)] ?? null
+}
+
+export async function rememberLastTab(
+  windowId: number,
+  spaceId: string,
+  tabId: number,
+) {
+  const tabs = await readSession<Record<string, number>>(LAST_TAB_KEY)
+  await chrome.storage.session.set({
+    [LAST_TAB_KEY]: { ...tabs, [lastTabKey(windowId, spaceId)]: tabId },
+  })
+}
