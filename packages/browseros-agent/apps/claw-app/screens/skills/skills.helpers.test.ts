@@ -253,7 +253,7 @@ describe('firstRunLearning', () => {
   it('says it finishes on the next run once the page stops checking', () => {
     const steps = firstRunLearning(fromTask, false)
     expect(steps?.map((step) => step.text)).not.toContain(
-      'neo is checking the fast version',
+      'GoatBrowser is checking the fast version',
     )
     expect(steps?.at(-1)).toEqual({
       text: 'Finishes on its next run',
@@ -423,7 +423,7 @@ describe('chosenLine', () => {
     ).toBe('You chose this in chat with Claude Code today')
     expect(
       chosenLine(writeRuns({ chosen: true, via: 'app', chosenAt: now }), now),
-    ).toBe('You chose this in BrowserOS today')
+    ).toBe('You chose this in GoatBrowser today')
     expect(chosenLine(writeRuns({}), now)).toBeNull()
   })
 })
@@ -655,7 +655,10 @@ describe('skillValue', () => {
         [],
         now,
       ),
-    ).toMatchObject({ kind: 'invite', title: 'Run it once and neo learns it' })
+    ).toMatchObject({
+      kind: 'invite',
+      title: 'Run it once and GoatBrowser learns it',
+    })
     expect(
       skillValue(
         skill({ ultrafast: ultrafast({ status: 'verified', p50Ms: 6000 }) }),

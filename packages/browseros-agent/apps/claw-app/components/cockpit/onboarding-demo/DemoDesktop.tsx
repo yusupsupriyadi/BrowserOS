@@ -117,9 +117,7 @@ function MenuBar({ name }: { name: string | null }) {
       ) : (
         <DemoNeoMark className="size-[15px] rounded-[4px]" />
       )}
-      <b className="font-bold text-[13px] leading-4">
-        {name ?? 'BrowserOS neo'}
-      </b>
+      <b className="font-bold text-[13px] leading-4">{name ?? 'GoatBrowser'}</b>
       <span className="flex-1" />
       <span className="flex items-center gap-4 font-medium text-[13px] leading-4">
         <svg aria-hidden width="16" height="12" viewBox="0 0 16 12">

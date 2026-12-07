@@ -44,7 +44,7 @@ const ANALYTICS = { surface: 'demo' } as const
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 const FLIGHT_STORY =
-  'ask it to use neo to find the cheapest one-way flight to NYC next Friday on Google Flights. neo opens Google Flights, fills it in, reads five flights and tags the cheapest, $142 at 7:05 am, and the answer comes back.'
+  'ask it to use GoatBrowser to find the cheapest one-way flight to NYC next Friday on Google Flights. GoatBrowser opens Google Flights, fills it in, reads five flights and tags the cheapest, $142 at 7:05 am, and the answer comes back.'
 
 /** What the drawn desktop shows, per flow, for screen readers. */
 const STAGE_LABELS: Record<DemoApp, string> = {

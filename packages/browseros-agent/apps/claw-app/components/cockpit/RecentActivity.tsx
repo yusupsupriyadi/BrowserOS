@@ -1,7 +1,7 @@
-import { ArrowRight } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { TaskRow } from '@/components/audit/TaskRow'
-import { Card } from '@/components/motion/card'
+import { SectionHeading } from '@/components/layout/SectionHeading'
+import { TEXT_LINK_CLASS } from '@/components/layout/text-link'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSessions } from '@/modules/api/audit.hooks'
 import { newestDraftableId } from '@/screens/skills/skills.helpers'
@@ -24,69 +24,52 @@ export function RecentActivity() {
   return (
     <section
       aria-labelledby="recent-tasks"
-      className="ph-no-capture flex flex-col gap-3.5"
+      className="ph-no-capture flex flex-col gap-3"
     >
-      <div className="flex items-baseline justify-between gap-4">
-        <h2
-          id="recent-tasks"
-          className="font-bold text-[19px] text-cyanotype-ink tracking-[-0.015em]"
-        >
-          Recent tasks
-        </h2>
-        <NavLink
-          to="/audit"
-          className="inline-flex items-center gap-1.5 font-semibold text-[14px] text-primary underline-offset-4 hover:underline"
-        >
+      <SectionHeading id="recent-tasks" title="Recent tasks">
+        <NavLink to="/audit" className={TEXT_LINK_CLASS}>
           See all in History
-          <ArrowRight aria-hidden className="size-[15px]" />
         </NavLink>
-      </div>
-      <Card
-        size="compact"
-        className="gap-0 overflow-hidden border-border-2 bg-card py-0 shadow-card"
-      >
-        {query.isPending ? (
-          <RowsSkeleton />
-        ) : query.isError ? (
-          <p className="px-5 py-6 text-[14.5px] text-ink-2">
-            Couldn’t load your recent tasks. Check that BrowserOS is running.
-          </p>
-        ) : tasks.length === 0 ? (
-          <p className="px-5 py-6 text-[14.5px] text-ink-2">
-            Finished tasks show up here, with what the agent did.
-          </p>
-        ) : (
-          <div className="flex flex-col divide-y divide-border-2">
-            {tasks.map((task) => (
-              <TaskRow
-                key={task.sessionId}
-                task={task}
-                now={now}
-                skillAlways={task.sessionId === skillAlwaysId}
-                skillPlace="home"
-              />
-            ))}
-          </div>
-        )}
-      </Card>
+      </SectionHeading>
+      {query.isPending ? (
+        <RowsSkeleton />
+      ) : query.isError ? (
+        <p className="text-[14px] text-muted-foreground leading-[21px]">
+          Couldn’t load your recent tasks. Check that GoatBrowser is running,
+          then reload this tab.
+        </p>
+      ) : tasks.length === 0 ? (
+        <p className="text-[14px] text-muted-foreground leading-[21px]">
+          Finished tasks show up here, with what the agent did.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-1">
+          {tasks.map((task) => (
+            <TaskRow
+              key={task.sessionId}
+              task={task}
+              now={now}
+              skillAlways={task.sessionId === skillAlwaysId}
+              skillPlace="home"
+            />
+          ))}
+        </div>
+      )}
     </section>
   )
 }
 
 // ---------------------------------------------------------------------------
 
+/** Rows of the same height as a task row, so the list does not jump on load. */
 function RowsSkeleton() {
   return (
-    <div className="flex flex-col divide-y divide-border-2">
+    <div className="flex flex-col gap-1" aria-hidden>
       {['r1', 'r2', 'r3', 'r4'].map((id) => (
-        <div
-          key={id}
-          className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-4 px-4 py-3.5 sm:grid-cols-[112px_minmax(0,1fr)] sm:px-[18px]"
-        >
-          <Skeleton className="aspect-[16/10] rounded-md" />
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-3.5 w-11/12" />
+        <div key={id} className="flex min-h-14 items-center gap-[11px]">
+          <Skeleton className="size-[13px] rounded-full" />
+          <div className="flex flex-1 flex-col gap-1.5">
+            <Skeleton className="h-3.5 w-1/2" />
             <Skeleton className="h-3 w-1/3" />
           </div>
         </div>

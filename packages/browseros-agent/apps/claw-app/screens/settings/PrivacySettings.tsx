@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, CircleCheck, CircleX, ShieldCheck } from 'lucide-react'
+import { TEXT_LINK_CLASS } from '@/components/layout/text-link'
 import {
   Collapsible,
   CollapsibleContent,
@@ -19,7 +20,10 @@ import { SettingRow, SettingsSection } from './settings.components'
 
 const SHARE_ID = 'share-usage'
 
-const COLLECTED = ['Which AI agents you connect', 'Which neo screens you open']
+const COLLECTED = [
+  'Which AI agents you connect',
+  'Which GoatBrowser screens you open',
+]
 
 const NEVER_COLLECTED = [
   'The pages you browse',
@@ -63,44 +67,11 @@ export function PrivacySettings() {
   }
 
   return (
-    <SettingsSection
-      title="Privacy"
-      after={
-        <Collapsible className="rounded-2xl border border-border-2 bg-card shadow-card">
-          <CollapsibleTrigger className="flex w-full items-center gap-2.5 rounded-2xl px-[18px] py-3.5 text-left font-semibold text-[15px] text-ink-2 outline-none hover:text-cyanotype-ink focus-visible:ring-2 focus-visible:ring-ring">
-            <ShieldCheck aria-hidden className="size-[15px]" />
-            <span className="flex-1">What we collect</span>
-            <CollapsibleIndicator>
-              <ChevronDown aria-hidden className="size-4" />
-            </CollapsibleIndicator>
-          </CollapsibleTrigger>
-          <CollapsibleContent contentClassName="flex flex-col gap-3 px-[18px] pb-[18px]">
-            <p className="text-[14.5px] text-ink-2">
-              Only anonymous usage, combined with everyone else’s, to make neo
-              better.
-            </p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <CollectList
-                title="We collect"
-                items={COLLECTED}
-                icon={CircleCheck}
-                className="border-green/25 bg-green-tint/60 [&_svg]:text-green-ink"
-              />
-              <CollectList
-                title="We never collect"
-                items={NEVER_COLLECTED}
-                icon={CircleX}
-                className="border-red/25 bg-red-tint/60 [&_svg]:text-red-ink"
-              />
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-      }
-    >
+    <SettingsSection title="Privacy">
       <SettingRow
         id={SHARE_ID}
         title="Share anonymous usage"
-        description="Helps us improve neo. We never see the pages you visit, what you ask, or what’s on a page."
+        description="Helps us improve GoatBrowser. We never see the pages you visit, what you ask, or what’s on a page."
         control={
           <Switch
             ariaLabel="Share anonymous usage"
@@ -112,10 +83,46 @@ export function PrivacySettings() {
         }
       >
         {setConsent.isError ? (
-          <p role="alert" className="text-[13.5px] text-red-ink">
+          <p role="alert" className="text-[13px] text-red-ink leading-5">
             Couldn’t save that. Try again.
           </p>
         ) : null}
+        <Collapsible className="flex flex-col">
+          {/* The design's quiet link with a shield; the chevron turns so the
+              open state shows in the link itself, not only to screen readers. */}
+          <CollapsibleTrigger
+            className={cn(
+              TEXT_LINK_CLASS,
+              'min-h-0 p-0 font-normal hover:bg-transparent',
+            )}
+          >
+            <ShieldCheck aria-hidden className="size-3.5" />
+            What we collect
+            <CollapsibleIndicator>
+              <ChevronDown aria-hidden className="size-3.5" />
+            </CollapsibleIndicator>
+          </CollapsibleTrigger>
+          <CollapsibleContent contentClassName="flex flex-col gap-3 pt-3">
+            <p className="text-[13px] text-muted-foreground leading-5">
+              Only anonymous usage, combined with everyone else’s, to make
+              GoatBrowser better.
+            </p>
+            <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              <CollectList
+                title="We collect"
+                items={COLLECTED}
+                icon={CircleCheck}
+                iconClassName="text-green-ink"
+              />
+              <CollectList
+                title="We never collect"
+                items={NEVER_COLLECTED}
+                icon={CircleX}
+                iconClassName="text-red-ink"
+              />
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       </SettingRow>
     </SettingsSection>
   )
@@ -127,23 +134,28 @@ function CollectList({
   title,
   items,
   icon: Icon,
-  className,
+  iconClassName,
 }: {
   title: string
   items: string[]
   icon: typeof CircleCheck
-  className: string
+  iconClassName: string
 }) {
   return (
-    <section
-      aria-label={title}
-      className={cn('rounded-xl border p-4', className)}
-    >
-      <h3 className="mb-2.5 font-semibold text-[14.5px] text-ink">{title}</h3>
-      <ul className="flex flex-col gap-2">
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h3 className="font-semibold text-[13px] text-foreground leading-5">
+        {title}
+      </h3>
+      <ul className="flex flex-col gap-1.5">
         {items.map((item) => (
-          <li key={item} className="flex gap-2.5 text-[14px] text-ink-2">
-            <Icon aria-hidden className="mt-[3px] size-4 shrink-0" />
+          <li
+            key={item}
+            className="flex gap-2 text-[13px] text-muted-foreground leading-5"
+          >
+            <Icon
+              aria-hidden
+              className={cn('mt-[3px] size-3.5 shrink-0', iconClassName)}
+            />
             <span>{item}</span>
           </li>
         ))}

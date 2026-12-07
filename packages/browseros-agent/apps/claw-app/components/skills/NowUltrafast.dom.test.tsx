@@ -169,7 +169,7 @@ describe('the now ultrafast strip', () => {
     expect(container.querySelector('[role="status"]')).not.toBeNull()
     expect(text()).toContain('Your skill is now ultrafast.')
     expect(text()).toContain(
-      'neo learned it on the first run. Next time your agent runs it in one go.',
+      'GoatBrowser learned it on the first run. Next time your agent runs it in one go.',
     )
     expect(text()).toContain('7s a run, down from about 5 min')
 
@@ -202,7 +202,9 @@ describe('the now ultrafast strip', () => {
       />,
     )
     expect(text()).toContain('Your skill is now ultrafast.')
-    expect(text()).toContain('neo learned the fast version on the first run.')
+    expect(text()).toContain(
+      'GoatBrowser learned the fast version on the first run.',
+    )
     expect(text()).not.toContain('Next time your agent runs it in one go.')
 
     await remount(
@@ -217,7 +219,7 @@ describe('the now ultrafast strip', () => {
       />,
     )
     expect(text()).toContain(
-      'neo learned it on the first run. Next time your agent runs it in one go.',
+      'GoatBrowser learned it on the first run. Next time your agent runs it in one go.',
     )
   })
 

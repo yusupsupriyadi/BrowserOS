@@ -5,12 +5,16 @@
  *
  * The in-page takeover bar: a shadow-DOM control the human uses to hand control
  * back to a parked agent without leaving the blocked page. Built with plain DOM
- * (no framework) so the content script stays small. Leads with BrowserOS neo
- * branding (the dog mark and Signal Blue) because it rides a third-party page
- * where provenance matters; the needs-you urgency is the secondary amber accent.
+ * (no framework) so the content script stays small. It follows the GoatBrowser
+ * design (page 07, "Takeover bar" and "Takeover bar · kecil"): a card that
+ * names GoatBrowser with its mark, because it rides a third-party page where
+ * provenance matters, and says "Awaiting user input" in amber words.
  */
 
-import { NEO_MARK_SVG } from './neo-mark'
+import {
+  GOAT_MARK_OFFSET,
+  GOAT_MARK_SIMPLE_PATH,
+} from '@/components/brand/goat-mark-paths'
 import type { TakeoverContext } from './takeover.types'
 
 export interface TakeoverBarHandlers {
@@ -23,50 +27,95 @@ export interface TakeoverBar {
   destroy: () => void
 }
 
-// Signal Blue (--accent) leads; burnt orange (#b85c10) carries needs-you. The
-// shadow root resets inherited styles, so fonts and colors are set explicitly.
+// Inlined so the bar renders inside its shadow root without a
+// web-accessible-resource round trip or the page CSP blocking an <img>.
+const MARK_SVG = `<svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true" focusable="false"><path transform="${GOAT_MARK_OFFSET}" d="${GOAT_MARK_SIMPLE_PATH}" fill="currentColor" fill-rule="evenodd"/></svg>`
+
+// Lucide glyphs (hand, minus, chevron-right) at 14px, matching the app's icons.
+const icon = (paths: string) =>
+  `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`
+const HAND_ICON = icon(
+  '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+)
+const MINUS_ICON = icon('<path d="M5 12h14"/>')
+const CHEVRON_ICON = icon('<path d="m9 18 6-6-6-6"/>')
+
+// The design's GoatBrowser tokens, scoped to the shadow root: the host page's
+// styles never reach in, so the bar carries its own light and dark values and
+// follows the visitor's colour scheme, as the extension pages do.
 export const TAKEOVER_BAR_CSS = `
 :host { all: initial; }
 /* The all:initial reset plus explicit display rules below outrank the UA
    [hidden] default, so force it or minimize leaves both states on screen. */
 [hidden] { display: none !important; }
-.nt-root { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2147483000;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: #0b1b33; }
-.nt-bar { background: #fff; border: 1px solid rgba(2,84,236,0.18); border-top: 3px solid #0254ec;
-  border-radius: 12px; box-shadow: 0 10px 30px rgba(2,22,51,0.30); overflow: hidden; max-width: 760px; margin: 0 auto; }
-.nt-head { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: #eaf1ff; border-bottom: 1px solid rgba(2,84,236,0.18); }
-.nt-dog { width: 22px; height: 22px; flex: 0 0 auto; display: block; }
-.nt-dog svg { width: 22px; height: 22px; border-radius: 6px; display: block; }
-.nt-brand { font-weight: 800; font-size: 12.5px; letter-spacing: -0.01em; color: #0254ec; }
+.nt-root {
+  --card: #fffdf9; --foreground: #2b2a27; --muted-foreground: #686358;
+  --border: #ddd8cd; --border-strong: #b9b2a3; --input: #8f887b;
+  --primary: #3f6b3a; --primary-foreground: #ffffff; --accent-ink: #35602f;
+  --amber: #b7791f; --amber-ink: #7a4e0b; --muted: #e7e3da; --ring: #3f6b3a;
+  --shadow: rgba(0, 0, 0, 0.1);
+  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2147483000;
+  font-family: "Schibsted Grotesk Variable", "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px; line-height: 21px; color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  .nt-root {
+    --card: #242320; --foreground: #e8e4dc; --muted-foreground: #a8a397;
+    --border: rgba(255, 248, 235, 0.14); --border-strong: #4c4943; --input: rgba(255, 248, 235, 0.4);
+    --primary: #8dbf7f; --primary-foreground: #14200f; --accent-ink: #a9d29c;
+    --amber: #e3a94a; --amber-ink: #edbe6e; --muted: #34322e; --ring: #8dbf7f;
+    --shadow: rgba(0, 0, 0, 0.5);
+  }
+}
+.nt-root svg { display: block; flex: 0 0 auto; }
+.nt-root button { cursor: pointer; font: inherit; }
+.nt-root button:focus-visible, .nt-note:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.nt-bar { max-width: 560px; margin: 0 auto; background: var(--card); border: 1px solid var(--border-strong);
+  border-radius: 12px; box-shadow: 0 8px 24px var(--shadow); overflow: hidden; }
+.nt-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border-bottom: 1px solid var(--border); box-sizing: border-box; }
+.nt-mark { display: flex; color: var(--primary); }
+.nt-brand { font-size: 13px; line-height: 20px; color: var(--accent-ink); }
 .nt-spacer { flex: 1 1 auto; }
-.nt-pill { display: inline-flex; align-items: center; gap: 6px; background: #b85c10; color: #fff; white-space: nowrap;
-  border-radius: 8px; padding: 3px 9px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.nt-pill .nt-timer { font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.nt-min { width: 26px; height: 26px; border: 1px solid rgba(2,84,236,0.18); border-radius: 8px; background: #fff;
-  color: #6b7b85; cursor: pointer; font-size: 15px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; }
-.nt-min:hover { background: #f2f5fb; }
-.nt-body { padding: 12px 14px 14px; }
-.nt-title { font-weight: 700; font-size: 14px; }
-.nt-title .nt-agent { color: #0b1b33; }
-.nt-title .nt-site { color: #0254ec; }
-.nt-reason { font-size: 13px; color: #41525c; margin-top: 3px; }
-.nt-resume { font-size: 12.5px; color: #6b7b85; margin-top: 2px; }
-.nt-actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
-.nt-note { flex: 1 1 200px; min-width: 150px; height: 36px; border: 1px solid rgba(2,84,236,0.18); border-radius: 10px;
-  padding: 0 10px; font: inherit; font-size: 13px; color: #0b1b33; background: #fff; }
-.nt-note::placeholder { color: #6b7b85; }
-.nt-handback { height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #0254ec; color: #fff;
-  font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
-.nt-handback:hover { background: #0246c6; }
-.nt-handback:disabled { opacity: 0.6; cursor: default; }
-.nt-pill-btn { display: inline-flex; align-items: center; gap: 9px; background: #0254ec; color: #fff; border: 0;
-  border-radius: 8px; padding: 7px 13px 7px 7px; box-shadow: 0 8px 22px rgba(2,22,51,0.4); font: inherit;
-  font-size: 13px; font-weight: 600; cursor: pointer; float: right; }
-.nt-chip { width: 24px; height: 24px; border-radius: 6px; background: #fff; display: flex; align-items: center; justify-content: center; }
-.nt-chip svg { width: 18px; height: 18px; border-radius: 4px; display: block; }
-.nt-dot { width: 7px; height: 7px; border-radius: 50%; background: #f6b53d; box-shadow: 0 0 0 2px rgba(246,181,61,0.3); }
-.nt-pill-btn .nt-timer { font-variant-numeric: tabular-nums; opacity: 0.92; }
-.nt-chev { opacity: 0.9; }
+.nt-state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font-size: 13px; line-height: 20px; color: var(--amber-ink); }
+.nt-timer { font-size: 13px; line-height: 20px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.nt-head .nt-timer { margin-left: -2px; }
+.nt-min { width: 28px; height: 28px; margin-left: 4px; padding: 0; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--input); border-radius: 6px; background: transparent; color: var(--foreground); }
+.nt-min:hover { background: var(--muted); }
+.nt-body { padding: 13px 16px 16px; }
+.nt-title { font-size: 14px; line-height: 21px; }
+.nt-title .nt-agent { font-weight: 600; }
+.nt-title .nt-site { color: var(--accent-ink); }
+.nt-reason { margin-top: 3px; font-size: 13px; line-height: 20px; }
+.nt-resume { font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
+.nt-actions { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.nt-note { flex: 1 1 200px; min-width: 150px; height: 36px; box-sizing: border-box; padding: 0 12px;
+  border: 1px solid var(--input); border-radius: 8px; background: transparent;
+  font: inherit; font-size: 13px; color: var(--foreground); }
+.nt-note::placeholder { color: var(--muted-foreground); opacity: 1; }
+.nt-handback { height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--primary);
+  color: var(--primary-foreground); font-weight: 500; font-size: 14px; line-height: 21px; white-space: nowrap; }
+/* The design's 80% primary drops white text to 4.0:1; the darker moss keeps it
+   above AA while still reading as a hover. */
+.nt-handback:hover { background: var(--accent-ink); }
+.nt-handback:disabled { opacity: 0.5; cursor: default; }
+.nt-pill-btn { float: right; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 36px;
+  box-sizing: border-box; padding: 0 10px; background: var(--card); color: var(--foreground);
+  border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: 0 8px 24px var(--shadow);
+  font-size: 13px; line-height: 20px; }
+.nt-pill-btn:hover { background: var(--muted); }
+.nt-pill-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex: 0 0 auto; }
+.nt-pill-btn .nt-timer { margin-left: -2px; }
+.nt-chev { display: flex; color: var(--muted-foreground); margin-left: -2px; }
+/* A phone-width page cannot fit the brand word beside the status, so it is
+   kept for screen readers only; the mark still shows whose bar this is. */
+@media (max-width: 420px) {
+  .nt-brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 `
 
 function waitLabel(requestedAt: number, now: number): string {
@@ -94,22 +143,24 @@ export function createTakeoverBar(
 
   // Expanded bar.
   const bar = el('div', 'nt-bar')
+  bar.setAttribute('role', 'region')
+  bar.setAttribute('aria-label', 'GoatBrowser takeover')
   const head = el('div', 'nt-head')
-  const dog = el('span', 'nt-dog')
-  dog.innerHTML = NEO_MARK_SVG
+  const mark = el('span', 'nt-mark')
+  mark.innerHTML = MARK_SVG
   const brand = el('span', 'nt-brand')
-  brand.textContent = 'BrowserOS neo'
+  brand.textContent = 'GoatBrowser'
   const spacer = el('span', 'nt-spacer')
-  const pill = el('span', 'nt-pill')
-  pill.append('Awaiting user input ')
+  const state = el('span', 'nt-state')
+  state.innerHTML = HAND_ICON
+  state.append('Awaiting user input')
   const timer = el('span', 'nt-timer')
-  pill.append(timer)
   const minimize = el('button', 'nt-min')
   minimize.type = 'button'
   minimize.title = 'Minimize'
   minimize.setAttribute('aria-label', 'Minimize')
-  minimize.textContent = '−'
-  head.append(dog, brand, spacer, pill, minimize)
+  minimize.innerHTML = MINUS_ICON
+  head.append(mark, brand, spacer, state, timer, minimize)
 
   const body = el('div', 'nt-body')
   const title = el('div', 'nt-title')
@@ -134,15 +185,15 @@ export function createTakeoverBar(
   // Minimized pill.
   const pillBtn = el('button', 'nt-pill-btn')
   pillBtn.type = 'button'
-  pillBtn.setAttribute('aria-label', 'Expand BrowserOS neo takeover controls')
-  const chip = el('span', 'nt-chip')
-  chip.innerHTML = NEO_MARK_SVG
-  const pillAgent = el('span')
+  pillBtn.setAttribute('aria-label', 'Expand GoatBrowser takeover controls')
+  const pillMark = el('span', 'nt-mark')
+  pillMark.innerHTML = MARK_SVG
+  const pillLabel = el('span', 'nt-pill-label')
   const dot = el('span', 'nt-dot')
   const pillTimer = el('span', 'nt-timer')
   const chev = el('span', 'nt-chev')
-  chev.textContent = '›'
-  pillBtn.append(chip, pillAgent, ' awaiting input ', dot, pillTimer, chev)
+  chev.innerHTML = CHEVRON_ICON
+  pillBtn.append(pillMark, pillLabel, dot, pillTimer, chev)
   pillBtn.hidden = true
 
   wrap.append(bar, pillBtn)
@@ -171,7 +222,7 @@ export function createTakeoverBar(
     resume.textContent = current.resumeHint
       ? `When done, the agent resumes at: ${current.resumeHint}`
       : ''
-    pillAgent.textContent = current.agentLabel
+    pillLabel.textContent = `${current.agentLabel} awaiting input`
     renderTimer()
     bar.hidden = minimized
     pillBtn.hidden = !minimized

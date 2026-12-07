@@ -19,7 +19,11 @@ export interface ReplyDockProps {
   onPickSource: (sourceId: string) => void
 }
 
-/** The only place the person acts: quiet replies left, the real choice right. */
+/**
+ * The only place the person acts. A quiet reply with a lead-in ("Already set
+ * up? Reconnect") reads as a link pinned left under the text column; the rest
+ * line up on the right, the real choice last.
+ */
 export function ReplyDock({
   items,
   visible,
@@ -27,15 +31,19 @@ export function ReplyDock({
   onPickSource,
 }: ReplyDockProps) {
   const shown = visible ? items : []
-  const quiet = shown.filter((item): item is ReplyItem => item.kind === 'quiet')
-  const main = shown.filter((item) => item.kind !== 'quiet')
+  const links = shown.filter(
+    (item): item is ReplyItem => item.kind === 'quiet' && Boolean(item.prefix),
+  )
+  const main = shown.filter(
+    (item) => !(item.kind === 'quiet' && Boolean(item.prefix)),
+  )
   return (
-    <div className="relative z-20 mt-5 flex h-[60px] shrink-0 items-center justify-end gap-7">
-      {quiet.map((item) => (
+    <div className="relative z-20 mt-9 ml-16 flex h-9 shrink-0 items-center justify-end gap-2">
+      {links.map((item) => (
         <DockButton key={item.label} item={item} onAction={onAction} />
       ))}
       {main.length > 0 && (
-        <div className="flex animate-fade-up items-center gap-2.5">
+        <div className="flex animate-fade-up items-center gap-2">
           {main.map((item) =>
             item.kind === 'profile' ? (
               <ProfileChip
@@ -56,6 +64,10 @@ export function ReplyDock({
 
 type ReplyItem = Exclude<DockItem, { kind: 'profile' }>
 
+/** Solid 2 px ring with a card-coloured gap: it reads on the moss fill too. */
+const FOCUS_RING =
+  'focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card'
+
 function DockButton({
   item,
   onAction,
@@ -63,31 +75,42 @@ function DockButton({
   item: ReplyItem
   onAction: ReplyDockProps['onAction']
 }) {
-  if (item.kind === 'quiet') {
+  if (item.kind === 'quiet' && item.prefix) {
     return (
       <button
         type="button"
         onClick={() => onAction(item.action, item.label)}
-        className="animate-fade-up cursor-pointer whitespace-nowrap rounded-md px-0.5 py-1.5 font-semibold text-[17px] text-ink-2 leading-[22px] outline-none transition-colors hover:text-ink-deep focus-visible:ring-4 focus-visible:ring-primary/25"
-      >
-        {item.prefix && (
-          <span className="font-medium text-ink-3">{item.prefix} </span>
+        className={cn(
+          'group mr-auto inline-flex h-9 animate-fade-up items-center gap-1 whitespace-nowrap rounded-md text-[13px] leading-5 outline-none',
+          FOCUS_RING,
         )}
-        {item.label}
+      >
+        <span className="text-muted-foreground">{item.prefix}</span>
+        <span className="text-accent-ink underline-offset-2 group-hover:underline group-active:text-foreground">
+          {item.label}
+        </span>
       </button>
     )
   }
+  const variant =
+    item.kind === 'primary'
+      ? 'default'
+      : item.kind === 'secondary'
+        ? 'outline'
+        : 'ghost'
   return (
     <Button
       type="button"
-      variant={item.kind === 'primary' ? 'default' : 'outline'}
+      variant={variant}
       disabled={item.disabled}
       onClick={() => onAction(item.action, item.label)}
       className={cn(
-        'h-[60px] rounded-full px-8 font-semibold text-[19px] leading-[22px] focus-visible:ring-4 focus-visible:ring-primary/25 disabled:opacity-40',
-        item.kind === 'primary'
-          ? 'hover:bg-accent-ink'
-          : 'border-border-strong bg-card px-7 text-ink-deep hover:bg-card-tint',
+        'h-9 rounded-lg px-2.5 font-medium text-[14px] leading-[21px]',
+        FOCUS_RING,
+        // The design's hover (primary at 80%) drops white text to 4.0:1;
+        // accent-ink keeps it at 7.3:1.
+        item.kind === 'primary' && 'hover:bg-accent-ink',
+        item.kind === 'quiet' && 'text-foreground',
       )}
     >
       {item.label}
@@ -96,9 +119,9 @@ function DockButton({
 }
 
 const AVATAR_TONES = [
-  'bg-accent-tint-2 text-ink-deep',
-  'bg-ink-deep text-white',
-  'bg-secondary text-primary ring-1 ring-accent-tint-2 ring-inset',
+  'bg-accent-tint text-accent-ink',
+  'bg-primary text-primary-foreground',
+  'bg-muted text-foreground',
 ]
 
 function SourceAvatar({
@@ -117,7 +140,7 @@ function SourceAvatar({
     <span
       aria-hidden
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full font-bold',
+        'flex shrink-0 items-center justify-center rounded-full font-semibold',
         AVATAR_TONES[index % AVATAR_TONES.length],
         className,
       )}
@@ -173,19 +196,21 @@ function ProfileChip({ sources, selectedId, onPick }: ProfileChipProps) {
       <SourceAvatar
         source={selected}
         index={selectedIndex}
-        className="size-9 text-[16px]"
+        className="size-[22px] text-[12px] leading-4"
       />
-      <span className="max-w-[230px] truncate font-semibold">
+      <span className="min-w-0 flex-1 truncate text-left">
         {selected.displayName}
       </span>
     </>
   )
+  // The design's 232 px chip; longer profile names grow it up to 320 px
+  // before they ellipsize (the full name stays in the tooltip).
   const chip =
-    'flex h-[60px] items-center gap-2.5 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-card pl-3 text-[17px] text-ink-deep leading-[22px]'
+    'flex h-8 min-w-[232px] max-w-[320px] items-center gap-2 whitespace-nowrap rounded-lg border border-input bg-card pl-1.5 text-[13px] text-foreground leading-5'
 
   if (single) {
     return (
-      <div className={cn(chip, 'pr-[22px]')} title={selected.displayName}>
+      <div className={cn(chip, 'pr-3')} title={selected.displayName}>
         {label}
       </div>
     )
@@ -202,15 +227,16 @@ function ProfileChip({ sources, selectedId, onPick }: ProfileChipProps) {
         onClick={() => setOpen(!open)}
         className={cn(
           chip,
-          'cursor-pointer pr-5 outline-none transition-[border-color,box-shadow] hover:border-ink-4 focus-visible:ring-4 focus-visible:ring-primary/25',
-          open && 'border-[1.5px] border-primary ring-4 ring-primary/12',
+          'pr-2.5 outline-none transition-colors hover:bg-muted active:bg-accent-tint',
+          FOCUS_RING,
+          open && 'border-primary',
         )}
       >
         {label}
         <ChevronDown
           aria-hidden
           className={cn(
-            'size-4 text-ink-2 transition-transform duration-300',
+            'size-3.5 shrink-0 text-muted-foreground transition-transform duration-300',
             open && 'rotate-180',
           )}
         />
@@ -220,8 +246,9 @@ function ProfileChip({ sources, selectedId, onPick }: ProfileChipProps) {
         // the cap do they ellipsize, with the full name as a tooltip. The
         // height is capped too: the menu opens upward inside an overflow-
         // hidden page, so a long profile list scrolls rather than leaving it.
-        <div className="absolute right-0 bottom-[calc(100%+26px)] flex max-h-[min(60vh,360px)] w-max min-w-[300px] max-w-[min(460px,calc(100vw-32px))] animate-fade-up flex-col rounded-[18px] border border-accent-tint-2 bg-card p-2 shadow-[0_30px_60px_-28px_rgb(1_18_63/0.4)]">
-          <div className="shrink-0 px-3 pt-2.5 pb-2 font-medium font-mono text-[11px] text-ink-3 uppercase leading-[14px] tracking-[0.12em]">
+        // It is the one floating layer here, so it alone carries a shadow.
+        <div className="absolute right-0 bottom-[calc(100%+8px)] flex max-h-[min(60vh,360px)] w-max min-w-[260px] max-w-[min(460px,calc(100vw-32px))] animate-fade-up flex-col rounded-xl border border-border bg-popover p-1.5 shadow-pop">
+          <div className="shrink-0 px-2.5 pt-1.5 pb-1 font-semibold text-[12px] text-muted-foreground leading-4">
             Pick a profile
           </div>
           <div
@@ -244,14 +271,14 @@ function ProfileChip({ sources, selectedId, onPick }: ProfileChipProps) {
                     setOpen(false)
                   }}
                   className={cn(
-                    'flex h-14 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-[17px] text-ink-deep leading-[22px] outline-none hover:bg-card-tint focus-visible:ring-2 focus-visible:ring-primary/40',
-                    isSelected ? 'bg-secondary font-semibold' : 'font-medium',
+                    'flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[14px] text-foreground leading-[21px] outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+                    isSelected ? 'bg-accent-tint font-medium' : 'font-normal',
                   )}
                 >
                   <SourceAvatar
                     source={source}
                     index={index}
-                    className="size-8 text-[15px]"
+                    className="size-[22px] text-[12px] leading-4"
                   />
                   <span className="min-w-0 flex-1 truncate">
                     {source.displayName}
@@ -259,12 +286,12 @@ function ProfileChip({ sources, selectedId, onPick }: ProfileChipProps) {
                   <span
                     aria-hidden
                     className={cn(
-                      'flex size-5 shrink-0 items-center justify-center rounded-full border-2',
-                      isSelected ? 'border-primary' : 'border-[#CBD5E1]',
+                      'flex size-4 shrink-0 items-center justify-center rounded-full border-[1.5px]',
+                      isSelected ? 'border-primary' : 'border-input',
                     )}
                   >
                     {isSelected && (
-                      <span className="size-2.5 rounded-full bg-primary" />
+                      <span className="size-2 rounded-full bg-primary" />
                     )}
                   </span>
                 </button>

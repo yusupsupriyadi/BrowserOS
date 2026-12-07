@@ -24,7 +24,7 @@ export function App() {
           <Route
             path="/diagnostics"
             element={
-              <Page>
+              <Page className="goat-diagnostics">
                 <DiagnosticsPage />
               </Page>
             }

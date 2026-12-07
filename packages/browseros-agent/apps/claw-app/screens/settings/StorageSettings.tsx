@@ -112,9 +112,9 @@ export function StorageSettings() {
             value={choice}
             onValueChange={(value) => choose(value as RetentionChoice)}
             disabled={!storage.data || setRetention.isPending}
-            className="w-56"
+            className="w-52"
           >
-            <SelectTrigger className="h-10 font-semibold text-[14px] text-ink-2">
+            <SelectTrigger className="justify-end gap-1.5 text-foreground">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -146,20 +146,18 @@ export function StorageSettings() {
               onChange={setEditedDays}
               className="w-28"
             />
-            <span className="text-[14px] text-ink-2">days</span>
+            <span className="text-[13px] text-muted-foreground">days</span>
             <Button
               type="submit"
               variant="secondary"
-              size="sm"
               disabled={setRetention.isPending}
-              className="font-semibold"
             >
               Save
             </Button>
           </form>
         ) : null}
         {setRetention.isError ? (
-          <p role="alert" className="text-[13.5px] text-red-ink">
+          <p role="alert" className="text-[13px] text-red-ink leading-5">
             Couldn’t save how long to keep history. Try again.
           </p>
         ) : null}
@@ -170,7 +168,7 @@ export function StorageSettings() {
         title="Space used"
         description={
           storage.isPending ? (
-            <Skeleton className="mt-1 h-4 w-64" />
+            <Skeleton className="mt-1 h-3.5 w-64" />
           ) : storage.isError ? (
             'Couldn’t check how much space your history uses.'
           ) : (
@@ -182,12 +180,10 @@ export function StorageSettings() {
         control={
           <StatefulButton
             variant="secondary"
-            size="sm"
             state={runCleanup.isPending ? 'loading' : 'idle'}
             loadingText="Cleaning up"
             disabled={runCleanup.isPending}
             onClick={() => setConfirming(true)}
-            className="font-semibold"
           >
             Clean up now
           </StatefulButton>
@@ -198,14 +194,14 @@ export function StorageSettings() {
         <CenterMorphModalContent
           ariaLabel="Clean up task history now?"
           showCloseButton={false}
-          className="ph-no-capture max-w-[440px] border-border-2 bg-card"
+          className="ph-no-capture max-w-[440px] border-border bg-card"
         >
           <div className="flex flex-col gap-5 p-6">
-            <div className="flex flex-col gap-2">
-              <h2 className="font-bold text-[20px] text-cyanotype-ink tracking-[-0.015em]">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-bold text-[20px] text-foreground leading-7 tracking-[-0.3px]">
                 Clean up task history now?
               </h2>
-              <p className="text-[14.5px] text-ink-2">
+              <p className="text-[14px] text-muted-foreground leading-[21px]">
                 {cleanupConfirmText(retention)}
               </p>
             </div>
@@ -213,9 +209,12 @@ export function StorageSettings() {
               <CenterMorphModalClose>
                 <Button variant="ghost">Keep it</Button>
               </CenterMorphModalClose>
+              {/* The design's destructive button: red words on a faint red
+                  tint, so the irreversible action never looks like the
+                  page's main one. */}
               <Button
                 onClick={cleanUp}
-                className="bg-red font-semibold text-white hover:bg-red/90"
+                className="bg-destructive/10 text-red-ink hover:bg-destructive/20"
               >
                 Clean up
               </Button>

@@ -688,7 +688,7 @@ describe('when neo takes a task over', () => {
   it('says neo took over the clicking, with the goal', () => {
     const step = pursue('completed', 1_000, 4_000)
     expect(describeStep(step)).toBe(
-      'neo took over the clicking: “Add the 2-pack to the cart”',
+      'GoatBrowser took over the clicking: “Add the 2-pack to the cart”',
     )
     expect(verbForCall(step)).toBe('browse')
   })
@@ -701,7 +701,7 @@ describe('when neo takes a task over', () => {
     ])
 
     expect(steps.map((step) => step.sentence)).toEqual([
-      'neo took over the clicking: “Add the 2-pack to the cart”',
+      'GoatBrowser took over the clicking: “Add the 2-pack to the cart”',
       'Clicked on shop.example.com',
       'Typed into shop.example.com',
     ])

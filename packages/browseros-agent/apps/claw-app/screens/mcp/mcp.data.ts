@@ -61,7 +61,7 @@ export function useConnectedAgentsData(): ConnectedAgentsData {
       if (result.installed) {
         toastSuccess(
           `Connected ${harness}`,
-          'Restart it once so it can see neo.',
+          'Restart it once so it can see GoatBrowser.',
         )
       } else {
         setError(harness as Harness, result.message)

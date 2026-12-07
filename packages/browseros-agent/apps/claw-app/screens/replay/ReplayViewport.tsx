@@ -57,9 +57,9 @@ export function ReplayViewport({
   speed,
 }: ReplayViewportProps) {
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden rounded-md border border-border-2 bg-card shadow-sm">
+    <div className="relative flex flex-1 flex-col gap-1.5">
       <Chrome url={url ?? site} />
-      <div className="relative flex flex-1 items-stretch justify-center overflow-hidden bg-bg-sunken">
+      <div className="relative flex flex-1 items-stretch justify-center overflow-hidden rounded-[10px] bg-muted">
         <PlayerCanvas
           events={events}
           trackTime={trackTime}
@@ -79,12 +79,9 @@ export function ReplayViewport({
  */
 export function ReplayPoster({ url, src }: { url: string; src?: string }) {
   return (
-    <div
-      data-replay-poster
-      className="relative flex flex-1 flex-col overflow-hidden rounded-md border border-border-2 bg-card shadow-sm"
-    >
+    <div data-replay-poster className="relative flex flex-1 flex-col gap-1.5">
       <Chrome url={url} />
-      <div className="relative flex flex-1 overflow-hidden bg-bg-sunken">
+      <div className="relative flex flex-1 overflow-hidden rounded-[10px] bg-muted">
         {src ? (
           <img
             src={src}
@@ -97,18 +94,15 @@ export function ReplayPoster({ url, src }: { url: string; src?: string }) {
   )
 }
 
+/**
+ * The page's address above the recording (design page 07, "Alamat"): a lock
+ * and the URL in mono, muted, with no imitation browser frame around it.
+ */
 function Chrome({ url }: { url: string }) {
   return (
-    <div className="flex h-9 shrink-0 items-center gap-2 border-border border-b bg-bg-sunken px-3">
-      <span className="flex gap-1.5">
-        <span className="size-2.5 rounded-full bg-[#FF5F57]" />
-        <span className="size-2.5 rounded-full bg-[#FEBC2E]" />
-        <span className="size-2.5 rounded-full bg-[#28C840]" />
-      </span>
-      <div className="ml-3 flex h-6 flex-1 items-center gap-2 rounded-md border border-border-2 bg-card px-3 font-mono text-ink-2 text-xs">
-        <Lock className="size-3 text-ink-3" />
-        <span className="truncate">{url}</span>
-      </div>
+    <div className="flex h-5 shrink-0 items-center gap-1.5 text-muted-foreground">
+      <Lock aria-hidden className="size-3.5 shrink-0" />
+      <span className="truncate font-mono text-[13px] leading-5">{url}</span>
     </div>
   )
 }

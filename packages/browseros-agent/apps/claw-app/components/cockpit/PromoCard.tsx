@@ -49,7 +49,7 @@ export function PromoCard({
         {icon}
       </span>
       <AlertContent className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-0.5 space-y-0 md:flex-nowrap">
-        <AlertTitle className="whitespace-nowrap font-bold text-[14px] text-cyanotype-ink md:border-border-2 md:border-r md:pr-3.5">
+        <AlertTitle className="whitespace-nowrap font-bold text-[14px] text-foreground md:border-border md:border-r md:pr-3.5">
           {title}
         </AlertTitle>
         <AlertDescription className="basis-full text-[14px] text-ink-2 leading-5 md:basis-auto">

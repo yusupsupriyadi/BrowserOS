@@ -73,13 +73,14 @@ export function MakeSkillButton({
         type="button"
         onClick={handleClick}
         className={cn(
-          'inline-flex shrink-0 items-center gap-[7px] whitespace-nowrap rounded-[9px] border font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:translate-y-px [&_svg]:size-[15px]',
+          'inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent text-accent-ink transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 active:translate-y-px',
+          // On a row it is a quiet card-coloured chip that only lifts off the
+          // row's hover fill; on the task page it is the page's one tinted action.
+          // The page button is the design's Secondary button, which carries
+          // no icon; the row chip keeps its icon so it reads at 13px.
           surface === 'page'
-            ? 'h-[34px] px-3.5 text-[14px]'
-            : 'h-[30px] px-3 text-[13.5px]',
-          skillName
-            ? 'border-border bg-card text-primary'
-            : 'border-transparent bg-accent-tint text-accent-ink',
+            ? 'h-9 bg-secondary px-2.5 font-medium text-[14px] text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] [&_svg]:hidden'
+            : 'h-8 bg-card px-3 text-[13px] hover:bg-accent-tint [&_svg]:size-3.5',
           revealOnHover &&
             !skillName &&
             'sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100',

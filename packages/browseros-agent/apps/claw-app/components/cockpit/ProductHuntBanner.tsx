@@ -72,7 +72,7 @@ export function ProductHuntBanner({ onClosed }: { onClosed?: () => void }) {
           variant="ghost"
           onClick={handleOpen}
           aria-label="Support BrowserOS on Product Hunt"
-          className="h-8 px-2.5 font-semibold text-[13.5px] text-accent-ink hover:bg-card/70 hover:text-accent-ink"
+          className="h-8 px-2.5 font-semibold text-[13px] text-accent-ink hover:bg-card/70 hover:text-accent-ink"
         >
           Support us
           <ArrowRight aria-hidden className="size-[15px]" />

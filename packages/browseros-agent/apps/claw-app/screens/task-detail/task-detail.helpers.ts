@@ -8,17 +8,9 @@
  * dispatch rows without a React tree.
  */
 
-import type {
-  SessionScreenshot,
-  SessionUltrafastRun,
-} from '@browseros/claw-api'
+import type { SessionScreenshot } from '@browseros/claw-api'
 import type { DescribedStep } from '@/lib/step-sentences'
 import type { ToolDispatchRow } from '@/modules/api/audit.hooks'
-import {
-  chipTokens,
-  pagesLabel,
-  ultrafastTime,
-} from '@/screens/audit/audit.helpers'
 import type { ReplayAction } from '@/screens/replay/session-replay'
 
 /** When each dispatch completed, by dispatch id. */
@@ -204,40 +196,4 @@ export function neoRunMarks(
     })
   }
   return marks
-}
-
-/** A run of words where some are set as figures. */
-export type Phrase = (string | { figure: string })[]
-
-export interface UltrafastLineText {
-  sentence: Phrase
-  figures: { value: string; label: string }[]
-}
-
-/**
- * The task page's ultrafast line: one sentence of what neo did, then its figures.
- * Null when ultrafast did nothing in the task.
- */
-export function ultrafastLineText(
-  ultrafast: SessionUltrafastRun | undefined,
-  agent: string,
-): UltrafastLineText | null {
-  if (!ultrafast) return null
-  const time = { figure: ultrafastTime(ultrafast.durationMs) }
-  const sentence: Phrase =
-    ultrafast.pagesRead > 0
-      ? ['neo read the pages itself in ', time, `, so ${agent} didn’t have to.`]
-      : ['neo ran it in ', time, '.']
-  const figures: UltrafastLineText['figures'] = []
-  if (ultrafast.tokensSaved > 0) {
-    figures.push({
-      value: chipTokens(ultrafast.tokensSaved),
-      label: 'tokens saved',
-    })
-  }
-  if (ultrafast.pagesRead > 0) {
-    const [value, ...rest] = pagesLabel(ultrafast.pagesRead).split(' ')
-    figures.push({ value: value ?? '', label: `${rest.join(' ')} read` })
-  }
-  return { sentence, figures }
 }

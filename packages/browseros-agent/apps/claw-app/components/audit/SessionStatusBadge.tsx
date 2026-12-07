@@ -5,17 +5,38 @@
  */
 
 import type { SessionStatus } from '@browseros/claw-api'
-import { Check, CircleAlert, Hand } from 'lucide-react'
 import {
-  AnimatedBadge,
-  type AnimatedBadgeSize,
-} from '@/components/motion/animated-badge'
-import { sessionStatusBadge } from '@/lib/status'
+  CircleCheck,
+  CircleMinus,
+  CirclePause,
+  CircleX,
+  Hand,
+  LoaderCircle,
+  type LucideIcon,
+} from 'lucide-react'
+import { type SessionStatusTone, sessionStatusBadge } from '@/lib/status'
+import { cn } from '@/lib/utils'
 import { useLiveSessionState } from '@/modules/api/audit.hooks'
 
-const ICON_SIZE: Record<AnimatedBadgeSize, string> = {
-  sm: 'size-3',
-  md: 'size-3.5',
+type StatusSize = 'sm' | 'md'
+
+/**
+ * One tone per status family (design page 07, "Minimal / Status"): the word
+ * carries the meaning and the icon repeats it, so the status never relies on
+ * colour alone. Each ink clears AA on the page in both themes.
+ */
+const TONE: Record<SessionStatusTone, { icon: LucideIcon; text: string }> = {
+  done: { icon: CircleCheck, text: 'text-green-ink' },
+  running: { icon: LoaderCircle, text: 'text-accent-ink' },
+  waiting: { icon: Hand, text: 'text-amber-ink' },
+  failed: { icon: CircleX, text: 'text-red-ink' },
+  idle: { icon: CirclePause, text: 'text-muted-foreground' },
+  stopped: { icon: CircleMinus, text: 'text-muted-foreground' },
+}
+
+const SIZE: Record<StatusSize, { text: string; icon: string }> = {
+  sm: { text: 'text-[13px] leading-5', icon: 'size-3.5' },
+  md: { text: 'text-[14px] leading-5', icon: 'size-4' },
 }
 
 /** A task's status in plain words, with an icon that says the same thing. */
@@ -28,31 +49,33 @@ export function SessionStatusBadge({
   status: SessionStatus
   /** The task's session, so a live one that has gone quiet reads Idle rather than Working. */
   sessionId?: string
-  size?: AnimatedBadgeSize
+  size?: StatusSize
   className?: string
 }) {
   const liveState = useLiveSessionState(
     status === 'live' ? sessionId : undefined,
   )
   const meta = sessionStatusBadge(status, liveState)
-  const iconClass = ICON_SIZE[size]
-  // Working keeps beUI's own loading spinner.
-  const icon =
-    status === 'done' ? (
-      <Check aria-hidden className={iconClass} />
-    ) : status === 'cancelled' ? (
-      <Hand aria-hidden className={iconClass} />
-    ) : status === 'failed' ? (
-      <CircleAlert aria-hidden className={iconClass} />
-    ) : undefined
+  const tone = TONE[meta.tone]
+  const Icon = tone.icon
   return (
-    <AnimatedBadge
-      status={meta.badge}
-      size={size}
-      icon={icon}
-      className={className}
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap',
+        tone.text,
+        SIZE[size].text,
+        className,
+      )}
     >
+      <Icon
+        aria-hidden
+        className={cn(
+          SIZE[size].icon,
+          meta.tone === 'running' && 'animate-spin',
+        )}
+        strokeWidth={2}
+      />
       {meta.label}
-    </AnimatedBadge>
+    </span>
   )
 }

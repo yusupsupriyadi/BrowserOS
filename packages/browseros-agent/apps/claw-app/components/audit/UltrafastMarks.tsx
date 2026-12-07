@@ -11,27 +11,11 @@ export function UltrafastWordmark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'whitespace-nowrap font-extrabold text-accent-ink italic tracking-[-0.01em]',
+        'whitespace-nowrap font-bold text-accent-ink italic tracking-[-0.01em]',
         className,
       )}
     >
       ultrafast
-    </span>
-  )
-}
-
-/** "ultrafast" in its bold italic, then what ultrafast did, in words. */
-export function UltrafastNote({
-  children,
-  className,
-}: {
-  children: string
-  className?: string
-}) {
-  return (
-    <span className={cn('text-[13.5px] text-ink-2', className)}>
-      <UltrafastWordmark className="mr-1.5" />
-      {children}
     </span>
   )
 }

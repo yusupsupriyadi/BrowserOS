@@ -7,8 +7,8 @@ import {
   Play,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { StateNote } from '@/components/layout/StateNote'
 import { Button, ButtonLink } from '@/components/motion/button/base'
-import { Card } from '@/components/motion/card'
 import {
   ImageViewer,
   ImageViewerClose,
@@ -108,17 +108,17 @@ export function SnapshotGallery({
   }
 
   return (
-    <section aria-labelledby="shots-title" className="flex flex-col gap-3.5">
+    <section aria-labelledby="shots-title" className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-4">
         <h2
           id="shots-title"
-          className="font-bold text-[19px] text-cyanotype-ink tracking-[-0.015em]"
+          className="font-semibold text-[14px] text-foreground leading-[21px]"
         >
           Snapshots
         </h2>
         {snapshots.length > 0 ? (
-          <div className="flex items-center gap-2">
-            <span className="text-[13.5px] text-ink-3 tabular-nums">
+          <div className="flex items-center gap-1">
+            <span className="mr-1 text-[13px] text-muted-foreground tabular-nums leading-5">
               {snapshots.length}{' '}
               {snapshots.length === 1 ? 'picture' : 'pictures'}
             </span>
@@ -127,11 +127,11 @@ export function SnapshotGallery({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
-                      variant="secondary"
+                      variant="ghost"
                       size="icon"
                       aria-label="Scroll snapshots left"
                       onClick={() => scrollRow(-1)}
-                      className="size-9 rounded-full"
+                      className="size-8 rounded-md"
                     >
                       <ChevronLeft aria-hidden className="size-4" />
                     </Button>
@@ -141,11 +141,11 @@ export function SnapshotGallery({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
-                      variant="secondary"
+                      variant="ghost"
                       size="icon"
                       aria-label="Scroll snapshots right"
                       onClick={() => scrollRow(1)}
-                      className="size-9 rounded-full"
+                      className="size-8 rounded-md"
                     >
                       <ChevronRight aria-hidden className="size-4" />
                     </Button>
@@ -158,28 +158,16 @@ export function SnapshotGallery({
         ) : null}
       </div>
       {snapshots.length === 0 ? (
-        <Card
-          variant="muted"
-          size="compact"
-          className="flex-row items-center gap-4 px-5 py-5"
-        >
-          <span
-            aria-hidden
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-tint text-primary"
-          >
-            <ImageOff className="size-[18px]" />
-          </span>
-          <span className="flex flex-col gap-0.5">
-            <span className="font-bold text-cyanotype-ink">
-              No pictures for this task
-            </span>
-            <span className="text-[14.5px] text-ink-2">
-              {dispatches.some(isSdkRun)
-                ? 'No snapshots were saved for this task.'
-                : 'neo takes pictures as your AI agents work. This task stopped before the first one.'}
-            </span>
-          </span>
-        </Card>
+        <StateNote
+          icon={<ImageOff />}
+          title="No pictures for this task"
+          hint={
+            dispatches.some(isSdkRun)
+              ? 'No snapshots were saved for this task.'
+              : 'GoatBrowser takes pictures as your AI agents work. This task stopped before the first one.'
+          }
+          className="pt-1.5"
+        />
       ) : (
         <ImageViewer
           images={snapshots.map((snapshot) => snapshot.image)}
@@ -195,14 +183,14 @@ export function SnapshotGallery({
               <ImageViewerThumbnail
                 key={snapshot.image.id}
                 imageId={snapshot.image.id}
-                className="flex shrink-0 basis-[260px] snap-start flex-col overflow-hidden rounded-md border border-border-2 bg-card text-left shadow-card"
-                imageClassName="aspect-[16/10] object-cover object-top-left"
+                className="flex shrink-0 basis-[240px] snap-start flex-col gap-2 text-left"
+                imageClassName="aspect-[16/10] rounded-lg bg-muted object-cover object-top-left"
               >
-                <span className="flex flex-col gap-0.5 px-3 py-2.5">
-                  <span className="font-mono text-[12px] text-ink-3 tabular-nums">
+                <span className="flex flex-col">
+                  <span className="text-[13px] text-muted-foreground tabular-nums leading-5">
                     {snapshot.time}
                   </span>
-                  <span className="line-clamp-2 text-[13.5px] text-ink">
+                  <span className="line-clamp-2 text-[13px] text-foreground leading-5">
                     {snapshot.sentence}
                   </span>
                 </span>

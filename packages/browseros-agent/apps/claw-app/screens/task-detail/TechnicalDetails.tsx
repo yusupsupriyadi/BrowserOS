@@ -22,7 +22,7 @@ const dateTime = (ms: number) =>
     timeStyle: 'medium',
   })
 
-/** The ids and numbers support may ask for, closed until someone wants them. */
+/** The ids and numbers support may ask for, closed until someone wants them: one ruled row at the page's foot. */
 export function TechnicalDetails({
   session,
   dispatchCount,
@@ -39,20 +39,20 @@ export function TechnicalDetails({
   ]
 
   return (
-    <Collapsible className="rounded-2xl border border-border-2 bg-card shadow-card">
-      <CollapsibleTrigger className="flex w-full items-center gap-2.5 rounded-2xl px-[18px] py-3.5 text-left font-semibold text-[15px] text-ink-2 outline-none hover:text-cyanotype-ink focus-visible:ring-2 focus-visible:ring-ring">
-        <Wrench aria-hidden className="size-[15px]" />
+    <Collapsible className="flex flex-col border-border border-t">
+      <CollapsibleTrigger className="flex min-h-0 w-full cursor-pointer items-center gap-2 rounded-sm px-0 py-3.5 text-left font-semibold text-[14px] text-foreground leading-[21px] outline-none hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ring">
+        <Wrench aria-hidden className="size-3.5 text-muted-foreground" />
         <span className="flex-1">Technical details</span>
         <CollapsibleIndicator>
-          <ChevronDown aria-hidden className="size-4" />
+          <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
         </CollapsibleIndicator>
       </CollapsibleTrigger>
-      <CollapsibleContent contentClassName="flex flex-col gap-4 px-[18px] pb-[18px]">
-        <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2 text-[14px]">
+      <CollapsibleContent contentClassName="flex flex-col gap-4 pb-4">
+        <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2 text-[13px] leading-5">
           {rows.map(([label, value]) => (
             <div key={label} className="contents">
-              <dt className="text-ink-3">{label}</dt>
-              <dd className="m-0 break-all font-mono text-[13px] text-ink">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="m-0 break-all font-mono text-[13px] text-foreground">
                 {value}
               </dd>
             </div>
@@ -62,8 +62,7 @@ export function TechnicalDetails({
           <CopyButton
             text={session.sessionId}
             label="Copy task id"
-            size="sm"
-            className="h-[34px] font-semibold text-[13.5px]"
+            variant="outline"
           />
           {children}
         </div>

@@ -46,18 +46,25 @@ export interface ButtonLinkProps extends Omit<
 
 type Ripple = { id: number; x: number; y: number; size: number };
 
+// The GoatBrowser button set (design page 03, "Tombol"): 36px tall, radius 8,
+// 14px medium text. Secondary is the quiet moss tint (as in Settings' "Clean up
+// now"); outline is the neutral bordered button for actions that sit together.
+// Primary hovers to the deeper moss (accent-ink) instead of the design's 80%
+// primary, which drops white text to 4.0:1; focus is a solid 2px outline
+// because the design's half-strength halo is about 2.2:1 against the page.
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-  secondary: "border border-border bg-card text-foreground hover:border-border",
-  ghost: "text-muted-foreground hover:text-foreground hover:bg-muted/60",
+  primary: "bg-primary text-primary-foreground hover:bg-accent-ink",
+  secondary:
+    "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
+  ghost: "text-foreground hover:bg-muted",
   outline:
-    "border border-border bg-transparent text-foreground hover:bg-muted/60",
+    "border-border bg-background text-foreground shadow-xs hover:bg-muted",
 };
 
 const SIZE_CLASS: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs gap-1.5 rounded-md",
-  md: "h-10 px-5 text-sm gap-2 rounded-md",
-  lg: "h-12 px-6 text-base gap-2 rounded-md",
+  sm: "h-8 px-3 text-[13px] gap-1.5 rounded-md",
+  md: "h-9 px-2.5 text-sm gap-1.5 rounded-md",
+  lg: "h-10 px-4 text-sm gap-2 rounded-md",
   icon: "h-8 w-8 rounded-md",
 };
 
@@ -110,8 +117,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         transition={SPRING_PRESS}
         onPointerDown={handlePointerDown}
         className={cn(
-          "inline-flex items-center justify-center font-medium select-none",
-          "transition-colors",
+          "inline-flex cursor-pointer items-center justify-center border border-transparent font-medium select-none",
+          "outline-none transition-colors focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           "disabled:pointer-events-none disabled:opacity-50",
           ripple && "relative overflow-hidden",
           VARIANT_CLASS[variant],
@@ -175,8 +182,8 @@ export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(
         whileHover={reduce || !canHover ? undefined : { scale: 1.02 }}
         transition={SPRING_PRESS}
         className={cn(
-          "inline-flex items-center justify-center font-medium select-none",
-          "transition-colors",
+          "inline-flex cursor-pointer items-center justify-center border border-transparent font-medium select-none",
+          "outline-none transition-colors focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           VARIANT_CLASS[variant],
           SIZE_CLASS[size],
           className,

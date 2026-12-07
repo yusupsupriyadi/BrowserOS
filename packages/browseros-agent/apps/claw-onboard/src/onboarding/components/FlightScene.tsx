@@ -4,11 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Check, Lock } from 'lucide-react'
+import { CircleCheck, Lock } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { usePrefersReducedMotion } from '../use-chat-reveal'
-import { NeoMark } from './NeoMark'
 
 /** Same rows and prices as the cockpit demo: one chore, told twice. */
 const FLIGHTS = [
@@ -22,7 +21,7 @@ const CHEAPEST_ROW = 2
 
 /** The cockpit's Try one pill and the demo type the same words. */
 const HI_PROMPT =
-  'Use neo, find me the cheapest one-way flight to NYC next Friday on Google Flights.'
+  'Use GoatBrowser, find me the cheapest one-way flight to NYC next Friday on Google Flights.'
 
 const LOOP_MS = 9900
 const ROW_STEP_MS = 700
@@ -48,7 +47,7 @@ const FINAL_FRAME: SceneFrame = {
   checked: 5,
 }
 
-/** One ~10 s loop: Claude Code asks, neo checks five flights, tags $142. */
+/** One ~10 s loop: Claude Code asks, GoatBrowser checks five flights, tags $142. */
 export function flightSceneFrameAt(t: number): SceneFrame {
   const rowIndex = Math.floor((t - 2500) / ROW_STEP_MS)
   return {
@@ -90,7 +89,7 @@ export interface FlightSceneProps {
   live: boolean
 }
 
-/** The Hi bubble's picture of the product: an AI app asks, neo does it. */
+/** The Hi bubble's picture of the product: an AI app asks, GoatBrowser does it. */
 export function FlightScene({ live }: FlightSceneProps) {
   const reducedMotion = usePrefersReducedMotion()
   const playing = live && !reducedMotion
@@ -98,147 +97,119 @@ export function FlightScene({ live }: FlightSceneProps) {
   const frame = playing ? flightSceneFrameAt(t) : FINAL_FRAME
   const fade = 'transition-opacity duration-400 ease-out'
 
+  // Geometry follows the design's "Demo" frame (536x292): Claude Code's panel
+  // on the left, the Flights page on the right, both flat on the muted card.
   return (
     <div
       role="img"
-      aria-label="Claude Code asks neo for the cheapest one-way flight to NYC next Friday; neo checks five results on Google Flights and tags $142."
-      className="relative h-[306px] w-[544px] max-w-full overflow-hidden rounded-[18px] border border-accent-tint-2 bg-secondary"
+      aria-label="Claude Code asks GoatBrowser for the cheapest one-way flight to NYC next Friday; GoatBrowser checks five results on Google Flights and tags $142."
+      className="relative h-[292px] w-[536px] max-w-full overflow-hidden rounded-xl bg-muted text-[13px] text-foreground leading-5"
     >
-      <div className="absolute top-[18px] left-[182px] flex h-[270px] w-[344px] flex-col overflow-hidden rounded-[10px] border border-[#CBD5E1] bg-card shadow-[0_22px_44px_-24px_rgb(1_18_63/0.35)]">
-        <div className="flex h-[30px] shrink-0 items-end border-[#DAE5FF] border-b bg-[#F1F5FD] pr-2.5 pl-[46px]">
-          <div className="flex h-6 w-[190px] items-center gap-1.5 rounded-t-md border border-[#DAE5FF] border-b-0 bg-card pr-1.5 pl-2 font-medium text-[11px] text-ink-deep">
-            <i className="size-3 shrink-0 rounded-[3px] bg-ink-deep" />
-            <span className="flex-1">Flights</span>
-            <span className="flex h-[18px] items-center gap-1 rounded-[9px] bg-secondary px-1.5 font-mono text-[11px] text-primary">
-              <i
-                className={cn(
-                  'size-[5px] rounded-full transition-colors duration-400',
-                  frame.status === 'done' ? 'bg-primary' : 'bg-[#F5B957]',
-                )}
-              />
-              claude
-            </span>
-          </div>
+      <div className="absolute top-5 left-[248px] flex h-[252px] w-[272px] flex-col rounded-lg bg-card px-3">
+        <div className="mt-2 flex h-5 shrink-0 items-center gap-1.5">
+          <i className="size-3 shrink-0 rounded-full bg-border-strong" />
+          <span className="flex-1">Flights</span>
+          <span className="flex h-5 w-14 items-center justify-center rounded-[4px] bg-accent-tint text-accent-ink">
+            claude
+          </span>
         </div>
-        <div className="flex h-8 shrink-0 items-center gap-2 border-[#EEF2F8] border-b pr-2.5 pl-[46px]">
-          <div className="flex h-[22px] flex-1 items-center gap-1.5 rounded-md bg-[#F5F8FF] px-2 font-mono text-[11px] text-ink-deep">
-            <Lock aria-hidden className="size-[9px] text-ink-3" />
-            google.com/travel/flights
-          </div>
-          <NeoMark className="size-4" />
+        <div className="mt-2 flex h-6 shrink-0 items-center gap-1.5 rounded-md bg-muted pl-2 text-muted-foreground">
+          <Lock aria-hidden className="size-3" />
+          google.com/travel/flights
         </div>
-        <div className="flex-1 pt-2.5 pr-3.5 pl-[50px]">
-          <div
-            className={cn(
-              'flex h-[26px] items-center justify-between pb-1',
-              fade,
-              frame.rows ? 'opacity-100' : 'opacity-0',
-            )}
-          >
-            <b className="font-bold text-[13px] text-ink-deep">
-              To New York · Fri
-            </b>
-            <span className="flex h-5 items-center gap-1 rounded-[10px] bg-secondary px-2 font-mono text-[11px] text-primary">
-              Checked <b>{frame.checked}/5</b>
-            </span>
-          </div>
-          <div className="relative">
-            {FLIGHTS.map(([time, stops, price], index) => (
-              <div
-                key={time}
-                className={cn(
-                  'flex h-8 items-center gap-2.5 border-[#EEF2F8] border-b px-1.5 text-ink-deep last:border-b-0',
-                  fade,
-                  frame.rows ? 'opacity-100' : 'opacity-0',
-                )}
-              >
-                <span className="w-[50px] shrink-0 font-semibold text-[12px]">
-                  {time}
-                </span>
-                <span className="w-12 shrink-0 text-[11px] text-ink-3">
-                  {stops}
-                </span>
-                <i className="h-1.5 flex-1 rounded-[3px] bg-[#E8EEF8]" />
-                <span className="flex w-[70px] shrink-0 justify-end">
-                  {index === CHEAPEST_ROW && (
-                    <span
-                      className={cn(
-                        'flex h-[18px] items-center rounded-[9px] bg-primary px-1.5 font-mono font-semibold text-[11px] text-primary-foreground',
-                        fade,
-                        frame.tagged ? 'opacity-100' : 'opacity-0',
-                      )}
-                    >
-                      Cheapest
-                    </span>
-                  )}
-                </span>
-                <span className="w-[34px] shrink-0 text-right font-bold text-[12px]">
-                  {price}
-                </span>
-              </div>
-            ))}
+        <div
+          className={cn(
+            'mt-3 flex h-5 shrink-0 items-center justify-between',
+            fade,
+            frame.rows ? 'opacity-100' : 'opacity-0',
+          )}
+        >
+          <span>To New York · Fri</span>
+          <span className="text-muted-foreground">
+            Checked {frame.checked}/5
+          </span>
+        </div>
+        <div className="relative mt-[3px]">
+          {FLIGHTS.map(([time, stops, price], index) => (
             <div
-              aria-hidden
-              style={{ top: 1 + Math.max(frame.ring, 0) * 32 }}
+              key={time}
               className={cn(
-                'pointer-events-none absolute -left-1 h-[30px] w-[286px] rounded-lg border-[1.5px] border-primary shadow-[0_0_0_3px_rgb(2_84_236/0.12)] transition-[top,opacity] duration-400 ease-out',
-                frame.ring >= 0 ? 'opacity-100' : 'opacity-0',
+                'flex h-[30px] items-center',
+                fade,
+                frame.rows ? 'opacity-100' : 'opacity-0',
               )}
-            />
-          </div>
+            >
+              <span className="w-[58px] shrink-0">{time}</span>
+              <span className="w-[58px] shrink-0 text-muted-foreground">
+                {stops}
+              </span>
+              <span className="flex-1">
+                {index === CHEAPEST_ROW && (
+                  <span
+                    className={cn(
+                      'flex h-5 w-16 items-center justify-center rounded-[4px] bg-accent-tint text-accent-ink',
+                      fade,
+                      frame.tagged ? 'opacity-100' : 'opacity-0',
+                    )}
+                  >
+                    Cheapest
+                  </span>
+                )}
+              </span>
+              <span className="w-12 shrink-0 text-right">{price}</span>
+            </div>
+          ))}
+          <div
+            aria-hidden
+            style={{ top: 1 + Math.max(frame.ring, 0) * 30 }}
+            className={cn(
+              'pointer-events-none absolute -left-1.5 h-7 w-[260px] rounded-md border-[1.5px] border-primary shadow-[0_0_0_3px_rgb(63_107_58/0.12)] transition-[top,opacity] duration-400 ease-out',
+              frame.ring >= 0 ? 'opacity-100' : 'opacity-0',
+            )}
+          />
         </div>
       </div>
 
-      {/* Claude Code in a terminal asks; neo does it (owner, round 9: the
-          terminal reads better here than a drawing of the Claude app). */}
-      <div className="absolute top-[60px] left-[18px] flex h-[200px] w-[206px] flex-col overflow-hidden rounded-[10px] bg-ink-deep shadow-[0_26px_50px_-24px_rgb(1_18_63/0.6)]">
-        <div className="relative flex h-[26px] shrink-0 items-center border-[#12285F] border-b px-2.5">
-          <span className="flex gap-[5px]">
-            <i className="size-2 rounded-full bg-[#EAF1FF]/18" />
-            <i className="size-2 rounded-full bg-[#EAF1FF]/18" />
-            <i className="size-2 rounded-full bg-[#EAF1FF]/18" />
-          </span>
-          <span className="absolute inset-x-0 top-[7px] text-center font-medium font-mono text-[#7E8FB8] text-[11px] leading-3 tracking-[0.02em]">
-            Claude Code
-          </span>
+      {/* Claude Code asks; GoatBrowser does it. The design draws the
+          terminal as a plain panel, without window dots or a mono face. */}
+      <div className="absolute top-11 left-5 flex h-[216px] w-[216px] flex-col rounded-lg border border-border bg-card px-[11px] pt-[9px]">
+        <span>Claude Code</span>
+        <div
+          className={cn(
+            'mt-1.5 rounded-md bg-muted px-2.5 pt-2 pb-1 transition-[opacity,transform] duration-500 ease-out',
+            frame.asked ? 'opacity-100' : 'translate-y-1.5 opacity-0',
+          )}
+        >
+          {HI_PROMPT}
         </div>
-        <div className="flex flex-col gap-2.5 p-3">
-          <div
+        {/* "Working in GoatBrowser" stays above the answer once it lands. */}
+        <div
+          className={cn(
+            'mt-3 flex items-center gap-1.5 text-muted-foreground',
+            fade,
+            frame.status === 'idle' ? 'opacity-0' : 'opacity-100',
+          )}
+        >
+          <i
             className={cn(
-              'ml-3.5 rounded-[10px_10px_3px_10px] bg-[#EAF1FF]/10 px-2.5 py-2 font-medium text-[12px] text-white leading-4 transition-[opacity,transform] duration-500 ease-out',
-              frame.asked ? 'opacity-100' : 'translate-y-1.5 opacity-0',
+              'size-1.5 shrink-0 rounded-full bg-amber',
+              frame.status === 'working' && 'animate-pulse-dot',
             )}
-          >
-            {HI_PROMPT}
-          </div>
-          {/* Paper keeps "Working in neo" above the answer once it lands. */}
-          <div
-            className={cn(
-              'flex items-center gap-1.5 font-mono text-[#7E8FB8] text-[11px] leading-4',
-              fade,
-              frame.status === 'idle' ? 'opacity-0' : 'opacity-100',
-            )}
-          >
-            <i
-              className={cn(
-                'size-1.5 shrink-0 rounded-full bg-[#F5B957]',
-                frame.status === 'working' && 'animate-pulse-dot',
-              )}
-            />
-            Working in neo · {frame.seconds}s
-          </div>
-          <div
-            className={cn(
-              'flex items-start gap-[7px] font-semibold text-[12.5px] text-white leading-[17px]',
-              fade,
-              frame.status === 'done' ? 'opacity-100' : 'opacity-0',
-            )}
-          >
-            <span className="mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-full bg-white/14">
-              <Check aria-hidden className="size-[9px]" strokeWidth={3.5} />
-            </span>
-            Cheapest is $142, nonstop, Fri 7:05 am.
-          </div>
+          />
+          Working in GoatBrowser · {frame.seconds}s
+        </div>
+        <div
+          className={cn(
+            'mt-1.5 flex items-start gap-1.5',
+            fade,
+            frame.status === 'done' ? 'opacity-100' : 'opacity-0',
+          )}
+        >
+          <CircleCheck
+            aria-hidden
+            className="mt-0.5 size-3.5 shrink-0 text-green-ink"
+          />
+          Cheapest is $142, nonstop, Fri 7:05 am.
         </div>
       </div>
     </div>

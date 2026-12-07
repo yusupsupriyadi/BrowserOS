@@ -17,6 +17,7 @@ import {
   LoaderCircle,
 } from 'lucide-react'
 import { useState } from 'react'
+import { GoatMark } from '@/components/brand/GoatMark'
 import type { Harness } from '@/components/harness/harness.types'
 import { AnimatedBadge } from '@/components/motion/animated-badge'
 import { AnalyticsEvent, track } from '@/modules/analytics/events'
@@ -45,13 +46,13 @@ export function CockpitOnboarding({
   return (
     <section className="flex flex-col" aria-label="Getting started">
       <div className="flex items-center gap-3.5">
-        <img
-          src="/icons/browserclaw.svg"
-          alt=""
+        <span
           aria-hidden
-          className="size-10 shrink-0 rounded-[10px]"
-        />
-        <h1 className="flex flex-wrap items-baseline gap-x-[9px] font-extrabold text-[32px] text-cyanotype-ink leading-10 tracking-[-0.03em]">
+          className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent-tint text-primary"
+        >
+          <GoatMark size={24} />
+        </span>
+        <h1 className="flex flex-wrap items-baseline gap-x-[9px] font-bold text-[32px] text-foreground leading-10 tracking-[-0.03em]">
           {line.lead && <span>{line.lead}</span>}
           <em className="font-medium font-serif text-[35px] tracking-[-0.01em]">
             {line.accent}
@@ -66,7 +67,7 @@ export function CockpitOnboarding({
             <ConnectedApps harnesses={connectedHarnesses} />
           ) : (
             <>
-              <span className="font-medium text-[15px] text-cyanotype-ink leading-5">
+              <span className="font-medium text-[15px] text-foreground leading-5">
                 {FIRST_RUN_COPY.noneFound}
               </span>
               <a
@@ -95,7 +96,7 @@ export function CockpitOnboarding({
 
       {/* Paper: 18 px of spacer plus 18 px of padding above the prompt row. */}
       <div className="mt-9 flex flex-wrap items-center gap-2.5">
-        <span className="whitespace-nowrap pr-1 font-semibold text-[15px] text-cyanotype-ink leading-5">
+        <span className="whitespace-nowrap pr-1 font-semibold text-[15px] text-foreground leading-5">
           {FIRST_RUN_COPY.tryLabel}
         </span>
         <PromptPill

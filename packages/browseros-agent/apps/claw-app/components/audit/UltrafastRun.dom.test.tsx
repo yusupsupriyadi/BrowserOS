@@ -132,35 +132,14 @@ function text(): string {
   return (body.textContent ?? '').replace(/\s+/g, ' ')
 }
 
+// The ultrafast plan is upstream monetization this fork leaves out (CLAUDE.md),
+// so a task that carries an ultrafast record still reads like any other one.
 describe('ultrafast run', () => {
-  it('writes what ultrafast did under the History card', async () => {
-    await render(<TaskRow task={session()} now={Date.now()} />)
-    expect(text()).toContain('ultrafastneo ran it in 15 sec, read 9 pages')
-  })
-
-  it('says on the task page that neo read the pages itself, with what it saved', async () => {
+  it('keeps the task page free of the ultrafast pitch and its savings', async () => {
     await render(<TaskPageHeader session={session()} />)
-    const line = body.querySelector('[role="note"]')
-    expect(line?.getAttribute('aria-label')).toBe(
-      'What ultrafast did in this task',
-    )
-    expect(text()).toContain(
-      'ultrafastneo read the pages itself in 15 sec, so Claude didn’t have to.',
-    )
-    expect(text()).toContain('62ktokens saved')
-    expect(text()).toContain('9pages read')
-  })
-
-  it('says one page, not one pages', async () => {
-    await render(
-      <TaskPageHeader
-        session={session({
-          ultrafast: { durationMs: 8_000, pagesRead: 1, tokensSaved: 4_231 },
-        })}
-      />,
-    )
-    expect(text()).toContain('4.2ktokens saved')
-    expect(text()).toContain('1page read')
+    expect(body.querySelector('[role="note"]')).toBeNull()
+    expect(text()).not.toContain('ultrafast')
+    expect(text()).not.toContain('tokens saved')
   })
 
   it('says nothing about ultrafast on a task that ran the normal way', async () => {
@@ -181,10 +160,11 @@ describe('ultrafast on task rows', () => {
       (node.getAttribute('class') ?? '').includes('bg-primary'),
     ).length
 
-  it('writes the line on a skill run row, with no edge, badge or pill', async () => {
+  // The minimal rows (design page 08) keep to name, agent, time and status.
+  it('keeps a skill run row to its plain line, with no edge, badge or pill', async () => {
     await render(<TaskRow task={session()} now={Date.now()} />)
-    expect(text()).toContain('ultrafastneo ran it in 15 sec')
-    expect(text()).not.toContain('ultrafast ·')
+    expect(text()).toContain('Claude · ')
+    expect(text()).not.toContain('ultrafast')
     expect(edges()).toBe(0)
   })
 
@@ -192,13 +172,6 @@ describe('ultrafast on task rows', () => {
     await render(
       <TaskRow task={session({ ultrafast: undefined })} now={Date.now()} />,
     )
-    expect(text()).not.toContain('ultrafast')
-  })
-
-  it('writes the line on an ultrafast task page only', async () => {
-    await render(<TaskPageHeader session={session()} />)
-    expect(text()).toContain('ultrafastneo read the pages itself in 15 sec')
-    await render(<TaskPageHeader session={session({ ultrafast: undefined })} />)
     expect(text()).not.toContain('ultrafast')
   })
 })

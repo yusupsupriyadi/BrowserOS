@@ -139,7 +139,7 @@ describe('Connected agents copy actions', () => {
     ])
   })
 
-  it('shows neo’s MCP address and copies it', async () => {
+  it('shows GoatBrowser’s MCP address and copies it', async () => {
     await act(async () =>
       root.render(<McpAddressCard endpointUrl="http://127.0.0.1:9200/mcp" />),
     )
@@ -147,7 +147,7 @@ describe('Connected agents copy actions', () => {
     expect(container.querySelector('code')?.textContent).toBe(
       'http://127.0.0.1:9200/mcp',
     )
-    await click(button('Copy neo’s MCP address'))
+    await click(button('Copy GoatBrowser’s MCP address'))
 
     expect(clipboard).toEqual(['http://127.0.0.1:9200/mcp'])
   })

@@ -1,4 +1,3 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/motion/button/base'
 import { SettingRow, SettingsSection } from './settings.components'
@@ -22,16 +21,11 @@ export function HelpSettings() {
       <SettingRow
         id="guide"
         title="Read the guide"
-        description="Step-by-step help for setting up and using neo."
+        description="Step-by-step help for setting up and using GoatBrowser."
         control={
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => openInNewTab(GUIDE_URL)}
-            className="font-semibold"
-          >
+          <Button variant="secondary" onClick={() => openInNewTab(GUIDE_URL)}>
             Open guide
-            <ArrowUpRight aria-hidden className="size-4" />
+            <span className="sr-only"> (opens in a new tab)</span>
           </Button>
         }
       />
@@ -42,12 +36,9 @@ export function HelpSettings() {
         control={
           <Button
             variant="secondary"
-            size="sm"
             onClick={() => navigate(SUPPORT_DETAILS_ROUTE)}
-            className="font-semibold"
           >
             View details
-            <ArrowRight aria-hidden className="size-4" />
           </Button>
         }
       />

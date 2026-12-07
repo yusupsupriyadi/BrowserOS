@@ -59,7 +59,7 @@ function build(
 }
 
 describe('OnboardingChat page', () => {
-  it('opens with the progress strip and neo typing before the first line', () => {
+  it('opens with the progress strip and GoatBrowser typing before the first line', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <OnboardingChat />
@@ -76,16 +76,18 @@ describe('OnboardingChat page', () => {
 describe('ChatThread', () => {
   it('renders the Hi turn with the hero line and the flight scene', () => {
     const html = renderThread(build({}, initialChatChoices))
-    expect(html).toContain('Hi, I’m BrowserOS')
-    expect(html).toContain('>neo</em>')
+    expect(html).toContain('Hi, I’m GoatBrowser.')
     expect(html).toContain('I’m the browser your AI uses.')
     expect(html).toContain('google.com/travel/flights')
     // The card shows Claude Code in a terminal (owner, round 9).
     expect(html).toContain('Claude Code')
     expect(html).toContain(
-      'Use neo, find me the cheapest one-way flight to NYC next Friday on Google Flights.',
+      'Use GoatBrowser, find me the cheapest one-way flight to NYC next Friday on Google Flights.',
     )
     expect(html).toContain('Cheapest is $142, nonstop, Fri 7:05 am.')
+    expect(html).toContain('Working in GoatBrowser')
+    // The mark is inline SVG now; the old raster mascot is gone.
+    expect(html).not.toContain('icon/128.png')
   })
 
   it('renders the chips as toggle buttons from the source', () => {

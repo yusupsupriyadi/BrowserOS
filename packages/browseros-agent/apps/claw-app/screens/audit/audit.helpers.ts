@@ -1,4 +1,4 @@
-import type { AuditAgent, SessionUltrafastRun } from '@browseros/claw-api'
+import type { AuditAgent } from '@browseros/claw-api'
 import { agentIdentity } from '@/components/harness/harness.types'
 import type { TaskSummary } from '@/modules/api/audit.hooks'
 
@@ -154,34 +154,4 @@ export function ultrafastTime(durationMs: number): string {
   const seconds = Math.max(1, Math.round(Math.max(0, durationMs) / 1_000))
   if (seconds < 60) return `${seconds} sec`
   return `${Math.round(seconds / 60)} min`
-}
-
-/** "1 page", "9 pages". */
-export function pagesLabel(pages: number): string {
-  return pages === 1 ? '1 page' : `${pages.toLocaleString('en-US')} pages`
-}
-
-/** Compact for a chip: "640", "4.2k", "62k". */
-export function chipTokens(tokens: number): string {
-  const value = Math.max(0, Math.round(tokens))
-  if (value < 1_000) return String(value)
-  if (value < 10_000) {
-    const thousands = Math.round(value / 100) / 10
-    return thousands >= 10 ? '10k' : `${thousands}k`
-  }
-  return `${Math.round(value / 1_000).toLocaleString('en-US')}k`
-}
-
-/**
- * What ultrafast did in a task, in words, for the line under its name: "neo ran it in 15 sec, read 9 pages".
- * Null when ultrafast did nothing in the task.
- */
-export function ultrafastNote(
-  ultrafast: SessionUltrafastRun | undefined,
-): string | null {
-  if (!ultrafast) return null
-  const ran = `neo ran it in ${ultrafastTime(ultrafast.durationMs)}`
-  return ultrafast.pagesRead > 0
-    ? `${ran}, read ${pagesLabel(ultrafast.pagesRead)}`
-    : ran
 }

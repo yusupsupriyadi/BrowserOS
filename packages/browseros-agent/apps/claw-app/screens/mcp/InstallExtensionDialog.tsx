@@ -48,14 +48,14 @@ export function InstallExtensionDialog({
       onClose={() => onOpenChange(false)}
       placement="center"
       ariaLabel="Set up the Claude desktop app"
-      className="max-h-[calc(100dvh-32px)] max-w-[58rem] overflow-y-auto border-border-2 bg-card"
+      className="max-h-[calc(100dvh-32px)] max-w-[58rem] overflow-y-auto border-border bg-card"
     >
       <div className="-m-5 flex flex-col sm:flex-row">
-        <nav className="shrink-0 border-border-2 border-b bg-bg-sunken px-5 py-5 sm:w-60 sm:border-r sm:border-b-0">
-          <h2 className="font-bold text-[16px] text-cyanotype-ink leading-snug">
+        <nav className="shrink-0 border-border border-b bg-bg-sunken px-5 py-5 sm:w-60 sm:border-r sm:border-b-0">
+          <h2 className="font-bold text-[16px] text-foreground leading-snug">
             Set up the Claude desktop app
           </h2>
-          <p className="mt-1 text-[12.5px] text-ink-3 leading-snug">
+          <p className="mt-1 text-[12px] text-ink-3 leading-snug">
             {COWORK_REQUIREMENT_LINE}
           </p>
           <ol className="mt-4 flex gap-1 overflow-x-auto sm:flex-col sm:overflow-x-visible">
@@ -82,7 +82,7 @@ export function InstallExtensionDialog({
                           ? 'bg-accent text-white'
                           : isDone
                             ? 'bg-green-tint text-green'
-                            : 'border border-border-2 text-ink-3',
+                            : 'border border-border text-ink-3',
                       )}
                     >
                       {isDone ? (
@@ -109,7 +109,7 @@ export function InstallExtensionDialog({
             {step.title}
           </h3>
           {/* Room for the longest step, so the picture below never moves. */}
-          <p className="mt-1.5 min-h-[3lh] text-[13.5px] text-ink-2 leading-relaxed">
+          <p className="mt-1.5 min-h-[3lh] text-[13px] text-ink-2 leading-relaxed">
             {step.body}
           </p>
 
@@ -117,7 +117,7 @@ export function InstallExtensionDialog({
             className={cn(
               // Fixed aspect keeps the modal from jumping between steps; the
               // vh cap keeps it inside short viewports.
-              'mt-4 aspect-[4/3] max-h-[46vh] w-full overflow-hidden rounded-md border border-border-2 bg-card-tint',
+              'mt-4 aspect-[4/3] max-h-[46vh] w-full overflow-hidden rounded-md border border-border bg-card-tint',
               !step.image && 'border-dashed',
             )}
           >

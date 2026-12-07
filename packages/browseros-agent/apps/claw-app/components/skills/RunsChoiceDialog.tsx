@@ -70,18 +70,18 @@ export function RunsChoiceDialog({
           toWithout ? `Run /${name} in one go?` : `Run /${name} step by step?`
         }
         showCloseButton={false}
-        className="max-w-[460px] border-border-2 bg-card"
+        className="max-w-[460px] border-border bg-card"
       >
         <div className="flex flex-col gap-5 p-6">
           <div className="flex flex-col gap-2">
-            <h2 className="font-bold text-[20px] text-cyanotype-ink tracking-[-0.015em]">
+            <h2 className="font-bold text-[20px] text-foreground tracking-[-0.015em]">
               {toWithout
                 ? `Run /${name} in one go?`
                 : `Run /${name} step by step?`}
             </h2>
-            <p className="text-[14.5px] text-ink-2">
+            <p className="text-[14px] text-ink-2">
               {toWithout
-                ? `Your agent will hand it to neo, which runs every step${fastLabel ? ` in ${fastLabel}` : ''}, including this step${where}: “${click ?? 'its last step'}”. It only stops if a step can’t find what it expects, so it won’t notice things like the wrong item. You can switch back anytime.`
+                ? `Your agent will hand it to GoatBrowser, which runs every step${fastLabel ? ` in ${fastLabel}` : ''}, including this step${where}: “${click ?? 'its last step'}”. It only stops if a step can’t find what it expects, so it won’t notice things like the wrong item. You can switch back anytime.`
                 : 'Your agent will read each page as it goes. It’s slower, but safer. You can switch back anytime.'}
             </p>
           </div>

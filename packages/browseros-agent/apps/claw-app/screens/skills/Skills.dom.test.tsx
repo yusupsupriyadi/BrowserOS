@@ -341,13 +341,13 @@ describe('copying a skill from the list', () => {
     expect(buttons('Make one by hand')).toHaveLength(1)
     await click(
       container.querySelector(
-        'button[aria-label="Copy save this as a skill in neo"]',
+        'button[aria-label="Copy save this as a skill in GoatBrowser"]',
       ) ?? undefined,
     )
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0))
     })
-    expect(clipboard).toEqual(['save this as a skill in neo'])
+    expect(clipboard).toEqual(['save this as a skill in GoatBrowser'])
     expect(text()).toContain('Copied. Paste it after your next task')
   })
 })

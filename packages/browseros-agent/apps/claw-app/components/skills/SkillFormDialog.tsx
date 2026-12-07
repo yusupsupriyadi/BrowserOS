@@ -90,7 +90,7 @@ export function SkillFormDialog(props: SkillFormDialogProps) {
       viewId={props.open ? props.mode : null}
       onClose={close}
       placement="center"
-      className="max-h-[calc(100dvh-32px)] max-w-lg overflow-y-auto border-border-2 bg-card"
+      className="max-h-[calc(100dvh-32px)] max-w-lg overflow-y-auto border-border bg-card"
     >
       {props.mode === 'create' ? (
         <CreateForm onClose={close} />
@@ -104,7 +104,7 @@ export function SkillFormDialog(props: SkillFormDialogProps) {
 function FormHeader({ title, hint }: { title: string; hint: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h2 className="font-bold text-[20px] text-cyanotype-ink tracking-[-0.015em]">
+      <h2 className="font-bold text-[20px] text-foreground tracking-[-0.015em]">
         {title}
       </h2>
       <p className="text-[14px] text-ink-2">{hint}</p>
@@ -244,7 +244,7 @@ function CreateForm({ onClose }: { onClose: () => void }) {
           name="steps"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Steps neo follows</FormLabel>
+              <FormLabel>Steps GoatBrowser follows</FormLabel>
               <FormControl>
                 <Textarea rows={4} placeholder="One step per line" {...field} />
               </FormControl>
@@ -257,7 +257,7 @@ function CreateForm({ onClose }: { onClose: () => void }) {
           name="learnedNotes"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Things neo learned (optional)</FormLabel>
+              <FormLabel>Things GoatBrowser learned (optional)</FormLabel>
               <FormControl>
                 <Textarea rows={3} placeholder="One note per line" {...field} />
               </FormControl>
@@ -365,7 +365,7 @@ function EditForm({
           name="steps"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Steps neo follows</FormLabel>
+              <FormLabel>Steps GoatBrowser follows</FormLabel>
               <FormControl>
                 <Textarea rows={5} placeholder="One step per line" {...field} />
               </FormControl>
@@ -378,7 +378,7 @@ function EditForm({
           name="learnedNotes"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Things neo learned</FormLabel>
+              <FormLabel>Things GoatBrowser learned</FormLabel>
               <FormControl>
                 <Textarea rows={3} placeholder="One note per line" {...field} />
               </FormControl>

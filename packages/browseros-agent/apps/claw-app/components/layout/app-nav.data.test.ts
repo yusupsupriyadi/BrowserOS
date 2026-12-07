@@ -2,24 +2,27 @@ import { describe, expect, it } from 'bun:test'
 import {
   isNavItemActive,
   primaryNavItems,
-  secondaryNavItems,
-} from './app-sidebar.data'
+  settingsNavItem,
+} from './app-nav.data'
 import { pageKeyFor } from './PageTransition'
 
 describe('primaryNavItems', () => {
-  it('lists Skills right after Home', () => {
+  it('lists Skills right after Home and calls Connected agents "Agents"', () => {
     expect(primaryNavItems.map((item) => item.name)).toEqual([
       'Home',
       'Skills',
-      'Connected agents',
+      'Agents',
       'History',
     ])
+    expect(primaryNavItems.find((item) => item.name === 'Agents')?.to).toBe(
+      '/mcp',
+    )
   })
 })
 
-describe('secondaryNavItems', () => {
-  it('shows only Settings', () => {
-    expect(secondaryNavItems.map((item) => item.name)).toEqual(['Settings'])
+describe('settingsNavItem', () => {
+  it('points at the Settings page', () => {
+    expect(settingsNavItem).toEqual({ name: 'Settings', to: '/settings' })
   })
 })
 

@@ -195,8 +195,8 @@ function describeSkillSave(args: Args): string {
 function describePursue(args: Args): string {
   const goal = stringArg(args, 'goal')
   return goal
-    ? `neo took over the clicking: “${truncate(goal)}”`
-    : 'neo took over the clicking'
+    ? `GoatBrowser took over the clicking: “${truncate(goal)}”`
+    : 'GoatBrowser took over the clicking'
 }
 
 function describeRun(

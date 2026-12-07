@@ -10,11 +10,12 @@
  * palette via variables so `.dark` can flip the whole system by re-declaring
  * plain variables.
  *
- * Palette: Wiz (stylecn/wiz PR #16). Signal Blue #0254ec is the sole
- * saturated color, applied to primary CTAs, links, focus rings, and
- * accent-card borders on Sky Tint #eaf1ff surfaces; Wiz Steel #393f49
- * is the editorial charcoal-navy for headings and body ink; Slate
- * Border #cbd5e1 is the hairline divider.
+ * Palette: GoatBrowser stone and moss. The values are the "GoatBrowser"
+ * variable collection in design/goatbrowser/goatbrowser-ui.figcraft (Light
+ * and Dark modes), where every variable is named after the property here:
+ * change a value there first, then copy it. Moss green #3f6b3a is the one
+ * saturated colour, kept for the active nav item, action links and primary
+ * buttons; warm stone neutrals carry every surface and the ink scale.
  *
  * `accent` deliberately equals `primary` in this app: the codebase
  * uses accent as the vivid brand color (pulse dots, emphasis text,
@@ -82,9 +83,10 @@
   --color-accent-tint: var(--accent-tint);
   --color-accent-tint-2: var(--accent-tint-2);
 
-  /* Cyanotype activity surface. --on-cyanotype / --on-cyanotype-2 are the
-     ink pair for the saturated cobalt plate (live-activity captions, the MCP
-     endpoint strip). They are mapped EXPLICITLY: a plain custom property is
+  /* Cyanotype activity surface (the name predates the moss palette; the plate
+     is now deep moss). --on-cyanotype / --on-cyanotype-2 are the ink pair for
+     that saturated plate (live-activity captions, the MCP endpoint strip).
+     They are mapped EXPLICITLY: a plain custom property is
      not a Tailwind utility, and that failure is silent — `text-on-cyanotype`
      would simply not exist and the class would drop, in light mode, on a
      shipped card. */
@@ -104,12 +106,10 @@
   --color-cyanotype-live-text: var(--cyanotype-live-text);
   --color-cyanotype-error: var(--cyanotype-error);
 
-  /* Ledger surfaces: the cobalt-headed data table on the audit screen.
-     The palette is shared with the cyanotype set above — same hexes, one
-     design system — but kept under its own role names for now; folding
-     the two vocabularies into one is a follow-up, not a merge-time
-     rename. --ledger-band / --ledger-band-ink / --ledger-head-ink are
-     genuinely new and have no cyanotype equivalent. */
+  /* Ledger surfaces: the data table on the audit screen. The palette is
+     shared with the cyanotype set above (same hexes, one design system) but
+     kept under its own role names. --ledger-band / --ledger-band-ink /
+     --ledger-head-ink have no cyanotype equivalent. */
   --color-ledger-head: var(--ledger-head);
   --color-ledger-head-ink: var(--ledger-head-ink);
   --color-ledger-band: var(--ledger-band);
@@ -149,7 +149,7 @@
      surface silently loses its lift. Routing the colour through a plain
      custom property keeps the `var()` in the compiled utility, so the
      cascade — and therefore `.dark` — can reach it. Light values are
-     declared in `:root` and are the same navy as before. */
+     declared in `:root`. */
   --shadow-card: 0 1px 2px var(--shadow-key), 0 1px 3px var(--shadow-ambient);
   --shadow-pop:
     0 8px 30px var(--shadow-pop-key), 0 2px 8px var(--shadow-pop-ambient);
@@ -330,9 +330,8 @@
   }
 }
 
-/* Base layout. #root fills the viewport so the sidebar's `inset-y-0`
-   spans the whole page even when the cockpit body is shorter than the
-   viewport. */
+/* Base layout. #root fills the viewport so the shell's sticky nav row and
+   the routed page share one scrolling document. */
 html,
 body,
 #root {
@@ -340,54 +339,20 @@ body,
   margin: 0;
 }
 
+/* The new tab page is the content card of the GoatBrowser window (design
+   page 07, "Kartu konten"): one flat --card surface with no wash, border or
+   shadow. Its edge comes from the browser surface around it, not from paint
+   inside the page. Both themes read the same token. */
 body {
   color: var(--color-foreground);
   font-family: var(--font-sans);
-  /* background-attachment: fixed anchors the gradient to the viewport
-     instead of the body box. Without it, the gradient is sized to body
-     height (== viewport since `html, body { height: 100% }`) and scrolls
-     away when content overflows; the user sees the gradient stop mid
-     scroll and bare white below. With fixed, the gradient stays anchored
-     to the viewport regardless of how tall the scrolled content is. */
-  /* Wash: two Sky Tint radials (matched to --muted #eaf1ff) with a
-     warm-to-cool linear beneath. Anchors the cockpit chrome as the
-     Wiz palette, not a bare white page. */
-  background:
-    radial-gradient(
-      1200px 700px at 18% -8%,
-      hsl(220 100% 96%) 0%,
-      hsl(220 100% 96% / 0) 60%
-    ),
-    radial-gradient(
-      1000px 800px at 100% 110%,
-      hsl(215 100% 97%) 0%,
-      hsl(215 100% 97% / 0) 55%
-    ),
-    linear-gradient(155deg, hsl(220 60% 98%) 0%, hsl(210 50% 98%) 100%);
-  background-attachment: fixed;
+  background: var(--card);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Gray wash: flat. The light page needs a wash because bare white reads as
-   unfinished; a deep neutral already reads as deliberate, and darkness is its
-   own finish. Three more reasons the two navy radials had to go: they were the
-   loudest possible carrier of "navy", re-tinting them gray would keep exactly
-   the gesture being rejected; `background-attachment: fixed` on a 1200x700
-   radial repaints on every scroll, and this is the first paint of every new
-   tab; and an 8-bit radial spanning L* 11 -> L* 15 bands visibly on some
-   panels. `initial` is declared explicitly so the light rule's `fixed` does
-   not leak in through the cascade.
-
-   If the seam where the page meets the browser toolbar ever reads too flat,
-   the escape hatch is one linear, three L* points, no radials and no `fixed`:
-   `linear-gradient(180deg, #1f2222 0%, #1b1e1e 220px)`. */
-.dark body {
-  background: var(--background);
-  background-attachment: initial;
-}
-
-/* Selection: tint with the accent so it reads as BrowserOS, not chrome blue.
+/* Selection: tint with the accent so it reads as the moss palette, not the
+   browser's default blue.
    Foreground is pinned to ink so light-on-dark surfaces (the MCP URL block,
    for example) stay readable when selected. */
 ::selection {
@@ -419,237 +384,191 @@ body {
 :root {
   color-scheme: light;
 
-  /* Shadcn tokens from stylecn/wiz (PR #16). One electric Signal Blue
-     CTA on warm white, Wiz Steel foreground, Sky Tint secondary/muted/
-     accent surface, Slate Border hairlines. */
-  --background: #ffffff;
-  --foreground: #393f49;
-  --card: #ffffff;
-  --card-foreground: #393f49;
-  --popover: #ffffff;
-  --popover-foreground: #393f49;
-  --primary: #0254ec;
+  /* Stone and moss, Light mode. Warm stone neutrals step from --card (the
+     page, #fffdf9) down to --background and --muted; --input (#8f887b) is the
+     control boundary at 3.46:1 on the page, while --border (#ddd8cd) only
+     separates content and is never the sole edge of a control. */
+  --background: #f6f4ef;
+  --foreground: #2b2a27;
+  --card: #fffdf9;
+  --card-foreground: #2b2a27;
+  --popover: #fffdf9;
+  --popover-foreground: #2b2a27;
+  --primary: #3f6b3a;
   --primary-foreground: #ffffff;
-  --secondary: #eaf1ff;
-  --secondary-foreground: #0254ec;
-  --muted: #eaf1ff;
-  --muted-foreground: #717783;
-  --accent: #0254ec;
+  --secondary: #e8ede0;
+  --secondary-foreground: #35602f;
+  --muted: #e7e3da;
+  --muted-foreground: #686358;
+  --accent: #3f6b3a;
   --accent-foreground: #ffffff;
-  --destructive: #e11d48;
+  --destructive: #b13f2c;
   --destructive-foreground: #ffffff;
-  --border: #cbd5e1;
-  --input: #cbd5e1;
-  --ring: #0254ec;
-  --chart-1: #0254ec;
-  --chart-2: #0042ca;
-  --chart-3: #f5b957;
-  --chart-4: #f7cad5;
-  --chart-5: #717783;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #393f49;
-  --sidebar-primary: #0254ec;
+  --border: #ddd8cd;
+  --input: #8f887b;
+  --ring: #3f6b3a;
+  --chart-1: #3f6b3a;
+  --chart-2: #6f8f58;
+  --chart-3: #c98f2e;
+  --chart-4: #d6b5a3;
+  --chart-5: #8a8478;
+  --sidebar: #efece5;
+  --sidebar-foreground: #2b2a27;
+  --sidebar-primary: #3f6b3a;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eaf1ff;
-  --sidebar-accent-foreground: #0254ec;
-  --sidebar-border: #cbd5e1;
-  --sidebar-ring: #0254ec;
+  --sidebar-accent: #dfe7d6;
+  --sidebar-accent-foreground: #2f552b;
+  --sidebar-border: #ddd8cd;
+  --sidebar-ring: #3f6b3a;
 
   /* shadcn's base radius, read only by vendored calc() offsets. Every
      rounded-* class comes from the explicit ramp in @theme instead. */
   --radius: 0.75rem;
 
-  /* Shadow colours for the indirection set up in @theme inline. These four
-     reproduce the previous literal Wiz-navy `hsl()` values exactly, so light
-     mode renders the same shadows it always did. */
-  --shadow-key: hsl(224 97% 13% / 0.05);
-  --shadow-ambient: hsl(224 97% 13% / 0.04);
-  --shadow-pop-key: hsl(224 97% 13% / 0.14);
-  --shadow-pop-ambient: hsl(224 97% 13% / 0.08);
-  --shot-ring: hsl(224 60% 40% / 0.12);
-  --shot-key: hsl(224 97% 13% / 0.45);
-  --shot-ambient: hsl(224 97% 13% / 0.12);
+  /* Shadow colours for the indirection set up in @theme inline: a warm
+     brown-black so lifted surfaces sit on the stone page instead of reading
+     as a cool grey haze. */
+  --shadow-key: rgba(42, 34, 20, 0.05);
+  --shadow-ambient: rgba(42, 34, 20, 0.04);
+  --shadow-pop-key: rgba(42, 34, 20, 0.14);
+  --shadow-pop-ambient: rgba(42, 34, 20, 0.08);
+  --shot-ring: rgba(74, 63, 42, 0.12);
+  --shot-key: rgba(42, 34, 20, 0.45);
+  --shot-ambient: rgba(42, 34, 20, 0.12);
   /* Tailwind's three stock shadow alphas, verbatim, so overriding the stock
      scale in @theme is a no-op in light mode. */
   --shadow-tint-1: rgb(0 0 0 / 0.05);
   --shadow-tint-2: rgb(0 0 0 / 0.1);
   --shadow-tint-3: rgb(0 0 0 / 0.25);
 
-  /* BrowserOS bespoke tokens re-derived against the Wiz palette. Wiz
-     Steel (#393f49) becomes the ink scale anchor; Signal Blue and
-     Sapphire Deep drive the accent ink; Sky Tint is the accent tint;
-     Slate Border stays the divider. ink-deep keeps the deep navy so
-     dark-strip surfaces (terminal blocks, viewport pills) still read
-     as one unified elevated chip in both themes. */
-  --bg-canvas: #f9fbff;
-  --bg-sunken: #dae5ff;
-  --card-tint: #f5f8ff;
-  --ink-deep: #01123f;
-  --mcp-endpoint: #0454ec;
-  --border-2: #dae5ff;
-  /* --border-strong is a real step deeper than --border so it has
-     visual weight when used on elevated panels, focused inputs, or
-     section separators. Was #cbd5e1 (identical to --border) after
-     the wiz palette adoption; restored the two-step border chain. */
-  --border-strong: #94a3b8;
+  /* Bespoke surfaces. ink-deep stays a dark chip in both themes (the replay
+     viewport pill). --mcp-endpoint is the moss brand chip on the MCP endpoint
+     strip, the same value in both themes. */
+  --bg-canvas: #f6f4ef;
+  --bg-sunken: #e7e3da;
+  --card-tint: #faf8f3;
+  --ink-deep: #262521;
+  --mcp-endpoint: #3f6b3a;
+  --border-2: #e7e3da;
+  /* A real step deeper than --border, for focused inputs and separators that
+     need weight on a raised panel. */
+  --border-strong: #b9b2a3;
 
-  /* Elevated Sky Tint step so alternate rows, section rails, hover
-     states, and bg-sunken can differentiate from the base --muted
-     value. Without this, five semantic layers collapse into one
-     Sky Tint plateau. */
-  --sky-tint-2: #dae5ff;
+  /* Elevated stone step so alternate rows, hover states and bg-sunken can
+     differ from the base --muted value. */
+  --sky-tint-2: #e7e3da;
 
-  /* Consistent surround for embedded media (thumbnails of real
-     websites, replay viewport). Transparent in light so nothing
-     changes; dark mode paints a scrim behind media so bright
-     embedded content does not dominate. */
+  /* Surround for embedded media (website thumbnails, the replay viewport).
+     Transparent in light; dark paints a scrim so bright pages do not glare. */
   --media-scrim: transparent;
-  --ink: #393f49;
-  --ink-2: #575d69;
-  --ink-3: #717783;
-  --ink-4: #9aa1ae;
-  --accent-2: #0042ca;
-  --accent-ink: #0143c4;
-  --accent-tint: #eaf1ff;
-  --accent-tint-2: #d3e2ff;
-  --cyanotype-blue: #0043cd;
-  --cyanotype-blue-hover: #0036a6;
-  /* Ink pair for the saturated cobalt plate. Same value in both themes: the
-     plate is dark in both, so its ink does not invert. The subdued step is
-     84% rather than the 72% first proposed because 72% is only 3.84:1 on the
-     MCP endpoint blue #0454ec; 84% clears 4.5:1 on all three plates this pair
-     has to survive (#0043cd 5.95:1, #1a3fa8 6.86:1, #0454ec 4.70:1).
-     No consumers yet — these exist so the hardcoded-white sweep has a correct
-     token to land on rather than a failing opacity to tokenise. */
+  --ink: #2b2a27;
+  --ink-2: #4f4b44;
+  --ink-3: #686358;
+  /* --ink-4 is for icons and placeholders only: 3.7:1 on the page. Text that
+     carries meaning, such as timestamps, uses --ink-3. */
+  --ink-4: #8a8478;
+  --accent-2: #355c31;
+  --accent-ink: #35602f;
+  --accent-tint: #e8ede0;
+  --accent-tint-2: #d5e0c9;
+  --cyanotype-blue: #35602f;
+  --cyanotype-blue-hover: #2c4f28;
+  /* Ink pair for the saturated moss plate. Same value in both themes: the
+     plate is dark in both, so its ink does not invert. */
   --on-cyanotype: #ffffff;
   --on-cyanotype-2: rgba(255, 255, 255, 0.84);
-  --cyanotype-well: #e3eaf1;
-  --cyanotype-border: #c8d4e0;
-  --cyanotype-ink: #0c2742;
-  --cyanotype-muted: #4a6480;
-  --cyanotype-soft: #5f7794;
-  --cyanotype-rule: #dfe7ee;
-  --cyanotype-hover: #f3f6f9;
-  --cyanotype-live: #2fe08c;
-  --cyanotype-live-ink: #04331d;
-  --cyanotype-live-text: #00713e;
-  --cyanotype-error: #c2123c;
-  --green: #16a34a;
-  --green-tint: #e6f6ec;
-  --amber: hsl(35 85% 42%);
-  --amber-tint: hsl(42 90% 94%);
-  --red: #e11d48;
-  --red-tint: hsl(4 65% 95%);
-  --green-ink: #13793a;
-  --amber-ink: #8a5300;
-  --red-ink: #b8123b;
-  --blue: #0e7490;
+  --cyanotype-well: #ece8e0;
+  --cyanotype-border: #d6d0c4;
+  --cyanotype-ink: #23221f;
+  --cyanotype-muted: #5a554c;
+  --cyanotype-soft: #686358;
+  --cyanotype-rule: #e6e1d7;
+  --cyanotype-hover: #f2efe8;
+  --cyanotype-live: #16936f;
+  --cyanotype-live-ink: #053b2e;
+  --cyanotype-live-text: #0e6b55;
+  --cyanotype-error: #a93a26;
+  /* Status hues are earthy (teal-green, ochre, brick) so they stay apart
+     from the moss accent: "Done" must not read as a link. */
+  --green: #1a8a70;
+  --green-tint: #ddf0e8;
+  --amber: #b7791f;
+  --amber-tint: #f7ead2;
+  --red: #b13f2c;
+  --red-tint: #f6e2da;
+  --green-ink: #0f6652;
+  --amber-ink: #7a4e0b;
+  --red-ink: #953322;
+  --blue: #2f6b8a;
 
-  /* Ledger table. The header is a quiet cool-tint strip with muted
-     labels and a hairline underline, not a filled cobalt bar: the loud
-     solid header fought the cool-blue page. The three ledger inks are a
-     blue-shifted parallel of the neutral ink scale, so column text reads
-     as one family with the chrome rather than as grey on blue. */
-  --ledger-head: #eef2f9;
-  --ledger-head-ink: #5f7794;
-  --ledger-band: #eaf1fd;
-  --ledger-band-ink: #3f5d86;
-  --ledger-border: #c8d4e0;
-  --ledger-divider: #dfe7ee;
-  --ledger-link: #155da8;
-  --ledger-ink: #0c2742;
-  --ledger-ink-2: #4a6480;
-  --ledger-ink-3: #5f7794;
+  /* Ledger table: a quiet stone header strip with muted labels. */
+  --ledger-head: #efece5;
+  --ledger-head-ink: #686358;
+  --ledger-band: #f2efe8;
+  --ledger-band-ink: #5a554c;
+  --ledger-border: #d6d0c4;
+  --ledger-divider: #e6e1d7;
+  --ledger-link: #35602f;
+  --ledger-ink: #23221f;
+  --ledger-ink-2: #4f4b44;
+  --ledger-ink-3: #686358;
 }
-/* Gray theme values — the product calls this "Gray", the stored value and the
-   compiled seam stay `dark`. The neutral chain is measured, not eyeballed:
-   BrowserOS paints its own chrome from `chrome://theme/colors.css?sets=ui,chrome`
-   at frame #182123, toolbar/active-tab/NTP #343d3f (L* 25), omnibox #1e2729.
-   This app sits ONE PLANE BELOW that toolbar rather than seamless with it —
-   going seamless at L* 25 burns the whole surface budget and collapses the
-   chrome/content boundary on a dense app — and its own ladder climbs back up
-   to land just under the toolbar (--popover at L* 21.7). The sidebar rail
-   inverts relative to the old navy block and sits BELOW the page, playing the
-   role the browser's frame plays against its own toolbar.
+/* Stone and moss, Dark mode. The product calls this "Gray"; the stored value
+   and the compiled seam stay `dark`. The same warm stone family as light,
+   stepped down: the page (--card #242320) sits one plane above --background,
+   and --sidebar sits below it the way the window surface sits below the
+   content card. Moss lifts to #8dbf7f so it keeps its weight on dark stone.
 
-   Surface family shape is (v, v+3, v+3), lifted from the browser's
-   --color-sys-surface2 #272a2a: gray with a whisper of the chrome's cool
-   cast, not a dead neutral and not navy. Only the neutrals move; every
-   chromatic token (primary/accent, cobalt, the #2fe08c LIVE green, status
-   colours) keeps its role, and the whole token structure is unchanged.
-
-   Contrast ratios in the comments are WCAG 2.x. Every text token here clears
-   AA (4.5:1) against --background, --card and --sidebar. */
+   Every text token here clears WCAG AA (4.5:1) against --background, --card
+   and --sidebar. The focus ring is the moss accent: a focused control's 1px
+   border-ring edge is 7.4:1 against the page. */
 .dark {
   color-scheme: dark;
-  --background: #1b1e1e;
-  --foreground: #e3e2e2;
-  --card: #222525;
-  --card-foreground: #e3e2e2;
-  /* --popover is a REAL elevation step above --card, not equal to it.
-     dropdown-menu.tsx and select.tsx render `bg-popover/70` behind a
-     backdrop-blur; at 70% a #222525 popover composites to #202323 — one L*
-     point above the page — and the menu dissolves into the page it is
-     floating over. #333438 composites to #2c2d30 (L* 18.5 vs the page's 11)
-     and stays a distinct plane. */
-  --popover: #333438;
-  --popover-foreground: #e3e2e2;
-  --primary: #5290ff;
-  --primary-foreground: #101212;
-  --secondary: #292c2c;
-  --secondary-foreground: #e3e2e2;
-  --muted: #292c2c;
-  --muted-foreground: #a3a5a5;
+  --background: #1c1b19;
+  --foreground: #e8e4dc;
+  --card: #242320;
+  --card-foreground: #e8e4dc;
+  /* A real elevation step above --card: dropdown-menu.tsx and select.tsx
+     render `bg-popover/70` behind a backdrop blur, and a popover equal to the
+     card would dissolve into the page under it. */
+  --popover: #2e2c28;
+  --popover-foreground: #e8e4dc;
+  --primary: #8dbf7f;
+  --primary-foreground: #14200f;
+  --secondary: #2a3326;
+  --secondary-foreground: #cfe3c6;
+  --muted: #2a2925;
+  --muted-foreground: #a8a397;
   /* accent == primary is the house convention (see the header comment). */
-  --accent: #5290ff;
-  --accent-foreground: #101212;
-  --destructive: #ff6b81;
-  --destructive-foreground: #1b1e1e;
+  --accent: #8dbf7f;
+  --accent-foreground: #14200f;
+  --destructive: #f08a74;
+  --destructive-foreground: #1c1b19;
   /* Hairlines stay opacity-based so they follow whatever surface they land
-     on. The browser independently agrees: its --cr-hairline is the same
-     rgba(255,255,255,.14). */
-  --border: rgba(255, 255, 255, 0.14);
-  --input: rgba(255, 255, 255, 0.18);
-  /* THE FOCUS RING IS A COLOUR PAIR, and that is why it is not --primary.
-     Every focus site in this app is `focus-visible:border-ring` (1px, on the
-     control's own edge) plus `focus-visible:ring-ring/50` (3px halo, over
-     whatever is behind the control) — 14 call sites, all the same shape. Both
-     read this one token, so it has to survive against two very different
-     backings at once. A blue ring equal to --primary scores exactly 1.00:1 on
-     a filled primary button (the border is the same colour as the button) and
-     2.29:1 for the halo on the page: keyboard focus is invisible on every
-     primary control. White is the only value that clears 3:1 in both
-     directions from a mid-lightness blue — 3.09:1 as the border on the
-     primary pill, and 4.41-5.26:1 as the halo over every surface in this
-     palette. Anything darker fails on the page; anything bluer fails on the
-     button. */
-  --ring: #ffffff;
-  --chart-1: #5290ff;
-  --chart-2: #8fb4ff;
-  --chart-3: #e8a33d;
-  --chart-4: #f7cad5;
-  --chart-5: #a3a5a5;
-  /* The rail is the app's own frame, so it takes the frame role and sits
-     BELOW the page — mirroring the browser, whose frame #182123 sits below
-     its toolbar #343d3f. This is inverted from the navy block, where the rail
-     was a step above the body. */
-  --sidebar: #141616;
-  --sidebar-foreground: #e3e2e2;
-  --sidebar-primary: #5290ff;
-  --sidebar-primary-foreground: #101212;
-  --sidebar-accent: rgba(255, 255, 255, 0.1);
-  --sidebar-accent-foreground: #e3e2e2;
-  /* Carries the rail/page seam, which is only 4 L* points. */
-  --sidebar-border: rgba(255, 255, 255, 0.14);
-  --sidebar-ring: #ffffff;
+     on; the warm white keeps them in the stone family. --input is the control
+     boundary (3.58:1 on the page). */
+  --border: rgba(255, 248, 235, 0.14);
+  --input: rgba(255, 248, 235, 0.4);
+  --ring: #8dbf7f;
+  --chart-1: #8dbf7f;
+  --chart-2: #b5d7a8;
+  --chart-3: #e3a94a;
+  --chart-4: #e0bfb0;
+  --chart-5: #a8a397;
+  --sidebar: #171614;
+  --sidebar-foreground: #e8e4dc;
+  --sidebar-primary: #8dbf7f;
+  --sidebar-primary-foreground: #14200f;
+  --sidebar-accent: #2a3326;
+  --sidebar-accent-foreground: #b5d7a8;
+  --sidebar-border: rgba(255, 248, 235, 0.14);
+  --sidebar-ring: #8dbf7f;
 
   /* Shadow colours. These are only reachable because @theme inline routes
      --shadow-card / --shadow-pop / the stock scale through variables; a
      literal value up there is baked at build time and nothing declared in
-     this block could touch it. Neutral surface separation is deliberately
-     tiny here (card/page is 1.09:1, muted/page 1.19:1), so shadow and border
-     are carrying the hierarchy — this is the block that keeps the UI from
-     reading flat. */
+     this block could touch it. Surface separation is small on dark stone, so
+     shadows need real alpha to read at all. */
   --shadow-key: rgb(0 0 0 / 0.4);
   --shadow-ambient: rgb(0 0 0 / 0.28);
   --shadow-pop-key: rgb(0 0 0 / 0.55);
@@ -657,90 +576,175 @@ body {
   --shot-ring: rgb(255 255 255 / 0.08);
   --shot-key: rgb(0 0 0 / 0.7);
   --shot-ambient: rgb(0 0 0 / 0.3);
-  /* Tailwind's stock scale at 5-10% black is invisible on an L* 11 page.
-     Same geometry, enough alpha to actually read. */
   --shadow-tint-1: rgb(0 0 0 / 0.3);
   --shadow-tint-2: rgb(0 0 0 / 0.5);
   --shadow-tint-3: rgb(0 0 0 / 0.65);
 
-  /* BrowserOS bespoke tokens, re-derived on the neutral chain. --ink-deep
-     keeps its "pressed dark chrome" semantic and stays deeper than
-     everything else; its only live consumer is now the Replay viewport pill
-     (ReplayViewport.tsx). --mcp-endpoint stays #0454ec in BOTH themes: it is
-     a deliberate brand chip on a permanently saturated surface (#2396), not a
-     neutral, and it must not be harmonised into the gray ramp. */
-  --bg-canvas: #171a1a;
-  --bg-sunken: #101212;
-  --card-tint: #292c2c;
-  --ink-deep: #0b0d0d;
-  --mcp-endpoint: #0454ec;
-  --border-2: #383b3b;
-  --border-strong: #4a4d4d;
-
-  /* The elevated tint. Lands at L* 21 against the toolbar's 25, so the app's
-     top plane rhymes with the chrome without merging into it. */
-  --sky-tint-2: #303333;
-
-  /* Scrim for embedded media. Held at 0.5, not raised: this token still has
-     no --color-media-scrim consumer, so it paints nothing today, and the
-     0.70 figure in the design doc came from a miscomputed composite (50%
-     black over white is L* 53.6, not 76; 70% is L* 32.7, not 62 — 0.70
-     crushes screenshot detail). Whoever wires the first real consumer should
-     approve the value from screenshots in both themes. */
+  --bg-canvas: #191816;
+  --bg-sunken: #121110;
+  --card-tint: #2a2925;
+  --ink-deep: #0e0d0c;
+  --mcp-endpoint: #3f6b3a;
+  --border-2: #36342f;
+  --border-strong: #4c4943;
+  --sky-tint-2: #302e2a;
   --media-scrim: rgba(0, 0, 0, 0.5);
-  --ink: #e3e2e2;
-  --ink-2: #c7c6c6;
-  --ink-3: #a3a5a5;
-  /* --ink-4 is MEANINGFUL TEXT, not disabled decoration: 11px activity
-     timestamps (ActivityRow.tsx) and 10px replay stat labels (Replay.tsx),
-     both on --card. The neutral chain's own value for this slot, #7c7f7f,
-     is 4.16:1 on the page and 3.82:1 on a card — both fail AA. #8c8f8f is
-     5.15:1 on the page, 4.74:1 on a card, and still a clear step below
-     --ink-3 (L* 59.2 vs 67.6). */
-  --ink-4: #8c8f8f;
-  --accent-2: #8fb4ff;
-  --accent-ink: #9cc0ff;
-  --accent-tint: #292c2c;
-  --accent-tint-2: #303333;
-  /* Cobalt pulled darker and calmer than in light mode: on a gray page it
-     pops harder than it did on navy. White on it is 9.05:1. */
-  --cyanotype-blue: #1a3fa8;
-  --cyanotype-blue-hover: #224cc4;
+  --ink: #e8e4dc;
+  --ink-2: #cbc6bc;
+  --ink-3: #a8a397;
+  --ink-4: #8a857b;
+  --accent-2: #a9d29c;
+  --accent-ink: #a9d29c;
+  --accent-tint: #2a3326;
+  --accent-tint-2: #34402f;
+  --cyanotype-blue: #2f5a2b;
+  --cyanotype-blue-hover: #386a33;
   --on-cyanotype: #ffffff;
   --on-cyanotype-2: rgba(255, 255, 255, 0.84);
-  --cyanotype-well: #292c2c;
-  --cyanotype-border: #383b3b;
-  --cyanotype-ink: #e3e2e2;
-  --cyanotype-muted: #c7c6c6;
-  --cyanotype-soft: #a3a5a5;
-  --cyanotype-rule: #2f3232;
-  --cyanotype-hover: #303333;
-  /* The LIVE pill is the app's signature green; unchanged in every theme. */
-  --cyanotype-live: #2fe08c;
-  --cyanotype-live-ink: #04331d;
-  --cyanotype-live-text: #3ecf8e;
-  --cyanotype-error: #ff6b81;
-  --green: #3ecf8e;
-  --green-tint: #12251d;
-  --amber: #e8a33d;
-  --amber-tint: #2a2113;
-  --red: #ff6b81;
-  --red-tint: #2b1618;
-  --green-ink: #3ecf8e;
-  --amber-ink: #f0b65c;
-  --red-ink: #ff8a9b;
-  --blue: #6cc6e2;
+  --cyanotype-well: #2a2925;
+  --cyanotype-border: #36342f;
+  --cyanotype-ink: #e8e4dc;
+  --cyanotype-muted: #cbc6bc;
+  --cyanotype-soft: #a8a397;
+  --cyanotype-rule: #302e2a;
+  --cyanotype-hover: #302e2a;
+  --cyanotype-live: #4cc9a6;
+  --cyanotype-live-ink: #062a20;
+  --cyanotype-live-text: #4cc9a6;
+  --cyanotype-error: #f08a74;
+  --green: #4cc9a6;
+  --green-tint: #142824;
+  --amber: #e3a94a;
+  --amber-tint: #2d2415;
+  --red: #f08a74;
+  --red-tint: #33201b;
+  --green-ink: #6fd8ba;
+  --amber-ink: #edbe6e;
+  --red-ink: #f4a493;
+  --blue: #7fb3cf;
 
-  /* Ledger table, gray. Header and band are quiet steps between --card and
-     --muted; the link / ink roles ride the light end of the blue ramp. */
-  --ledger-head: #252828;
-  --ledger-head-ink: #a3a5a5;
-  --ledger-band: #242727;
-  --ledger-band-ink: #b0b2b2;
-  --ledger-border: #383b3b;
-  --ledger-divider: #2f3232;
-  --ledger-link: #9cc0ff;
-  --ledger-ink: #e3e2e2;
-  --ledger-ink-2: #c7c6c6;
-  --ledger-ink-3: #a3a5a5;
+  --ledger-head: #24231f;
+  --ledger-head-ink: #a8a397;
+  --ledger-band: #23221e;
+  --ledger-band-ink: #b3aea4;
+  --ledger-border: #36342f;
+  --ledger-divider: #302e2a;
+  --ledger-link: #a9d29c;
+  --ledger-ink: #e8e4dc;
+  --ledger-ink-2: #cbc6bc;
+  --ledger-ink-3: #a8a397;
+}
+
+/*
+ * The Diagnostics page comes from @browseros/diagnostics, which both products
+ * share, so GoatBrowser's look for it (design page 07, "Diagnostics") lives
+ * here rather than in the package. The .goat-diagnostics wrapper in App.tsx
+ * gives these rules the specificity to win over the package's own sheet, which
+ * is unlayered and would otherwise beat Tailwind's layered utilities.
+ */
+.goat-diagnostics .browseros-diagnostics {
+  padding: 0;
+}
+.goat-diagnostics .browseros-diagnostics .diagnostics-breadcrumb {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.goat-diagnostics .diagnostics-breadcrumb span {
+  padding: 0 2px;
+}
+.goat-diagnostics .diagnostics-header {
+  align-items: flex-start;
+}
+.goat-diagnostics .diagnostics-header h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.3px;
+}
+.goat-diagnostics .browseros-diagnostics .diagnostics-header p {
+  font-size: 14px;
+  line-height: 21px;
+}
+/* Both actions are quiet moss words, as the design draws them. */
+.goat-diagnostics .diagnostics-actions {
+  gap: 24px;
+  padding-top: 4px;
+}
+.goat-diagnostics .diagnostics-actions button,
+.goat-diagnostics .diagnostics-actions .diagnostics-copy,
+.goat-diagnostics .diagnostics-actions button:hover,
+.goat-diagnostics .diagnostics-actions .diagnostics-copy:hover {
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  opacity: 1;
+}
+.goat-diagnostics .diagnostics-actions button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.goat-diagnostics .diagnostics-actions button:disabled {
+  opacity: 0.5;
+}
+.goat-diagnostics .diagnostics-actions button > span[aria-hidden="true"] {
+  display: none;
+}
+.goat-diagnostics .browseros-diagnostics .diagnostics-timestamp {
+  margin: 24px 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+/* With no sample to show, the status line reads as the page's one state:
+   an alert mark, the words in the body colour, the reason under them. */
+.goat-diagnostics
+  .browseros-diagnostics:not(:has(.diagnostics-section))
+  .diagnostics-timestamp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 21px;
+}
+.goat-diagnostics
+  .browseros-diagnostics:not(:has(.diagnostics-section))
+  .diagnostics-timestamp::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: var(--muted-foreground);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.goat-diagnostics .browseros-diagnostics [role="alert"] {
+  margin: 0 0 0 26px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.goat-diagnostics .diagnostics-section {
+  margin-bottom: 24px;
+}
+.goat-diagnostics .diagnostics-section-heading {
+  padding-bottom: 6px;
+}
+.goat-diagnostics .diagnostics-section h2 {
+  font-size: 14px;
+  line-height: 21px;
+}
+.goat-diagnostics .diagnostics-row {
+  padding: 8px 0;
+  line-height: 20px;
+}
+.goat-diagnostics .diagnostics-actions button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }

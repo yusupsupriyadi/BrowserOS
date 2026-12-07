@@ -137,13 +137,13 @@ export interface ManualSetupStep {
 export const MANUAL_SETUP_STEPS: readonly ManualSetupStep[] = [
   {
     id: 'add-mcp',
-    title: 'Add neo to your agent',
+    title: 'Add GoatBrowser to your agent',
     body: `In your agent’s MCP settings, add a server named ${MCP_SERVER_NAME} with this address. Where that setting lives depends on the agent.`,
-    note: 'The address only works on this computer, and its port can change between BrowserOS versions, so copy it from here.',
+    note: 'The address only works on this computer, and its port can change between GoatBrowser versions, so copy it from here.',
   },
   {
     id: 'install-skill',
-    title: 'Teach it how to use neo',
+    title: 'Teach it how to use GoatBrowser',
     body: 'Run this once in a terminal. It tells your agent to work in its own pages, name its tasks so you can find them in History, and use this browser instead of its own.',
     command: SKILL_INSTALL_COMMAND,
     note: 'Run it in your project, or add -g to install it for every project.',

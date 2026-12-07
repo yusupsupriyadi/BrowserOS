@@ -16,10 +16,15 @@ export interface PageHeaderProps {
   back?: { to: string; label: string }
   /** A small row between the back link and the title, such as a status. */
   eyebrow?: ReactNode
-  /** Controls aligned to the right of the title. */
+  /** Controls aligned to the right of the title, usually one action link. */
   actions?: ReactNode
 }
 
+/**
+ * The title block of a page (design text styles GoatBrowser/Title and Body):
+ * a 20px bold title with a muted one-line lede, quiet enough that the page's
+ * own content stays the focal point.
+ */
 export function PageHeader({
   title,
   lede,
@@ -28,30 +33,32 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <header className="flex flex-col gap-3">
+    <header className="flex flex-col gap-2">
       {back ? (
         <Link
           to={back.to}
-          className="inline-flex w-fit items-center gap-1.5 font-medium text-ink-2 text-sm transition-colors hover:text-ink"
+          className="-ml-0.5 inline-flex w-fit items-center gap-1 rounded-sm text-[13px] text-muted-foreground leading-5 outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ChevronLeft aria-hidden className="size-4" />
+          <ChevronLeft aria-hidden className="size-3.5" />
           {back.label}
         </Link>
       ) : null}
       {eyebrow ? (
         <div className="flex flex-wrap items-center gap-2.5">{eyebrow}</div>
       ) : null}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="font-extrabold text-[26px] text-cyanotype-ink leading-[1.15] tracking-[-0.03em] md:text-[32px]">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="font-bold text-[20px] text-foreground leading-7 tracking-[-0.3px]">
             {title}
           </h1>
           {lede ? (
-            <div className="max-w-[62ch] text-base text-ink-2">{lede}</div>
+            <div className="text-[14px] text-muted-foreground leading-[21px]">
+              {lede}
+            </div>
           ) : null}
         </div>
         {actions ? (
-          <div className="flex shrink-0 items-center gap-2">{actions}</div>
+          <div className="flex shrink-0 items-center gap-2 pt-1">{actions}</div>
         ) : null}
       </div>
     </header>

@@ -306,8 +306,10 @@ export function SelectTrigger({ className, children }: SelectTriggerProps) {
         borderBottomRightRadius: ctx.reduce || isTop ? RADIUS : nearRadius,
       }}
       className={cn(
-        "relative z-10 flex w-full items-center justify-between gap-2 border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors",
-        "hover:border-(--color-border-strong) focus-visible:ring-2 focus-visible:ring-foreground/20",
+        // A quiet text-and-chevron trigger (design pages 08 History "All
+        // agents" and Settings "7 days"): no box until it is hovered.
+        "relative z-10 flex w-full cursor-pointer items-center justify-between gap-1.5 border border-transparent bg-transparent px-2 py-1.5 text-[13px] text-foreground outline-none transition-colors",
+        "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
         "disabled:pointer-events-none disabled:opacity-50",
         className,
       )}

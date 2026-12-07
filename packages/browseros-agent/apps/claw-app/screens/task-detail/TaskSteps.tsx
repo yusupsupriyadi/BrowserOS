@@ -13,8 +13,7 @@ import {
 } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
 import { useEffect, useId, useRef } from 'react'
-import { Button } from '@/components/motion/button/base'
-import { Card } from '@/components/motion/card'
+import { TEXT_LINK_CLASS } from '@/components/layout/text-link'
 import type { DescribedStep } from '@/lib/step-sentences'
 import { cn } from '@/lib/utils'
 import type { ReplayVerb } from '@/modules/api/replay.hooks'
@@ -52,8 +51,9 @@ const VERB_ICON: Record<ReplayVerb, LucideIcon> = {
 }
 
 /**
- * "What happened": every step as a sentence on a rail, played steps in blue
- * and the current one filled. Choosing a step moves the player there.
+ * "What happened" (design page 07, "Task detail"): every step as one line, its
+ * verb as a small icon, the sentence and the time it happened, with the step
+ * on screen filled in muted. Choosing a step moves the player there.
  */
 export function TaskSteps({
   steps,
@@ -97,17 +97,22 @@ export function TaskSteps({
   const body = (
     <>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={titleId} className="font-bold text-[15.5px] text-cyanotype-ink">
+        <h2
+          id={titleId}
+          className="font-semibold text-[14px] text-foreground leading-[21px]"
+        >
           What happened
         </h2>
-        <span className="text-[13px] text-ink-3 tabular-nums">{progress}</span>
+        <span className="text-[13px] text-muted-foreground tabular-nums leading-5">
+          {progress}
+        </span>
       </div>
       <div
         ref={scrollRef}
-        className="relative -mx-2.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pt-1 pb-3 [mask-image:linear-gradient(to_bottom,transparent_0,#000_12px,#000_calc(100%-16px),transparent_100%)]"
+        className="relative -mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-1 pb-3 [mask-image:linear-gradient(to_bottom,transparent_0,#000_8px,#000_calc(100%-16px),transparent_100%)] [scrollbar-width:thin]"
       >
         {steps.length === 0 ? (
-          <p className="px-2 py-3 text-[14px] text-ink-3">
+          <p className="py-2 text-[13px] text-muted-foreground leading-5">
             No steps were recorded for this task.
           </p>
         ) : (
@@ -149,20 +154,19 @@ export function TaskSteps({
         )}
       </div>
       {hiddenCount > 0 ? (
-        <div className="flex shrink-0 items-center justify-between gap-3 border-border border-t px-2 pt-2.5 pb-3.5 text-[13.5px] text-ink-3">
-          <span>
+        <div className="flex shrink-0 items-start justify-between gap-4 border-border border-t pt-3.5 text-[13px] text-muted-foreground leading-5">
+          <span className="max-w-[200px]">
             {hiddenCount} behind-the-scenes{' '}
             {hiddenCount === 1 ? 'step is' : 'steps are'}{' '}
             {showHidden ? 'shown in grey.' : 'hidden.'}
           </span>
-          <Button
-            size="sm"
-            variant="ghost"
+          <button
+            type="button"
             onClick={() => onShowHiddenChange(!showHidden)}
-            className="h-8 shrink-0 font-semibold text-[13px]"
+            className={cn(TEXT_LINK_CLASS, 'shrink-0')}
           >
             {showHidden ? 'Hide them' : 'Show them'}
-          </Button>
+          </button>
         </div>
       ) : null}
     </>
@@ -178,13 +182,14 @@ export function TaskSteps({
   ) : (
     // contain: size lets the player set the row's height; the list then
     // scrolls inside it instead of stretching the row.
-    <Card
+    <section
       aria-labelledby={titleId}
-      size="compact"
-      className="h-[460px] min-h-0 gap-1.5 overflow-hidden border-border-2 bg-card px-[18px] pt-[18px] pb-0 shadow-card lg:h-auto lg:min-h-[380px] lg:[contain:size]"
+      // No overflow clip here: the list scrolls inside, and the current row's
+      // fill bleeds 8px past the column as the design draws it.
+      className="flex h-[460px] min-h-0 flex-col gap-1.5 lg:h-auto lg:min-h-[380px] lg:[contain:size]"
     >
       {body}
-    </Card>
+    </section>
   )
 }
 
@@ -194,7 +199,6 @@ function StepRow({
   step,
   index,
   activeIndex,
-  last,
   time,
   onSelect,
 }: {
@@ -205,7 +209,6 @@ function StepRow({
   time: string
   onSelect: (step: DescribedStep) => void
 }) {
-  const past = index < activeIndex
   const current = index === activeIndex
   const failed = step.isError
   const Icon = failed
@@ -215,51 +218,36 @@ function StepRow({
       : VERB_ICON[step.verb]
 
   return (
-    <li className="relative">
-      {last ? null : (
-        <span
-          aria-hidden
-          className={cn(
-            'absolute top-[42px] -bottom-2 left-[22px] w-0.5 rounded-full',
-            past ? 'bg-accent-tint-2' : 'bg-border',
-          )}
-        />
-      )}
+    <li>
       <button
         type="button"
         data-step-index={index}
         aria-current={current ? 'step' : undefined}
         onClick={() => onSelect(step)}
         className={cn(
-          'grid w-full grid-cols-[30px_minmax(0,1fr)_auto] items-start gap-3 rounded-md px-2 py-2.5 text-left outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring',
-          current ? 'bg-accent-tint' : 'hover:bg-bg-sunken',
+          '-mx-2 grid w-[calc(100%+1rem)] cursor-pointer grid-cols-[14px_minmax(0,1fr)_auto] items-start gap-3 rounded-md px-2 py-2 text-left outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring',
+          current ? 'bg-muted' : 'hover:bg-muted/60',
         )}
       >
-        <span
+        <Icon
           aria-hidden
           className={cn(
-            'grid size-[30px] place-items-center rounded-full border transition-colors duration-200',
-            failed
-              ? 'border-transparent bg-red-tint text-red-ink'
-              : current
-                ? 'border-transparent bg-primary text-primary-foreground'
-                : past
-                  ? 'border-transparent bg-accent-tint text-accent-ink'
-                  : 'border-border bg-bg-sunken text-ink-2',
-            step.hidden && !current && 'border-dashed',
+            'mt-[3px] size-3.5',
+            failed ? 'text-red-ink' : 'text-muted-foreground',
           )}
-        >
-          <Icon className="size-4" strokeWidth={1.75} />
-        </span>
+          strokeWidth={2}
+        />
         <span
           className={cn(
-            'pt-1 text-[14.5px] leading-[1.4]',
-            current || (past && !step.hidden) ? 'text-ink' : 'text-ink-3',
+            'text-[13px] leading-5',
+            step.hidden && !current
+              ? 'text-muted-foreground'
+              : 'text-foreground',
           )}
         >
           {step.sentence}
         </span>
-        <span className="pt-1.5 text-[12.5px] text-ink-4 tabular-nums">
+        <span className="text-[13px] text-muted-foreground tabular-nums leading-5">
           {time}
         </span>
       </button>

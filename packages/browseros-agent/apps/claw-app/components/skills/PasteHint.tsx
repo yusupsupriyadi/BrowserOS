@@ -65,7 +65,7 @@ export function PasteHint({
   return (
     <span
       className={cn(
-        'flex min-w-0 items-center gap-2 font-semibold text-[13.5px] text-cyanotype-ink',
+        'flex min-w-0 items-center gap-2 font-semibold text-[13px] text-foreground',
         className,
       )}
     >

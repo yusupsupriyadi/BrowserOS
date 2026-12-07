@@ -6,12 +6,7 @@ import { StepLogDialog } from '@/components/audit/StepLogDialog'
 import { EmptyState } from '@/components/cockpit/EmptyState'
 import { agentIdentity } from '@/components/harness/harness.types'
 import { Page } from '@/components/layout/Page'
-import {
-  Alert,
-  AlertAction,
-  AlertContent,
-  AlertDescription,
-} from '@/components/motion/alert'
+import { StateNote } from '@/components/layout/StateNote'
 import { StatefulButton } from '@/components/motion/button/stateful'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { DescribedStep } from '@/lib/step-sentences'
@@ -60,23 +55,27 @@ export function TaskDetailPage({ focus }: { focus?: 'player' } = {}) {
 
   if (data.isPending) {
     return (
-      <Page>
-        <Skeleton className="h-5 w-24" />
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-6 w-64" />
-          <Skeleton className="h-9 w-3/4" />
-          <Skeleton className="h-5 w-2/3" />
+      <Page width="wide">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-4 w-72" />
+          <Skeleton className="h-7 w-1/2" />
         </div>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-          <Skeleton className="h-[420px] rounded-2xl" />
-          <Skeleton className="h-[420px] rounded-2xl" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_296px]">
+          <Skeleton className="aspect-video rounded-[10px]" />
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+            <Skeleton className="h-4 w-2/3" />
+          </div>
         </div>
       </Page>
     )
   }
   if (data.isError || !data.detail) {
     return (
-      <Page>
+      <Page width="wide">
         <EmptyState
           title="This task isn’t here"
           hint="It may have been cleaned up, or the link is wrong. Your other tasks are in History."
@@ -160,13 +159,15 @@ export function TaskDetailPage({ focus }: { focus?: 'player' } = {}) {
   }
 
   return (
-    <Page>
+    <Page width="wide">
       <TaskPageHeader session={session} lastPageUrl={data.lastPageUrl} />
       <TaskHelpRequest session={session} />
       {session.status === 'failed' && !data.humanHelpEnabled ? (
         <AskForHelpTip />
       ) : null}
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+      {/* The design's 640 + 24 + 296 split of the 960 column: the player
+          sets the row's height and the steps scroll inside it. */}
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_296px]">
         <TaskPlayer
           ref={(node) => {
             if (!node || focus !== 'player' || focusedRef.current) return
@@ -256,32 +257,23 @@ function AskForHelpTip() {
     )
 
   return (
-    <Alert
-      variant="info"
-      className="rounded-2xl px-5 py-4"
-      contentClassName="flex-wrap items-center gap-3.5 md:flex-nowrap"
-    >
-      <Lightbulb aria-hidden className="size-5 shrink-0" />
-      <AlertContent className="min-w-0 space-y-0">
-        <AlertDescription className="text-[15px] text-ink">
-          Next time, your AI agents can ask you for help instead of stopping,
-          for example when a page asks you to sign in.
-        </AlertDescription>
-      </AlertContent>
-      <AlertAction className="shrink-0 pt-0">
+    <StateNote
+      icon={<Lightbulb />}
+      title="Let your AI agents ask for help"
+      hint="Next time they can ask you instead of stopping, for example when a page asks you to sign in."
+      action={
         <StatefulButton
-          size="sm"
+          variant="secondary"
           state={
             update.isPending ? 'loading' : update.isSuccess ? 'success' : 'idle'
           }
           loadingText="Turning on"
           successText="Turned on"
           onClick={turnOn}
-          className="h-[34px] px-3.5 font-semibold text-[13.5px]"
         >
           Turn on “Ask me when it gets stuck”
         </StatefulButton>
-      </AlertAction>
-    </Alert>
+      }
+    />
   )
 }

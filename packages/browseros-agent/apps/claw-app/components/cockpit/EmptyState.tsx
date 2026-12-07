@@ -15,7 +15,7 @@ interface EmptyStateProps {
  */
 export function EmptyState({ title, hint, icon }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-border-2 bg-card p-8 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card p-8 text-center">
       <span
         aria-hidden
         className="flex size-10 items-center justify-center rounded-md bg-bg-sunken text-ink-3"

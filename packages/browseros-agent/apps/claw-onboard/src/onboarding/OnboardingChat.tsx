@@ -128,10 +128,13 @@ export function OnboardingChat() {
   }
 
   return (
-    <div className="flex h-screen justify-center overflow-hidden bg-bg-canvas text-ink-deep">
+    <div className="flex h-screen justify-center overflow-hidden bg-card text-foreground">
       <ProgressDashes lit={chat.progress} />
-      <main className="flex h-full w-[640px] max-w-[calc(100vw-32px)] flex-col pt-[100px] pb-[76px]">
-        <div className="my-auto flex max-h-[700px] min-h-0 flex-auto flex-col">
+      {/* The column hugs the transcript, so the dock sits right under the
+          last line (the design's 40 px), and shrinks to the viewport once the
+          chat outgrows it; then only the transcript scrolls. */}
+      <main className="flex h-full w-[600px] max-w-[calc(100vw-32px)] flex-col pt-14 pb-14">
+        <div className="flex min-h-0 flex-col">
           <ChatThread
             turns={chat.turns}
             reveal={reveal}
@@ -159,14 +162,16 @@ function ProgressDashes({ lit }: { lit: number }) {
       aria-valuemin={1}
       aria-valuemax={3}
       aria-valuenow={lit}
-      className="absolute top-[30px] left-1/2 flex -translate-x-1/2 gap-1.5"
+      className="absolute top-7 left-1/2 flex -translate-x-1/2 gap-2"
     >
+      {/* Unlit dashes use `input` (3.5:1 on card), not the design's
+          border-strong (2.1:1), so the remaining steps meet non-text AA. */}
       {[1, 2, 3].map((dash) => (
         <i
           key={dash}
           className={cn(
-            'h-1 w-9 rounded-sm transition-colors duration-500',
-            dash <= lit ? 'bg-ink-deep' : 'bg-accent-tint-2',
+            'h-[3px] w-6 rounded-[2px] transition-colors duration-500',
+            dash <= lit ? 'bg-foreground' : 'bg-input',
           )}
         />
       ))}

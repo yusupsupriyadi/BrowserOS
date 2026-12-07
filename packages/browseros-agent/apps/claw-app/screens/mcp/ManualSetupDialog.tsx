@@ -37,11 +37,11 @@ export function ManualSetupDialog({
       <CenterMorphModalContent
         ariaLabel="Connect another agent by hand"
         showCloseButton
-        className="max-w-[600px] border-border-2 bg-card"
+        className="max-w-[600px] border-border bg-card"
       >
         <div className="flex max-h-[min(760px,calc(100dvh-64px))] flex-col">
           <header className="flex flex-col gap-1 px-6 pt-6 pr-16 pb-4">
-            <h2 className="font-bold text-[20px] text-cyanotype-ink tracking-[-0.015em]">
+            <h2 className="font-bold text-[20px] text-foreground tracking-[-0.015em]">
               Connect another agent by hand
             </h2>
             <p className="text-[14px] text-ink-2">
@@ -50,14 +50,14 @@ export function ManualSetupDialog({
             </p>
           </header>
 
-          <ol className="flex min-h-0 flex-col gap-6 overflow-y-auto border-border-2 border-y px-6 py-5">
+          <ol className="flex min-h-0 flex-col gap-6 overflow-y-auto border-border border-y px-6 py-5">
             {MANUAL_SETUP_STEPS.map((step, index) => (
               <li key={step.id} className="flex gap-3.5">
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-tint font-semibold text-[13px] text-accent-ink tabular-nums">
                   {index + 1}
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                  <h3 className="pt-0.5 font-bold text-[15.5px] text-cyanotype-ink">
+                  <h3 className="pt-0.5 font-bold text-[14px] text-foreground">
                     {step.title}
                   </h3>
                   <p className="text-[14px] text-ink-2">{step.body}</p>

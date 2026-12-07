@@ -4,12 +4,11 @@ import { TaskRow } from '@/components/audit/TaskRow'
 import { Page } from '@/components/layout/Page'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { StatefulButton } from '@/components/motion/button/stateful'
-import { Card } from '@/components/motion/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { newestDraftableId } from '@/screens/skills/skills.helpers'
 import { HISTORY_PAGE_SIZE, useAuditScreenData } from './audit.data'
 
-/** Everything your AI agents did with neo, newest first, one card per day. */
+/** Everything your AI agents did with GoatBrowser, newest first, grouped by day. */
 export function Audit() {
   const data = useAuditScreenData()
   const { filters } = data
@@ -22,22 +21,25 @@ export function Audit() {
 
   return (
     <Page>
-      <PageHeader
-        title="History"
-        lede="Everything your AI agents did with neo, newest first. Open a task to see what happened."
-      />
-
-      {showFilters ? (
-        <FilterBar
-          search={filters.search}
-          view={filters.view}
-          agentSlug={filters.agentSlug}
-          agentOptions={data.agentOptions}
-          onSearchChange={data.setSearch}
-          onViewChange={data.setView}
-          onAgentChange={data.setAgentFilter}
+      {/* The filters sit close under the title (16px, design page 08), so
+          they read as part of the header rather than the first section. */}
+      <div className="flex flex-col gap-4">
+        <PageHeader
+          title="History"
+          lede="Everything your AI agents did with GoatBrowser, newest first. Open a task to see what happened."
         />
-      ) : null}
+        {showFilters ? (
+          <FilterBar
+            search={filters.search}
+            view={filters.view}
+            agentSlug={filters.agentSlug}
+            agentOptions={data.agentOptions}
+            onSearchChange={data.setSearch}
+            onViewChange={data.setView}
+            onAgentChange={data.setAgentFilter}
+          />
+        ) : null}
+      </div>
 
       {data.isError ? (
         <AuditEmpty variant="error" />
@@ -54,35 +56,30 @@ export function Audit() {
           <AuditEmpty variant="zero-tasks" />
         )
       ) : (
-        <div className="flex flex-col gap-9">
+        <div className="-mt-4 flex flex-col gap-6">
           {data.groups.map((group) => (
             <section
               key={group.key}
               aria-labelledby={`day-${group.key}`}
-              className="flex flex-col gap-2.5"
+              className="flex flex-col gap-1"
             >
               <h2
                 id={`day-${group.key}`}
-                className="px-1 font-bold text-[14px] text-ink-3"
+                className="font-semibold text-[12px] text-muted-foreground leading-4"
               >
                 {group.label}
               </h2>
-              <Card
-                size="compact"
-                className="gap-0 overflow-hidden border-border-2 bg-card py-0 shadow-card"
-              >
-                <div className="flex flex-col divide-y divide-border-2">
-                  {group.tasks.map((task) => (
-                    <TaskRow
-                      key={task.sessionId}
-                      task={task}
-                      now={now}
-                      timeOnly
-                      skillAlways={task.sessionId === skillAlwaysId}
-                    />
-                  ))}
-                </div>
-              </Card>
+              <div className="flex flex-col gap-1">
+                {group.tasks.map((task) => (
+                  <TaskRow
+                    key={task.sessionId}
+                    task={task}
+                    now={now}
+                    timeOnly
+                    skillAlways={task.sessionId === skillAlwaysId}
+                  />
+                ))}
+              </div>
             </section>
           ))}
           <LoadMore
@@ -119,7 +116,7 @@ function LoadMore({
 }) {
   if (!hasNextPage) {
     return loadedCount > HISTORY_PAGE_SIZE ? (
-      <p className="self-center text-[14px] text-ink-3">
+      <p className="self-center text-[13px] text-muted-foreground">
         That’s everything in your history.
       </p>
     ) : null
@@ -147,7 +144,6 @@ function LoadMore({
         loadingText="Loading older tasks"
         onClick={onLoad}
         disabled={isFetching}
-        className="font-semibold"
       >
         Show older tasks
       </StatefulButton>
@@ -157,36 +153,27 @@ function LoadMore({
 
 function DaySkeleton() {
   return (
-    <div className="flex flex-col gap-2.5">
-      <Skeleton className="h-4 w-24" />
+    <div className="-mt-4 flex flex-col gap-1" aria-hidden>
+      <Skeleton className="h-3 w-12" />
       <RowsSkeleton count={4} />
     </div>
   )
 }
 
+/** Placeholder rows the height of a task row, so the list does not jump. */
 function RowsSkeleton({ count }: { count: number }) {
   return (
-    <Card
-      size="compact"
-      className="w-full gap-0 overflow-hidden border-border-2 bg-card py-0 shadow-card"
-    >
-      <div className="flex flex-col divide-y divide-border-2">
-        {Array.from({ length: count }, (_, index) => `row-${index}`).map(
-          (id) => (
-            <div
-              key={id}
-              className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-4 px-4 py-3.5 sm:grid-cols-[112px_minmax(0,1fr)] sm:px-[18px]"
-            >
-              <Skeleton className="aspect-[16/10] rounded-md" />
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-2/3" />
-                <Skeleton className="h-3.5 w-11/12" />
-                <Skeleton className="h-3 w-1/3" />
-              </div>
-            </div>
-          ),
-        )}
-      </div>
-    </Card>
+    <div className="flex w-full flex-col gap-1">
+      {Array.from({ length: count }, (_, index) => `row-${index}`).map((id) => (
+        <div key={id} className="flex min-h-14 items-center gap-[11px]">
+          <Skeleton className="size-[13px] rounded-full" />
+          <div className="flex flex-1 flex-col gap-1.5">
+            <Skeleton className="h-3.5 w-1/2" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+          <Skeleton className="h-3.5 w-12" />
+        </div>
+      ))}
+    </div>
   )
 }

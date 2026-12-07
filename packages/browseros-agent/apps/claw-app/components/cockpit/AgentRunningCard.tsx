@@ -75,7 +75,7 @@ export function AgentRunningCard({
       data-needs-you={waiting ? session.sessionId : undefined}
       size="compact"
       className={cn(
-        'gap-0 border-border-2 p-3 shadow-card',
+        'gap-0 border-border p-3',
         // Working cards take the same calm blue as Home's promotion bar;
         // waiting ones stay plain so amber alone says "needs you".
         waiting || inControl || idle ? 'bg-card' : 'bg-accent-tint',
@@ -96,7 +96,7 @@ export function AgentRunningCard({
         <AnimatedBadge
           status={badge.status}
           size="sm"
-          className="absolute top-2 left-2 shadow-card"
+          className="absolute top-2 left-2"
         >
           {badge.label}
         </AnimatedBadge>
@@ -109,7 +109,7 @@ export function AgentRunningCard({
         ) : null}
       </AspectRatio>
       <div className="flex flex-1 flex-col gap-1 px-1 pt-3 pb-0.5">
-        <h3 className="font-bold text-[15.5px] text-cyanotype-ink leading-[1.3] tracking-[-0.01em]">
+        <h3 className="font-bold text-[14px] text-foreground leading-[1.3] tracking-[-0.01em]">
           {session.name || tab?.title || site}
         </h3>
         {waiting ? (
@@ -122,7 +122,7 @@ export function AgentRunningCard({
             className="min-w-0 gap-2 font-sans text-[14px] text-ink-2 [&>span:last-child]:whitespace-nowrap [&>span:nth-child(2)]:min-w-0 [&>span:nth-child(2)]:truncate"
           />
         )}
-        <p className="flex flex-wrap items-center gap-2 text-[13.5px] text-ink-3">
+        <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-3">
           <AgentMark
             harness={session.harness}
             label={session.label}
@@ -148,7 +148,7 @@ export function AgentRunningCard({
               data-take-over={session.sessionId}
               onClick={onTakeOver}
               disabled={isFocusPending}
-              className="h-[34px] px-3.5 font-semibold text-[13.5px]"
+              className="h-[34px] px-3.5 font-semibold text-[13px]"
             >
               <Hand aria-hidden className="size-[15px]" />
               Help now
@@ -160,7 +160,7 @@ export function AgentRunningCard({
               data-watch-browser-tab={tab.browserTabId}
               onClick={() => onGoToTab(tab.browserTabId)}
               disabled={isFocusPending}
-              className="h-[34px] px-3.5 font-semibold text-[13.5px]"
+              className="h-[34px] px-3.5 font-semibold text-[13px]"
             >
               <Eye aria-hidden className="size-[15px]" />
               {inControl ? 'Go to the page' : 'Watch'}
@@ -173,7 +173,7 @@ export function AgentRunningCard({
             onClick={onStop}
             disabled={isCancelPending}
             aria-label={isCancelPending ? 'Stopping the task' : 'Stop the task'}
-            className="h-[34px] px-3 font-semibold text-[13.5px]"
+            className="h-[34px] px-3 font-semibold text-[13px]"
           >
             <Square aria-hidden className="size-[15px]" />
             {isCancelPending ? 'Stopping' : 'Stop'}

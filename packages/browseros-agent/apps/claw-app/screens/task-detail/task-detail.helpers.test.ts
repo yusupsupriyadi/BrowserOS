@@ -12,7 +12,6 @@ import {
   pagesVisited,
   railItems,
   snapshotForStep,
-  ultrafastLineText,
 } from './task-detail.helpers'
 
 function step(firstAt: number, dispatchIds: number[]): DescribedStep {
@@ -201,41 +200,5 @@ describe('neo runs in the step list', () => {
         action(4, 50),
       ]),
     ).toEqual([{ startAt: 40, endAt: 44 }])
-  })
-})
-
-describe('the ultrafast line on the task page', () => {
-  const words = (text: ReturnType<typeof ultrafastLineText>) =>
-    text?.sentence
-      .map((part) => (typeof part === 'string' ? part : part.figure))
-      .join('')
-
-  it('says neo read the pages itself on a skill run', () => {
-    const text = ultrafastLineText(
-      { durationMs: 15_354, pagesRead: 9, tokensSaved: 61_942 },
-      'Claude',
-    )
-    expect(words(text)).toBe(
-      'neo read the pages itself in 15 sec, so Claude didn’t have to.',
-    )
-    expect(text?.figures).toEqual([
-      { value: '62k', label: 'tokens saved' },
-      { value: '9', label: 'pages read' },
-    ])
-  })
-
-  it('says how long neo ran when it read no pages', () => {
-    const text = ultrafastLineText(
-      { durationMs: 9_200, pagesRead: 0, tokensSaved: 900 },
-      'Claude',
-    )
-    expect(words(text)).toBe('neo ran it in 9 sec.')
-    expect(
-      text?.figures.map((figure) => `${figure.value} ${figure.label}`),
-    ).toEqual(['900 tokens saved'])
-  })
-
-  it('says nothing on a task that ran the normal way', () => {
-    expect(ultrafastLineText(undefined, 'Claude')).toBe(null)
   })
 })

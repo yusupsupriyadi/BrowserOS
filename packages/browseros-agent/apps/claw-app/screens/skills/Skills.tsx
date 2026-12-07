@@ -17,14 +17,15 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { NavLink } from 'react-router'
+import { GoatMark } from '@/components/brand/GoatMark'
 import { CopyButton } from '@/components/copy/CopyButton'
 import { useCopyText } from '@/components/copy/copy.hooks'
 import { Favicon } from '@/components/favicon/Favicon'
 import type { Harness } from '@/components/harness/harness.types'
 import { Page } from '@/components/layout/Page'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Button } from '@/components/motion/button/base'
-import { Card } from '@/components/motion/card'
+import { StateNote } from '@/components/layout/StateNote'
+import { TEXT_LINK_CLASS } from '@/components/layout/text-link'
 import { useUpgradeToasts } from '@/components/skills/NowUltrafast'
 import { AgentFaces, PasteHint } from '@/components/skills/PasteHint'
 import { SkillActions } from '@/components/skills/SkillActions'
@@ -50,14 +51,10 @@ import {
   ultrafastMark,
 } from './skills.helpers'
 
-/** As many columns as fit at about 330px each; one on narrow screens. */
-const GRID_CLASS =
-  'grid grid-cols-[repeat(auto-fill,minmax(min(330px,100%),1fr))] gap-4'
-
 /** A list longer than this gets a search box; it stays while a search is active. */
 const SEARCH_FROM = 6
 
-/** Things you ask for often, as cards: a click copies the phrase that runs one again. */
+/** Things you ask for often, as rows: a click copies the phrase that runs one again. */
 export function Skills() {
   const { skills, connected, isLoading, isError } = useSkillsScreenData()
   const [creating, setCreating] = useState(false)
@@ -67,7 +64,7 @@ export function Skills() {
   const shown = skills.filter((skill) => matchesQuery(skill, query))
 
   return (
-    <Page className="gap-6 md:gap-6">
+    <Page>
       <PageHeader
         title="Skills"
         lede={
@@ -77,27 +74,24 @@ export function Skills() {
         }
         actions={
           empty ? undefined : (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCreating(true)}
-              className="font-semibold"
-            >
-              <Plus aria-hidden className="size-4" />
-              Make one by hand
-            </Button>
+            <MakeByHandLink onClick={() => setCreating(true)} />
           )
         }
       />
 
       {isError ? (
-        <ErrorCard />
+        <StateNote
+          tone="error"
+          icon={<TriangleAlert />}
+          title="Couldn’t load your skills"
+          hint="Check that GoatBrowser is running, then open this page again."
+        />
       ) : isLoading ? (
-        <CardsSkeleton />
+        <RowsSkeleton />
       ) : empty ? (
         <EmptySkills agents={connected} onMake={() => setCreating(true)} />
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="-mt-2 flex flex-col gap-8">
           {skills.length > SEARCH_FROM || query.trim() ? (
             <SkillSearch
               query={query}
@@ -107,18 +101,17 @@ export function Skills() {
             />
           ) : null}
           {shown.length ? (
-            <ul className={GRID_CLASS}>
+            <ul className="flex flex-col">
               {shown.map((skill) => (
-                <li key={skill.name} className="flex">
-                  <SkillCard
-                    skill={skill}
-                    agents={skillAgents(skill, connected)}
-                  />
-                </li>
+                <SkillRow
+                  key={skill.name}
+                  skill={skill}
+                  agents={skillAgents(skill, connected)}
+                />
               ))}
             </ul>
           ) : (
-            <p className="text-[14.5px] text-ink-2">
+            <p className="text-[14px] text-muted-foreground">
               No skills match “{query.trim()}”.
             </p>
           )}
@@ -137,6 +130,16 @@ export function Skills() {
 
 // ---------------------------------------------------------------------------
 
+/** The page's one quiet action, a moss link with a plus (design "Tautan"). */
+function MakeByHandLink({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className={TEXT_LINK_CLASS}>
+      <Plus aria-hidden className="size-3.5" />
+      Make one by hand
+    </button>
+  )
+}
+
 function SkillSearch({
   query,
   onQuery,
@@ -150,65 +153,70 @@ function SkillSearch({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <label className="relative max-w-[380px] flex-1">
+      <label className="relative w-full sm:w-[280px]">
         <span className="sr-only">Find a skill</span>
         <Search
           aria-hidden
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3"
+          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
         />
         <input
           type="search"
           defaultValue={query}
           onInput={(event) => onQuery(event.currentTarget.value)}
           placeholder="Find a skill or a site"
-          className="h-10 w-full rounded-[11px] border border-border bg-card pr-3 pl-9 text-[14.5px] text-cyanotype-ink shadow-card outline-none placeholder:text-ink-3 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20"
+          className="h-8 w-full rounded-md border border-input bg-transparent pr-3 pl-[34px] text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
         />
       </label>
-      <span aria-live="polite" className="text-[13.5px] text-ink-3">
+      <span
+        aria-live="polite"
+        className="shrink-0 text-[13px] text-muted-foreground"
+      >
         {query.trim() ? `${shown} of ${total} skills` : `${total} skills`}
       </span>
     </div>
   )
 }
 
-/** One quiet line under the list, so the skills stay the first thing on the page. */
+/** One quiet tip under the list, so the skills stay the first thing on the page. */
 function SaveTip() {
   return (
-    <p className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[14px] text-ink-3">
-      <Lightbulb aria-hidden className="size-4" />
-      <span>Want another skill? Finish a task, then tell your agent</span>
-      <code className="rounded-[7px] bg-bg-sunken px-2 py-0.5 font-mono text-[12.5px] text-ink-2">
-        {SAVE_PHRASE}
-      </code>
-      <CopyButton
-        text={SAVE_PHRASE}
-        what="the phrase"
-        variant="ghost"
-        size="sm"
-        className="h-[30px] px-2 font-semibold text-[13.5px] text-primary"
-      />
-    </p>
+    <div className="flex flex-col gap-2 text-[13px] text-muted-foreground leading-5">
+      <p className="flex items-center gap-2">
+        <Lightbulb aria-hidden className="size-4 shrink-0" />
+        Want another skill? Finish a task, then tell your agent
+      </p>
+      <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-6">
+        <code className="rounded-sm bg-muted px-2.5 py-[5px] font-mono text-[13px] text-foreground">
+          {SAVE_PHRASE}
+        </code>
+        <CopyButton
+          text={SAVE_PHRASE}
+          what="the phrase"
+          variant="ghost"
+          size="sm"
+          className="h-8 px-2 font-normal text-[13px] text-accent-ink"
+        />
+      </p>
+    </div>
   )
 }
 
 /**
- * The whole card copies the skill's phrase, through a button stretched over it. The menu and
- * Details sit above that button only because they are positioned and come after it in the DOM,
- * with no z-index: SkillActions renders its edit dialog in place, so a stacking context (or a
- * transform, such as a hover lift) around it would trap or re-anchor that dialog. After a copy the
- * footer swaps its stats for the paste hint in the same fixed slot, so the grid never moves.
+ * One skill as a row (design page 08, "Skills"): its site, the task it does, the phrase that runs
+ * it, and how often it ran. The whole row copies the phrase, through a button stretched over it.
+ * The menu and Details sit above that button only because they are positioned and come after it
+ * in the DOM, with no z-index: SkillActions renders its edit dialog in place, so a stacking
+ * context (or a transform) around it would trap or re-anchor that dialog. After a copy the footer
+ * swaps its stats for the paste hint in the same fixed slot, so the list never moves.
  */
-function SkillCard({ skill, agents }: { skill: Skill; agents: Harness[] }) {
+function SkillRow({ skill, agents }: { skill: Skill; agents: Harness[] }) {
   const { copied, shown, copy } = useCopyText()
-  // A hand-edited SKILL.md can carry a blank description; the name keeps the card titled.
+  // A hand-edited SKILL.md can carry a blank description; the name keeps the row titled.
   const title = skill.description.trim() || skill.name
   const sites = skillSites(skill.site)
   const favicon = sites.length === 1 ? sites[0] : undefined
   return (
-    <Card
-      size="compact"
-      className="group/card relative flex w-full flex-col gap-3 rounded-[18px] border-border-2 bg-card px-4 pt-4 pb-3 shadow-card transition-[box-shadow,border-color] duration-300 hover:border-accent-tint-2 hover:shadow-pop has-[[data-copy]:focus-visible]:ring-2 has-[[data-copy]:focus-visible]:ring-ring motion-reduce:transition-none"
-    >
+    <li className="group/skill relative flex flex-col border-border border-b py-4 first:pt-0 has-[[data-copy]:focus-visible]:outline-2 has-[[data-copy]:focus-visible]:outline-ring has-[[data-copy]:focus-visible]:outline-offset-4">
       <button
         type="button"
         data-copy
@@ -218,73 +226,71 @@ function SkillCard({ skill, agents }: { skill: Skill; agents: Harness[] }) {
             track(AnalyticsEvent.SkillCopied, { surface: 'card' })
           }
         }}
-        className="absolute inset-0 cursor-pointer rounded-[inherit] outline-none"
+        className="absolute inset-0 cursor-pointer outline-none"
       />
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 items-center gap-2">
         <span
           aria-hidden
-          className="grid size-7 shrink-0 place-items-center rounded-md bg-accent-tint text-ink-3"
+          className="grid size-4 shrink-0 place-items-center overflow-hidden rounded-full text-muted-foreground"
         >
           {favicon ? (
-            <Favicon site={favicon} className="size-4 rounded-[3px]" />
+            <Favicon site={favicon} className="size-4" />
           ) : (
             <Globe className="size-4" />
           )}
         </span>
-        <span className="truncate text-[13.5px] text-ink-3">
+        <span className="truncate text-[13px] text-muted-foreground leading-5">
           {sites.length > 0 ? sites.join(', ') : 'Any website'}
         </span>
         <SkillActions
           skill={skill}
           withOpen
-          menuClassName="relative -my-2 -mr-2.5 ml-auto"
+          menuClassName="relative -my-1.5 -mr-1.5 ml-auto"
         />
       </div>
       <h3
         title={title}
-        className="line-clamp-2 font-bold text-[16px] text-cyanotype-ink leading-[1.38] tracking-[-0.01em]"
+        className="mt-1.5 line-clamp-2 font-semibold text-[14px] text-foreground leading-[21px]"
       >
         {title}
       </h3>
       <div
         className={cn(
-          'mt-auto flex min-h-[52px] items-center gap-3 rounded-xl border bg-accent-tint py-2 pr-2 pl-4 transition-[border-color,box-shadow] duration-300',
+          'mt-[9px] flex min-h-10 items-center gap-3 rounded-md py-2 pr-3 pl-3 transition-colors duration-200',
           copied
-            ? 'border-primary/55 ring-4 ring-primary/12'
-            : 'border-accent-tint-2',
+            ? 'bg-accent-tint ring-1 ring-primary/40'
+            : 'bg-muted group-hover/skill:bg-accent-tint',
         )}
       >
         <SkillPhrase
           name={skill.name}
-          className="flex-1 text-[13.5px] leading-[1.5]"
+          className="flex-1 text-[13px] leading-5"
         />
         <span
           aria-hidden
           className={cn(
-            'inline-flex h-9 shrink-0 items-center gap-[7px] rounded-[10px] border px-3.5 font-semibold text-[13.5px] shadow-card transition-colors duration-200',
-            copied
-              ? 'animate-copy-pop border-primary bg-primary text-primary-foreground'
-              : 'border-accent-tint-2 bg-card text-accent-ink group-hover/card:border-primary group-hover/card:bg-primary group-hover/card:text-primary-foreground',
+            'inline-flex shrink-0 items-center gap-1.5 text-[13px] text-accent-ink leading-5',
+            copied && 'animate-copy-pop',
           )}
         >
           <CopyCueContent copied={copied} />
         </span>
       </div>
-      <div className="pointer-events-none relative h-[30px]">
+      <div className="pointer-events-none relative mt-3 h-5">
         <div
           className={cn(
             'absolute inset-0 flex items-center justify-between gap-2 transition-[opacity,translate] duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]',
             copied && '-translate-y-2 opacity-0',
           )}
         >
-          <span className="flex min-w-0 items-center gap-2 text-[13px] text-ink-3">
+          <span className="flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
             <CardStatsLine skill={skill} />
           </span>
           <NavLink
             to={`/skills/${encodeURIComponent(skill.name)}`}
             tabIndex={copied ? -1 : undefined}
             className={cn(
-              'relative inline-flex shrink-0 items-center gap-0.5 rounded-lg py-1 pr-1.5 pl-2 font-semibold text-[13px] text-ink-2 outline-none transition-colors hover:bg-bg-sunken hover:text-cyanotype-ink focus-visible:ring-2 focus-visible:ring-ring',
+              'relative -mr-1 inline-flex shrink-0 items-center gap-0.5 rounded-sm py-0.5 pr-1 pl-1.5 text-[13px] text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
               !copied && 'pointer-events-auto',
             )}
           >
@@ -302,7 +308,7 @@ function SkillCard({ skill, agents }: { skill: Skill; agents: Harness[] }) {
           {shown ? <PasteHint agents={agents} className="w-full" /> : null}
         </div>
       </div>
-    </Card>
+    </li>
   )
 }
 
@@ -311,7 +317,7 @@ function CardStatsLine({ skill }: { skill: Skill }) {
   const stats = cardStats(skill)
   if (stats.choice) {
     return (
-      <span className="flex items-center gap-1.5 font-semibold text-amber-ink">
+      <span className="flex items-center gap-1.5 text-amber-ink">
         {stats.choice === 'Asks again' ? (
           <RefreshCw aria-hidden className="size-3.5" />
         ) : (
@@ -327,7 +333,7 @@ function CardStatsLine({ skill }: { skill: Skill }) {
       <UltrafastState
         ultrafast={skill.ultrafast}
         afterFirstRun={awaitsFirstRun(skill)}
-        wordmarkClassName="text-[13.5px]"
+        wordmarkClassName="text-[13px]"
       >
         {stats.speed ? <span>{stats.speed}</span> : null}
       </UltrafastState>
@@ -341,7 +347,7 @@ function CardStatsLine({ skill }: { skill: Skill }) {
   )
 }
 
-/** No skills yet: what a skill is, and the two steps to the first one. */
+/** No skills yet: what a skill is, and the two steps to the first one (design "Skills · kosong"). */
 function EmptySkills({
   agents,
   onMake,
@@ -351,25 +357,21 @@ function EmptySkills({
 }) {
   const { copied, copy } = useCopyText()
   return (
-    <section className="mx-auto flex w-full max-w-[620px] flex-col items-center pt-2 text-center">
+    <section className="mx-auto flex w-full max-w-[480px] flex-col items-center pt-2 text-center">
       <span
         aria-hidden
-        className="grid size-[104px] place-items-center rounded-[30px] border border-accent-tint-2 bg-accent-tint shadow-card"
+        className="grid size-14 place-items-center rounded-xl bg-accent-tint text-primary"
       >
-        <img
-          src="/icons/browserclaw.svg"
-          alt=""
-          className="size-[60px] rounded-[15px]"
-        />
+        <GoatMark size={32} />
       </span>
-      <h2 className="mt-6 font-extrabold text-[28px] text-cyanotype-ink leading-[1.2] tracking-[-0.025em]">
+      <h2 className="mt-5 font-bold text-[20px] text-foreground leading-7 tracking-[-0.3px]">
         No skills yet
       </h2>
-      <p className="mt-2.5 max-w-[46ch] text-[16px] text-ink-2">
-        A skill is a task neo has learned, so any of your AI agents can run it
-        again from one line.
+      <p className="mt-1.5 text-[14px] text-muted-foreground leading-[21px]">
+        A skill is a task GoatBrowser has learned, so any of your AI agents can
+        run it again from one line.
       </p>
-      <div className="mt-6 flex w-full flex-col gap-3.5 rounded-[20px] border border-border-2 bg-card-tint p-5 text-left shadow-card">
+      <div className="mt-7 flex w-full flex-col gap-3 text-left">
         <EmptyStep number={1}>Finish a task with your AI agent</EmptyStep>
         <EmptyStep number={2}>Then tell it</EmptyStep>
         <button
@@ -377,31 +379,23 @@ function EmptySkills({
           aria-label={`Copy ${SAVE_PHRASE}`}
           onClick={() => void copy(SAVE_PHRASE)}
           className={cn(
-            'group/phrase -mt-1.5 flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-xl border bg-card py-2 pr-2 pl-4 text-left outline-none transition-[border-color,box-shadow] duration-300 focus-visible:ring-2 focus-visible:ring-ring',
+            'group/phrase flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-md py-2 pr-3 pl-3 text-left outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring',
             copied
-              ? 'border-primary/55 ring-4 ring-primary/12'
-              : 'border-accent-tint-2',
+              ? 'bg-accent-tint ring-1 ring-primary/40'
+              : 'bg-muted hover:bg-accent-tint',
           )}
         >
-          <SkillPhrase
-            name="neo"
-            before="save this as a skill in"
-            after=""
-            className="flex-1 text-[13.5px]"
-          />
+          <span className="flex-1 font-mono text-[13px] text-foreground leading-5">
+            {SAVE_PHRASE}
+          </span>
           <span
             aria-hidden
-            className={cn(
-              'inline-flex h-9 shrink-0 items-center gap-[7px] rounded-[10px] border px-3.5 font-semibold text-[13.5px] shadow-card transition-colors duration-200',
-              copied
-                ? 'animate-copy-pop border-primary bg-primary text-primary-foreground'
-                : 'border-accent-tint-2 bg-card text-accent-ink group-hover/phrase:border-primary group-hover/phrase:bg-primary group-hover/phrase:text-primary-foreground',
-            )}
+            className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-accent-ink leading-5"
           >
             <CopyCueContent copied={copied} />
           </span>
         </button>
-        <div className="flex flex-wrap items-center gap-3 text-[14.5px]">
+        <div className="flex flex-wrap items-center gap-3 text-[13px] leading-5">
           <CopiedLine
             copied={copied}
             before="Works in any of your connected agents"
@@ -410,16 +404,9 @@ function EmptySkills({
           <AgentFaces agents={agents} limit={7} />
         </div>
       </div>
-      <p className="mt-4 flex items-center gap-2 text-[14px] text-ink-3">
+      <p className="mt-6 flex items-center gap-2 text-[13px] text-muted-foreground leading-5">
         Or
-        <button
-          type="button"
-          onClick={onMake}
-          className="inline-flex items-center gap-1 rounded-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Plus aria-hidden className="size-4" />
-          Make one by hand
-        </button>
+        <MakeByHandLink onClick={onMake} />
       </p>
     </section>
   )
@@ -433,8 +420,8 @@ function EmptyStep({
   children: ReactNode
 }) {
   return (
-    <p className="flex items-center gap-2.5 font-semibold text-[14px] text-cyanotype-ink">
-      <span className="grid size-[22px] shrink-0 place-items-center rounded-[7px] bg-accent-tint font-bold text-[12px] text-accent-ink">
+    <p className="flex items-center gap-2.5 font-semibold text-[14px] text-foreground leading-[21px]">
+      <span className="grid size-5 shrink-0 place-items-center rounded-sm bg-muted font-semibold text-[12px] text-foreground">
         {number}
       </span>
       {children}
@@ -442,47 +429,23 @@ function EmptyStep({
   )
 }
 
-function ErrorCard() {
+/** Rows the shape of a skill row, so the list does not jump on load. */
+function RowsSkeleton() {
   return (
-    <Card
-      size="compact"
-      className="flex-row items-center gap-4 border-border-2 bg-card px-[22px] py-5 shadow-card"
-    >
-      <span
-        aria-hidden
-        className="grid size-11 shrink-0 place-items-center rounded-full bg-red-tint text-red-ink"
-      >
-        <TriangleAlert className="size-5" />
-      </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-bold text-[16px] text-cyanotype-ink">
-          Couldn’t load your skills
-        </span>
-        <span className="text-[14.5px] text-ink-2">
-          Check that BrowserOS is running, then open this page again.
-        </span>
-      </span>
-    </Card>
-  )
-}
-
-function CardsSkeleton() {
-  return (
-    <div className={GRID_CLASS}>
-      {['s1', 's2', 's3', 's4'].map((id) => (
-        <Card
+    <div className="-mt-2 flex flex-col" aria-hidden>
+      {['s1', 's2', 's3'].map((id) => (
+        <div
           key={id}
-          size="compact"
-          className="gap-3 rounded-[18px] border-border-2 bg-card px-4 pt-4 pb-3 shadow-card"
+          className="flex flex-col gap-2.5 border-border border-b py-4 first:pt-0"
         >
-          <div className="flex items-center gap-2.5">
-            <Skeleton className="size-7" />
-            <Skeleton className="h-3.5 w-1/3" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="size-4 rounded-full" />
+            <Skeleton className="h-3 w-28" />
           </div>
-          <Skeleton className="my-[3px] h-4 w-4/5" />
-          <Skeleton className="h-[52px] rounded-xl" />
-          <Skeleton className="h-3.5 w-2/5" />
-        </Card>
+          <Skeleton className="h-3.5 w-3/4" />
+          <Skeleton className="h-10 rounded-md" />
+          <Skeleton className="h-3 w-20" />
+        </div>
       ))}
     </div>
   )

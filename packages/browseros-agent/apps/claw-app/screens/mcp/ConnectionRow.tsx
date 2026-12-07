@@ -16,7 +16,7 @@ interface ConnectionRowProps {
   onDisconnect: () => void
 }
 
-/** One AI agent: whether it can use neo, and the one thing to do about it. */
+/** One AI agent: whether it can use GoatBrowser, and the one thing to do about it. */
 export function ConnectionRow({
   state,
   isPending,
@@ -29,15 +29,15 @@ export function ConnectionRow({
 
   return (
     <AgentRow
-      logo={<HarnessIcon harness={name} className="size-[22px]" />}
+      logo={<HarnessIcon harness={name} className="size-[13px]" />}
       name={name}
       sub={state.installed ? 'Ready to use' : 'Not connected'}
       error={errorMessage}
       action={
         state.installed ? (
           <span className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[14px] text-green-ink">
-              <CircleCheck aria-hidden className="size-4" />
+            <span className="inline-flex items-center gap-1.5 text-[13px] text-green-ink leading-5">
+              <CircleCheck aria-hidden className="size-3.5" />
               Connected
             </span>
             <RowMenu
@@ -67,14 +67,11 @@ export function ConnectionRow({
           </span>
         ) : (
           <StatefulButton
-            variant="secondary"
-            size="sm"
             state={isPending ? 'loading' : 'idle'}
             loadingText="Connecting"
             disabled={isPending}
             onClick={onConnect}
             aria-label={`Connect ${name}`}
-            className="font-semibold"
           >
             Connect
           </StatefulButton>
@@ -84,7 +81,11 @@ export function ConnectionRow({
   )
 }
 
-/** The row shape every agent on this page shares, the Claude desktop app included. */
+/**
+ * One agent as a plain row (design page 07, "Agent"): its 13px mark, the name,
+ * whether it is connected in a muted line, and the action at the right end.
+ * The row bleeds 12px past the column so its hover fill frames the text.
+ */
 export function AgentRow({
   logo,
   name,
@@ -103,21 +104,20 @@ export function AgentRow({
   return (
     <li
       className={cn(
-        'grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-4 gap-y-2.5 px-[18px] py-4 sm:grid-cols-[44px_minmax(0,1fr)_auto]',
+        '-mx-3 grid min-h-14 grid-cols-[13px_minmax(0,1fr)] items-center gap-x-[11px] gap-y-2 rounded-md px-3 py-2 transition-colors hover:bg-muted sm:grid-cols-[13px_minmax(0,1fr)_auto]',
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="grid size-11 place-items-center rounded-md border border-border-2 bg-card"
-      >
+      <span aria-hidden className="grid size-[13px] place-items-center">
         {logo}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="font-semibold text-[15.5px] text-cyanotype-ink">
+        <span className="truncate text-[14px] text-foreground leading-[21px]">
           {name}
         </span>
-        <span className="text-[13.5px] text-ink-3">{sub}</span>
+        <span className="text-[13px] text-muted-foreground leading-5">
+          {sub}
+        </span>
       </span>
       <span className="col-start-2 justify-self-start sm:col-start-auto sm:justify-self-end">
         {action}
@@ -125,7 +125,7 @@ export function AgentRow({
       {error ? (
         <p
           role="alert"
-          className="col-span-full text-[13.5px] text-red-ink sm:col-start-2"
+          className="col-span-full text-[13px] text-red-ink leading-5 sm:col-start-2"
         >
           {error}
         </p>

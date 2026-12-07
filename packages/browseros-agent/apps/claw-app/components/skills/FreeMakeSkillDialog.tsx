@@ -53,10 +53,10 @@ export function FreeMakeSkillDialog({
       <CenterMorphModalContent
         ariaLabel="Make this a skill"
         closeButtonLabel="Close"
-        className="max-w-[460px] border-border-2 bg-card"
+        className="max-w-[460px] border-border bg-card"
       >
         <div className="flex flex-col gap-3 p-6">
-          <h2 className="pr-8 font-extrabold text-[20px] text-cyanotype-ink tracking-[-0.015em]">
+          <h2 className="pr-8 font-bold text-[20px] text-foreground tracking-[-0.015em]">
             Make this a skill
           </h2>
           <p className="text-[15px] text-ink-2">
@@ -64,7 +64,7 @@ export function FreeMakeSkillDialog({
             task:
           </p>
           <div className="flex items-center gap-3 rounded-xl border border-accent-tint-2 bg-accent-tint py-2 pr-2 pl-4">
-            <code className="min-w-0 flex-1 font-mono text-[13.5px] text-accent-ink">
+            <code className="min-w-0 flex-1 font-mono text-[13px] text-accent-ink">
               {SAVE_PHRASE}
             </code>
             <CopyButton
@@ -76,13 +76,13 @@ export function FreeMakeSkillDialog({
                 setCopied(true)
                 track(AnalyticsEvent.FreeMakeSkillPhraseCopied, { surface })
               }}
-              className="h-9 shrink-0 font-semibold text-[13.5px] text-accent-ink"
+              className="h-9 shrink-0 font-semibold text-[13px] text-accent-ink"
             />
           </div>
           {copied ? (
             <p
               aria-live="polite"
-              className="flex items-center gap-2 font-semibold text-[14px] text-cyanotype-ink"
+              className="flex items-center gap-2 font-semibold text-[14px] text-foreground"
             >
               <Check
                 aria-hidden
@@ -92,7 +92,7 @@ export function FreeMakeSkillDialog({
               Copied. Now paste it into {agent}.
             </p>
           ) : null}
-          <div className="mt-2 flex flex-wrap justify-end gap-2 border-border-2 border-t pt-4">
+          <div className="mt-2 flex flex-wrap justify-end gap-2 border-border border-t pt-4">
             <CenterMorphModalClose>
               <Button className="h-[38px] px-4 font-semibold">Done</Button>
             </CenterMorphModalClose>

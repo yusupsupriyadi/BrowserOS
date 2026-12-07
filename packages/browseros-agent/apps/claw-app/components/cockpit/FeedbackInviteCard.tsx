@@ -216,7 +216,7 @@ export function FeedbackInviteCardView({
       aria-label="Feedback call invitation"
       icon={<CalendarCheck />}
       title="You’re one of our most active users"
-      description="Tell us what you use neo for and what we should fix."
+      description="Tell us what you use GoatBrowser for and what we should fix."
       onDismiss={onDecline}
       action={
         <>
@@ -224,7 +224,7 @@ export function FeedbackInviteCardView({
             size="sm"
             variant="ghost"
             onClick={onBook}
-            className="h-8 px-2.5 font-semibold text-[13.5px] text-accent-ink hover:bg-card/70 hover:text-accent-ink"
+            className="h-8 px-2.5 font-semibold text-[13px] text-accent-ink hover:bg-card/70 hover:text-accent-ink"
           >
             Book a 15 minute chat
             <ArrowRight aria-hidden className="size-[15px]" />
@@ -233,7 +233,7 @@ export function FeedbackInviteCardView({
             size="sm"
             variant="ghost"
             onClick={onDecline}
-            className="h-8 px-2.5 font-semibold text-[13.5px]"
+            className="h-8 px-2.5 font-semibold text-[13px]"
           >
             No thanks
           </Button>

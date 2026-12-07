@@ -1,7 +1,6 @@
 import { KeyRound } from 'lucide-react'
-import { type CSSProperties, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { SIDEBAR_WIDTH } from '@/components/layout/layout.constants'
 import { Button } from '@/components/motion/button/base'
 import { StatefulButton } from '@/components/motion/button/stateful'
 import { Card } from '@/components/motion/card'
@@ -34,17 +33,13 @@ export function InControlBar({
 
   // Portaled out of the page: the page enter transform would otherwise be this
   // bar's containing block and pin it below the fold until the enter ends.
-  // The sidebar width variable does not reach the body, so it is set here.
   return createPortal(
-    <div
-      style={{ '--sidebar-width': `${SIDEBAR_WIDTH}px` } as CSSProperties}
-      className="fixed inset-x-3 bottom-3 z-40 md:right-6 md:bottom-5 md:left-[calc(var(--sidebar-width)+24px)]"
-    >
+    <div className="fixed inset-x-3 bottom-3 z-40 md:inset-x-6 md:bottom-5">
       <Card
         role="region"
         aria-label="You are in control"
         size="compact"
-        className="mx-auto max-w-[980px] gap-4 border-border-2 bg-card px-5 py-4 shadow-pop md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-[18px]"
+        className="mx-auto max-w-[980px] gap-4 border-border bg-card px-5 py-4 shadow-pop md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-[18px]"
       >
         <span
           aria-hidden
@@ -53,7 +48,7 @@ export function InControlBar({
           <KeyRound className="size-[18px]" strokeWidth={1.75} />
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="font-bold text-[15.5px] text-cyanotype-ink">
+          <p className="font-bold text-[14px] text-foreground">
             You’re in control of the {site} page.
           </p>
           <p className="text-[14px] text-ink-2">

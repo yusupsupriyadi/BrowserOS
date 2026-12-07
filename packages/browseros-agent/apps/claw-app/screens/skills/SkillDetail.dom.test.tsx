@@ -319,8 +319,10 @@ describe('the first run of a skill made from a task', () => {
     expect(text()).toContain(
       'Done: Your agent is doing the task the normal way',
     )
-    expect(text()).toContain('Done: neo is learning the steps')
-    expect(text()).toContain('In progress: neo is checking the fast version')
+    expect(text()).toContain('Done: GoatBrowser is learning the steps')
+    expect(text()).toContain(
+      'In progress: GoatBrowser is checking the fast version',
+    )
     expect(text()).toContain('Still to come: Next time it takes seconds')
     expect(text()).not.toContain('Your agent is turning this skill')
   })
@@ -332,7 +334,7 @@ describe('the first run of a skill made from a task', () => {
     await mount()
 
     expect(text()).toContain('Learning from this run')
-    expect(text()).not.toContain('neo is checking the fast version')
+    expect(text()).not.toContain('GoatBrowser is checking the fast version')
     expect(text()).toContain('Still to come: Finishes on its next run')
   })
 
@@ -420,10 +422,10 @@ describe('using a skill from its page', () => {
   it('tests that the rest waits in a closed fold that opens to the steps', async () => {
     await mount()
     expect(text()).toContain('More about this skill')
-    expect(text()).not.toContain('Steps neo follows')
+    expect(text()).not.toContain('Steps GoatBrowser follows')
 
     await openMore()
-    expect(text()).toContain('Steps neo follows')
+    expect(text()).toContain('Steps GoatBrowser follows')
     expect(text()).toContain('Recent runs')
   })
 

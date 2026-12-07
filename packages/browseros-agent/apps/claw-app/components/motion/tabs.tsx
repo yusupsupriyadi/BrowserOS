@@ -585,7 +585,7 @@ export function TabsTrigger({
           key="tracked"
           data-tabs-indicator=""
           style={{ ...track, borderRadius: 8 }}
-          className={cn("absolute top-0 left-0 rounded-md bg-primary", indicatorClassName)}
+          className={cn("absolute top-0 left-0 rounded-md bg-accent-tint", indicatorClassName)}
         />
       ) : active ? (
         <motion.span
@@ -595,7 +595,7 @@ export function TabsTrigger({
           layout
           style={{ borderRadius: 8 }}
           className={cn(
-            "absolute inset-0 rounded-md bg-primary",
+            "absolute inset-0 rounded-md bg-accent-tint",
             indicatorClassName,
           )}
         />
@@ -613,8 +613,8 @@ export function TabsTrigger({
           if (!event.defaultPrevented) setValue(value);
         }}
         className={cn(
-          "relative z-10 inline-flex items-center justify-center whitespace-nowrap rounded-md bg-transparent text-sm font-medium outline-none hover:text-foreground",
-          variant === "segment" ? "h-[30px] px-3 text-ink-2" : "px-3.5 py-1.5 text-muted-foreground",
+          "relative z-10 inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-md bg-transparent text-sm font-medium outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          variant === "segment" ? "h-[30px] px-3 text-muted-foreground" : "px-3.5 py-1.5 text-muted-foreground",
           className,
         )}
       >
@@ -623,7 +623,7 @@ export function TabsTrigger({
           data-tabs-label=""
           aria-hidden="true"
           inert
-          className="pointer-events-none absolute inset-0 inline-flex items-center justify-center text-primary-foreground [gap:inherit] [padding:inherit]"
+          className="pointer-events-none absolute inset-0 inline-flex items-center justify-center text-accent-ink [gap:inherit] [padding:inherit]"
           style={{ clipPath: initialClip }}
         >
           {content}

@@ -73,7 +73,7 @@ export function RunningGrid({
     >
       <h2
         id="happening-now"
-        className="font-bold text-[19px] text-cyanotype-ink tracking-[-0.015em]"
+        className="font-bold text-[19px] text-foreground tracking-[-0.015em]"
       >
         Happening now
       </h2>

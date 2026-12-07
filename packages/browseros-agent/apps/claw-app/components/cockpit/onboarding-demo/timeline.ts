@@ -111,13 +111,14 @@ const SWITCHES: Record<
   },
 }
 
-// Ask: the 81-character prompt types from the moment the switch is done,
-// ~55 ms a character with a little jitter, so it reads as a person typing and
-// is sent before neo comes forward.
+// Ask: the 90-character prompt types from the moment the switch is done,
+// ~50 ms a character with a little jitter, so it reads as a person typing and
+// is sent before GoatBrowser comes forward. The pace is set so the whole
+// prompt takes the same 4.5 s it always has; the beats after it count on that.
 const PROMPT_RUN = typed(
   DEMO_PROMPT,
   4600,
-  (k, char) => 44 + ((k * 37) % 19) + (char === ' ' ? 14 : 0),
+  (k, char) => 41 + ((k * 37) % 17) + (char === ' ' ? 11 : 0),
 )
 const SUBMIT = Math.max(endOf(PROMPT_RUN) + 450, 6900 + SWITCH_SHIFT)
 

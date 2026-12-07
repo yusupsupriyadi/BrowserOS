@@ -20,18 +20,18 @@ describe('sessionStatusBadge', () => {
   it('says Working while a live task is making tool calls', () => {
     expect(sessionStatusBadge('live', active)).toEqual({
       label: 'Working',
-      badge: 'loading',
+      tone: 'running',
     })
     expect(sessionStatusBadge('live', undefined)).toEqual({
       label: 'Working',
-      badge: 'loading',
+      tone: 'running',
     })
   })
 
   it('says Idle once a live task has gone quiet', () => {
     expect(sessionStatusBadge('live', idle)).toEqual({
       label: 'Idle',
-      badge: 'neutral',
+      tone: 'idle',
     })
   })
 
@@ -40,7 +40,7 @@ describe('sessionStatusBadge', () => {
     (state) => {
       expect(sessionStatusBadge('live', { ...waiting, state })).toEqual({
         label: 'Waiting for you',
-        badge: 'warning',
+        tone: 'waiting',
       })
     },
   )

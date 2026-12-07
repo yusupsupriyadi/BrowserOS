@@ -31,7 +31,7 @@ export function SiteChip({
     <span
       aria-hidden
       className={cn(
-        'grid shrink-0 place-items-center bg-card text-ink-3 shadow-[0_0_0_1px_var(--color-border-2),0_1px_3px_hsl(224_60%_20%/0.18)]',
+        'grid shrink-0 place-items-center bg-card text-ink-3 shadow-[0_0_0_1px_var(--color-border-2),0_1px_3px_var(--shadow-pop-key)]',
         chip,
         className,
       )}

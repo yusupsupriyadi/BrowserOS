@@ -12,19 +12,22 @@
 
 import { Check } from 'lucide-react'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { GoatMark } from '@/components/brand/GoatMark'
 import { cn } from '@/lib/utils'
 import type { BadgeState } from './timeline'
 
-/** neo's dog mark: the same asset the sidebar shows. */
+/** The GoatBrowser mark on a moss tile, as the app icon draws it. */
 export function DemoNeoMark({ className }: { className?: string }) {
   return (
-    <img
-      src="/icons/browserclaw.svg"
-      alt=""
+    <span
       aria-hidden
-      draggable={false}
-      className={cn('shrink-0 select-none', className)}
-    />
+      className={cn(
+        'grid shrink-0 select-none place-items-center rounded-[22%] bg-primary text-primary-foreground [&>svg]:size-[64%]',
+        className,
+      )}
+    >
+      <GoatMark size={16} />
+    </span>
   )
 }
 
@@ -206,7 +209,7 @@ export function NeoConnectedChip({ className }: { className?: string }) {
       )}
     >
       <DemoNeoMark className="size-3.5 rounded-[4px]" />
-      BrowserOS neo
+      GoatBrowser
       <Check aria-hidden className="size-[11px]" strokeWidth={2.5} />
     </span>
   )

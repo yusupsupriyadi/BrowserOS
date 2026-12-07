@@ -58,19 +58,19 @@ export function FilterBar({
   }, [draft, search, onSearchChange])
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-wrap items-center gap-3">
       <Input
         type="search"
         aria-label="Search tasks"
         placeholder="Search tasks"
         value={draft}
         onChange={setDraft}
-        leftIcon={<Search className="size-[18px]" />}
-        className="min-w-[240px] flex-1"
+        leftIcon={<Search />}
+        className="w-full sm:w-[280px]"
         classNames={{
-          field:
-            'h-11 border-border-strong bg-card focus-within:border-primary',
-          input: 'text-[15px]',
+          field: 'h-8 rounded-md bg-transparent',
+          leftIcon: 'left-2.5',
+          input: 'pl-[34px] text-[13px]',
         }}
       />
       <Tabs
@@ -79,11 +79,14 @@ export function FilterBar({
           onViewChange(next === 'attention' ? 'attention' : 'all')
         }
       >
-        <TabsList aria-label="Which tasks" className="border border-border-2">
-          <TabsTrigger value="all" className="font-semibold text-[14px]">
+        <TabsList aria-label="Which tasks" className="gap-1 bg-transparent p-0">
+          <TabsTrigger value="all" className="h-7 px-3 font-normal text-[13px]">
             All
           </TabsTrigger>
-          <TabsTrigger value="attention" className="font-semibold text-[14px]">
+          <TabsTrigger
+            value="attention"
+            className="h-7 px-3 font-normal text-[13px]"
+          >
             Needs a look
           </TabsTrigger>
         </TabsList>
@@ -94,9 +97,9 @@ export function FilterBar({
           onValueChange={(next) =>
             onAgentChange(next === ALL_AGENTS ? null : next)
           }
-          className="w-48"
+          className="ml-auto w-auto"
         >
-          <SelectTrigger className="h-10 font-semibold text-[14px] text-ink-2">
+          <SelectTrigger>
             <SelectValue placeholder="All agents" />
           </SelectTrigger>
           <SelectContent>

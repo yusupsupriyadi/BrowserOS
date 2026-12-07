@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { BellRing, Monitor, Moon, Sun } from 'lucide-react'
 import { Page } from '@/components/layout/Page'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Button } from '@/components/motion/button/base'
+import { TEXT_LINK_CLASS } from '@/components/layout/text-link'
 import { Switch } from '@/components/motion/switch'
 import { Tabs, TabsList, TabsTrigger } from '@/components/motion/tabs'
 import { useTheme } from '@/components/theme-provider'
@@ -30,7 +30,7 @@ const HUMAN_HELP_ID = 'human-help'
 const CLEANUP_TIP_ID = 'task-cleanup-tip'
 const THEME_ID = 'theme'
 
-/** Every setting in one place, each in plain words. */
+/** Every setting in one place, each in plain words (design page 07, "Settings"). */
 export function Settings() {
   return (
     <Page>
@@ -80,8 +80,11 @@ function AgentSwitches() {
   if (settings.isError) {
     return (
       <SettingsSection title="While your AI works">
-        <p role="alert" className="px-5 py-4 text-[14.5px] text-ink-2">
-          Couldn’t load these settings. Check that BrowserOS is running, then
+        <p
+          role="alert"
+          className="text-[14px] text-muted-foreground leading-[21px]"
+        >
+          Couldn’t load these settings. Check that GoatBrowser is running, then
           open this page again.
         </p>
       </SettingsSection>
@@ -128,7 +131,7 @@ function AgentSwitches() {
       >
         {/* One alert for every switch in this section, under its last row. */}
         {updateSettings.isError ? (
-          <p role="alert" className="text-[13.5px] text-red-ink">
+          <p role="alert" className="text-[13px] text-red-ink leading-5">
             Couldn’t save that setting. Try again.
           </p>
         ) : null}
@@ -144,10 +147,9 @@ function AgentSwitches() {
 function NotificationCheck() {
   const permission = useNotificationPermission()
   return (
-    <div className="flex flex-col items-start gap-2">
-      <Button
-        variant="secondary"
-        size="sm"
+    <div className="flex flex-col items-start gap-1">
+      <button
+        type="button"
         onClick={() =>
           showTestNotification()
             .catch((error) =>
@@ -155,15 +157,15 @@ function NotificationCheck() {
             )
             .finally(() => void permission.refetch())
         }
-        className="font-semibold"
+        className={TEXT_LINK_CLASS}
       >
-        <BellRing aria-hidden className="size-4" />
+        <BellRing aria-hidden className="size-3.5" />
         Send a test notification
-      </Button>
+      </button>
       {permission.data === 'denied' ? (
-        <p role="status" className="text-[13.5px] text-amber-ink">
-          Your Mac is blocking notifications from BrowserOS. To allow them, open
-          System Settings, click Notifications, then BrowserOS.
+        <p role="status" className="text-[13px] text-amber-ink leading-5">
+          Your Mac is blocking notifications from GoatBrowser. To allow them,
+          open System Settings, click Notifications, then GoatBrowser.
         </p>
       ) : null}
     </div>
@@ -176,7 +178,7 @@ const THEME_OPTIONS = [
   { value: 'system', label: 'Match browser', Icon: Monitor },
 ] as const
 
-/** Light, dark, or whatever BrowserOS itself is set to. */
+/** Light, dark, or whatever GoatBrowser itself is set to. */
 function Appearance() {
   const { theme, setTheme } = useTheme()
   return (
@@ -184,7 +186,7 @@ function Appearance() {
       <SettingRow
         id={THEME_ID}
         title="Theme"
-        description="Match browser follows your BrowserOS appearance setting."
+        description="Match browser follows your GoatBrowser appearance setting."
         control={
           <Tabs
             variant="segment"
@@ -194,14 +196,14 @@ function Appearance() {
             <TabsList
               aria-label="Theme"
               aria-describedby={`${THEME_ID}-description`}
-              className="border border-border-2"
+              className="gap-1 bg-transparent p-0"
             >
               {THEME_OPTIONS.map(({ value, label, Icon }) => (
                 <TabsTrigger
                   key={value}
                   value={value}
-                  icon={<Icon className="size-4" />}
-                  className="font-semibold text-[13.5px]"
+                  icon={<Icon className="size-3.5" />}
+                  className="h-7 px-2.5 font-normal text-[13px]"
                 >
                   {label}
                 </TabsTrigger>

@@ -47,15 +47,16 @@ export function PlaybackTransport({
   const mode = finished ? 'restart' : isPlaying ? 'pause' : 'play'
 
   return (
-    <div className="flex items-center gap-3 px-1 pt-1">
+    <div className="flex items-center gap-3">
       <Button
         size="icon"
+        variant="ghost"
         onClick={togglePlay}
         disabled={disabled}
         aria-label={
           finished ? 'Restart playback' : isPlaying ? 'Pause' : 'Play'
         }
-        className="size-10 shrink-0 rounded-full"
+        className="-ml-2 size-8 shrink-0 rounded-md"
       >
         <ActionSwapRollIcon value={mode}>
           {mode === 'restart' ? (
@@ -80,7 +81,9 @@ export function PlaybackTransport({
           onValueChange={onSeek}
           disabled={disabled}
           showTicks={false}
-          className="h-9 bg-accent-tint [&>div:first-child>div]:bg-primary/25"
+          // The design's thin scrubber: a 4px muted track with the played part
+          // in moss and a round moss handle, inside the full-height hit area.
+          className="h-8 rounded-none bg-transparent [&>div:first-child>div]:rounded-full [&>div:first-child>div]:bg-primary [&>div:first-child]:inset-y-[14px] [&>div:first-child]:rounded-full [&>div:first-child]:bg-muted [&_[role=slider]]:size-3 [&_[role=slider]]:bg-primary [&_[role=slider]]:ring-card"
         />
         {/* Same 10px inset as the slider's handle, so marks line up with time. */}
         <div className="pointer-events-none absolute inset-x-[10px] inset-y-0">
@@ -121,7 +124,7 @@ export function PlaybackTransport({
           })}
         </div>
       </div>
-      <span className="shrink-0 text-[13.5px] text-ink-3 tabular-nums">
+      <span className="shrink-0 text-[13px] text-muted-foreground tabular-nums leading-5">
         {formatTime(time)} / {formatTime(totalSeconds)}
       </span>
       <Tabs
@@ -134,14 +137,14 @@ export function PlaybackTransport({
       >
         <TabsList
           aria-label="Playback speed"
-          className="border border-border-2"
+          className="gap-0.5 bg-transparent p-0"
         >
           {PLAYBACK_SPEEDS.map((s) => (
             <TabsTrigger
               key={s}
               value={String(s)}
               disabled={disabled}
-              className="px-2.5 text-[13px]"
+              className="h-[26px] min-w-8 px-1.5 font-normal text-[13px]"
             >
               {s}×
             </TabsTrigger>
@@ -151,11 +154,11 @@ export function PlaybackTransport({
       {onToggleFullScreen ? (
         <Button
           size="icon"
-          variant="outline"
+          variant="ghost"
           onClick={onToggleFullScreen}
           disabled={disabled}
           aria-label={fullScreen ? 'Exit full screen' : 'Full screen'}
-          className="size-9 shrink-0 border-border-2"
+          className="-mr-2 ml-auto size-8 shrink-0 rounded-md"
         >
           {fullScreen ? (
             <Minimize2 aria-hidden className="size-4" />

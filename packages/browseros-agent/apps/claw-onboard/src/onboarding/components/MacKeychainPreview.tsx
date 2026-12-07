@@ -7,7 +7,9 @@ const BUTTON =
 /**
  * An inert, flat drawing of the OS-owned Keychain prompt with Allow ringed
  * (Paper 2b); credentials only ever go to macOS. It is drawn at twice its
- * 228×104 size, so the caller halves it with `zoom`.
+ * 228×104 size, so the caller halves it with `zoom`. Its greys and the blue
+ * Allow button copy macOS, not the app palette; the helper name must match
+ * the shipped binary (PRODUCT_FULLNAME + " Helper").
  */
 export function MacKeychainPreview({ className }: { className?: string }) {
   return (
@@ -46,12 +48,17 @@ export function MacKeychainPreview({ className }: { className?: string }) {
               strokeLinecap="round"
             />
           </svg>
-          <NeoMark className="absolute top-[34px] left-[30px] size-[22px] rounded-[5px]" />
+          {/* The requesting app's icon badge: the mark on its moss tile. */}
+          <NeoMark
+            tile
+            detail="simple"
+            className="absolute top-[34px] left-[30px] size-[22px] rounded-[5px]"
+          />
         </div>
         <div className="flex w-[352px] shrink-0 flex-col gap-1.5">
           <p className="m-0 font-bold text-[13.2px] leading-[17.6px]">
-            BrowserOS neo Helper wants to use your confidential information
-            stored in &ldquo;Chrome Safe Storage&rdquo; in your keychain.
+            GoatBrowser Helper wants to use your confidential information stored
+            in &ldquo;Chrome Safe Storage&rdquo; in your keychain.
           </p>
           <p className="m-0 text-[#4A4F58] text-[11.6px] leading-4">
             To allow this, enter the &ldquo;login&rdquo; keychain password.

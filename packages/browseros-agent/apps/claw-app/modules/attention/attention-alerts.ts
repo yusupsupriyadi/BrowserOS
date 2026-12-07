@@ -119,7 +119,7 @@ export function createAttentionAlerts(): AttentionAlerts {
         await chrome.action.setTitle({
           title:
             count === 0
-              ? 'BrowserOS neo'
+              ? 'GoatBrowser'
               : `${count} ${count === 1 ? 'agent needs' : 'agents need'} you`,
         })
       } catch {}
@@ -134,7 +134,7 @@ export async function showTestNotification(): Promise<void> {
     iconUrl: iconUrl(),
     title: 'Your AI agent needs you',
     message:
-      'This is how neo tells you an agent is stuck on a sign-in, a code or a captcha.',
+      'This is how GoatBrowser tells you an agent is stuck on a sign-in, a code or a captcha.',
     priority: 2,
   })
 }

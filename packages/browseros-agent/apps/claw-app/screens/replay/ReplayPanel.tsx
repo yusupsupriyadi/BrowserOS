@@ -87,7 +87,7 @@ export function ReplayPanel({
               type="button"
               data-resume-follow
               onClick={resumeFollow}
-              className="ml-auto shrink-0 rounded-md bg-accent-tint px-2.5 py-1 font-semibold text-accent-ink text-xs"
+              className="ml-auto shrink-0 cursor-pointer rounded-md bg-accent-tint px-2.5 py-1 text-[13px] text-accent-ink"
             >
               Resume follow
             </button>
@@ -95,19 +95,13 @@ export function ReplayPanel({
         </div>
       )}
       {view.incompleteUntilMs !== null && (
-        <div
-          role="status"
-          className="rounded-md border border-amber/30 bg-amber-tint px-3 py-2 font-medium text-ink-2 text-xs"
-        >
+        <div role="status" className="text-[13px] text-amber-ink leading-5">
           Recording incomplete — playback starts at{' '}
           {formatIncompleteOffset(view.incompleteUntilMs)}
         </div>
       )}
       {view.incompleteUntilMs === null && view.knownIncomplete && (
-        <div
-          role="status"
-          className="rounded-md border border-amber/30 bg-amber-tint px-3 py-2 font-medium text-ink-2 text-xs"
-        >
+        <div role="status" className="text-[13px] text-amber-ink leading-5">
           Recording incomplete — this replay contains a known gap
         </div>
       )}
@@ -135,7 +129,7 @@ export function ReplayPanel({
               speed={playback.speed}
             />
           ) : (
-            <div className="flex flex-1 items-center justify-center rounded-md border border-border-2 bg-card text-ink-3 text-sm shadow-sm">
+            <div className="flex flex-1 items-center justify-center rounded-[10px] bg-muted text-[13px] text-muted-foreground">
               No visual recording for this tab
             </div>
           )}
@@ -150,7 +144,7 @@ export function ReplayPanel({
               tabIndex={-1}
               aria-label="Full screen"
               onClick={onToggleFullScreen}
-              className="pointer-events-none absolute top-12 right-3 z-10 flex items-center gap-1.5 rounded-md bg-ink-deep/90 py-1.5 pr-2.5 pl-2 font-semibold text-[12.5px] text-white leading-4 opacity-0 transition-opacity duration-200 group-hover/viewport:pointer-events-auto group-hover/viewport:opacity-100"
+              className="pointer-events-none absolute top-9 right-3 z-10 flex items-center gap-1.5 rounded-md bg-ink-deep/90 py-1.5 pr-2.5 pl-2 font-semibold text-[12px] text-white leading-4 opacity-0 transition-opacity duration-200 group-hover/viewport:pointer-events-auto group-hover/viewport:opacity-100"
             >
               <Maximize2 aria-hidden className="size-[15px]" />
               Full screen

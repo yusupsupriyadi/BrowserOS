@@ -54,13 +54,13 @@ export const FIRST_RUN_COPY = {
   noneFound: 'I didn’t find an AI agent yet.',
   getClaude: 'Get Claude',
   coworkQuestion: 'Using Claude Cowork?',
-  coworkAction: 'Add neo to Claude',
-  coworkUpdate: 'Update neo in Claude',
+  coworkAction: 'Add GoatBrowser to Claude',
+  coworkUpdate: 'Update GoatBrowser in Claude',
   coworkOpening: 'Opening Claude…',
   coworkWaiting: 'Claude is open. Click Install there.',
   coworkStuck: 'Didn’t see Claude ask?',
   coworkGuide: 'Set it up step by step',
-  coworkConnected: 'neo is added to the Claude desktop app.',
+  coworkConnected: 'GoatBrowser is added to the Claude desktop app.',
   tryLabel: 'Your turn',
 } as const
 
@@ -71,4 +71,4 @@ export const GET_CLAUDE_URL = 'https://claude.ai/download'
  * so the pill copies what the person just watched.
  */
 export const TRY_PROMPT =
-  'Use neo, find me the cheapest one-way flight to NYC next Friday on Google Flights.'
+  'Use GoatBrowser, find me the cheapest one-way flight to NYC next Friday on Google Flights.'

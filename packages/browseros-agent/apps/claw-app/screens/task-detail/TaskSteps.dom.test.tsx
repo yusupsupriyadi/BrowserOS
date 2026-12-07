@@ -164,9 +164,9 @@ describe('neo’s run in What happened', () => {
     ])
 
     expect(rows()).toEqual([
-      'ultrafastneo took over the clicking“Add the 2-pack to the cart”0:01',
+      'GoatBrowser took over the clicking“Add the 2-pack to the cart”0:01',
       'Clicked on shop.example.com+1.0s',
-      'neo handed the page back to ClaudeSteps1Time4 secPages read4Tokens saved12kClaude carried on at 0:06',
+      'GoatBrowser handed the page back to ClaudeSteps1Time4 secPages read4Claude carried on at 0:06',
       'Typed into shop.example.com0:06',
     ])
     expect(container.textContent).not.toContain('Back to your agent')
@@ -179,7 +179,7 @@ describe('neo’s run in What happened', () => {
       call('act', 2_000, { args: { kind: 'click' } }),
     ])
 
-    expect(container.textContent).toContain('neo finished it')
+    expect(container.textContent).toContain('GoatBrowser finished it')
     expect(container.textContent).not.toContain('handed')
   })
 
@@ -200,7 +200,7 @@ describe('neo’s run in What happened', () => {
       [pursue('handed_back'), call('act', 2_000, { args: { kind: 'click' } })],
       { onSelectRunEnd: (takeover) => ends.push(takeover) },
     )
-    await click(button('neo handed the page back'))
+    await click(button('GoatBrowser handed the page back'))
     expect(ends).toEqual([0])
 
     await renderSteps(
@@ -208,24 +208,24 @@ describe('neo’s run in What happened', () => {
       { activeIndex: 1, chosenRunEnd: 0 },
     )
     const current = container.querySelector('[aria-current="step"]')
-    expect(current?.textContent).toContain('neo handed the page back')
+    expect(current?.textContent).toContain('GoatBrowser handed the page back')
   })
 
   it('folds a long run to one row and opens it on click', async () => {
     await renderSteps(longRun(8))
 
-    expect(container.textContent).toContain('8 steps by neo in 4 sec')
+    expect(container.textContent).toContain('8 steps by GoatBrowser in 4 sec')
     expect(container.textContent).not.toContain('+0.1s')
     await click(button('Show them'))
     expect(container.textContent).toContain('+0.1s')
-    expect(container.textContent).toContain('Fold neo’s 8 steps')
+    expect(container.textContent).toContain('Fold GoatBrowser’s 8 steps')
   })
 
   it('opens a folded run when the playing or chosen step is inside it', async () => {
     await renderSteps(longRun(8), { activeIndex: 3 })
 
     expect(container.textContent).toContain('+0.9s')
-    expect(container.textContent).not.toContain('steps by neo')
+    expect(container.textContent).not.toContain('steps by GoatBrowser')
   })
 
   it('keeps a short run open', async () => {

@@ -68,9 +68,9 @@ export function ConnectedApps({ harnesses }: ConnectedAppsProps) {
           side="bottom"
           align="start"
           sideOffset={12}
-          className="w-[252px] border border-border-2 bg-card p-2"
+          className="w-[252px] border border-border bg-card p-2"
         >
-          <div className="flex items-baseline justify-between px-2.5 pt-1.5 pb-2 font-semibold text-[13px] text-cyanotype-ink leading-[18px]">
+          <div className="flex items-baseline justify-between px-2.5 pt-1.5 pb-2 font-semibold text-[13px] text-foreground leading-[18px]">
             {FIRST_RUN_COPY.connectedApps}
             <span className="font-medium text-ink-3">{harnesses.length}</span>
           </div>
@@ -78,7 +78,7 @@ export function ConnectedApps({ harnesses }: ConnectedAppsProps) {
             {harnesses.map((harness) => (
               <li
                 key={harness}
-                className="flex h-9 items-center gap-2.5 rounded-md px-2.5 font-medium text-[14px] text-cyanotype-ink leading-5"
+                className="flex h-9 items-center gap-2.5 rounded-md px-2.5 font-medium text-[14px] text-foreground leading-5"
               >
                 <span className="flex size-5 shrink-0 items-center justify-center">
                   <HarnessIcon harness={harness} className="size-4" />
@@ -87,12 +87,12 @@ export function ConnectedApps({ harnesses }: ConnectedAppsProps) {
               </li>
             ))}
           </ul>
-          <p className="m-0 border-border-2 border-t px-2.5 pt-2.5 pb-1 text-[12.5px] text-ink-3 leading-4">
+          <p className="m-0 border-border border-t px-2.5 pt-2.5 pb-1 text-[12px] text-ink-3 leading-4">
             {FIRST_RUN_COPY.restartHint}
           </p>
         </MorphPopoverContent>
       </MorphPopover>
-      <span className="font-semibold text-[14px] text-cyanotype-ink leading-[18px]">
+      <span className="font-semibold text-[14px] text-foreground leading-[18px]">
         {FIRST_RUN_COPY.connected}
       </span>
     </div>

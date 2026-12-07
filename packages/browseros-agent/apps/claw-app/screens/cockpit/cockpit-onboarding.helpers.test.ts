@@ -52,7 +52,7 @@ describe('cockpit first-run copy', () => {
     expect(line(FIRST_RUN_COPY.noApps)).toBe('Almost there. Watch me first.')
     expect(
       `${FIRST_RUN_COPY.coworkQuestion} ${FIRST_RUN_COPY.coworkAction}`,
-    ).toBe('Using Claude Cowork? Add neo to Claude')
+    ).toBe('Using Claude Cowork? Add GoatBrowser to Claude')
     expect(FIRST_RUN_COPY.tryLabel).toBe('Your turn')
     expect(FIRST_RUN_COPY.restartHint).toBe('If one is open, restart it once.')
     const copy = [
@@ -66,7 +66,7 @@ describe('cockpit first-run copy', () => {
 
   it('offers one task: the demo’s own, word for word', () => {
     expect(TRY_PROMPT).toBe(
-      'Use neo, find me the cheapest one-way flight to NYC next Friday on Google Flights.',
+      'Use GoatBrowser, find me the cheapest one-way flight to NYC next Friday on Google Flights.',
     )
   })
 

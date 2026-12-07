@@ -1,53 +1,47 @@
 import { ExternalLink } from 'lucide-react'
-import { ButtonLink } from '@/components/motion/button/base'
-import { Card } from '@/components/motion/card'
+import { SectionHeading } from '@/components/layout/SectionHeading'
+import { TEXT_LINK_CLASS } from '@/components/layout/text-link'
 import { SiteBadge } from '@/components/skills/SiteBadge'
 import type { VisitedPage } from './task-detail.helpers'
 
-/** The web pages a task went to, each with a way to open it again. */
+/**
+ * The web pages a task went to (design page 07, "Pages it visited"): each as
+ * a line with its icon, title and address, a rule between them, and Open as a
+ * moss word at the right end.
+ */
 export function PagesVisited({ pages }: { pages: VisitedPage[] }) {
   if (pages.length === 0) return null
   return (
-    <section aria-labelledby="pages-title" className="flex flex-col gap-3.5">
-      <h2
-        id="pages-title"
-        className="font-bold text-[19px] text-cyanotype-ink tracking-[-0.015em]"
-      >
-        Pages it visited
-      </h2>
-      <Card
-        size="compact"
-        className="gap-0 divide-y divide-border-2 overflow-hidden border-border-2 bg-card py-0 shadow-card"
-      >
+    <section aria-labelledby="pages-title" className="flex flex-col gap-1.5">
+      <SectionHeading id="pages-title" title="Pages it visited" />
+      <ul className="flex flex-col divide-y divide-border">
         {pages.map((page) => (
-          <div
-            key={page.url}
-            className="flex items-center gap-3.5 px-4 py-3 sm:px-[18px]"
-          >
-            <SiteBadge site={page.url} className="size-8" />
+          <li key={page.url} className="flex items-center gap-3 py-2.5">
+            <SiteBadge
+              site={page.url}
+              className="size-4 rounded-full border-0 bg-transparent"
+            />
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate font-semibold text-[15px] text-cyanotype-ink">
+              <span className="truncate text-[14px] text-foreground leading-[21px]">
                 {page.title}
               </span>
-              <span className="truncate text-[13px] text-ink-3">
+              <span className="truncate text-[13px] text-muted-foreground leading-5">
                 {page.url.replace(/^https?:\/\/(www\.)?/, '')}
               </span>
             </span>
-            <ButtonLink
+            <a
               href={page.url}
               target="_blank"
               rel="noreferrer"
-              variant="ghost"
-              size="sm"
-              aria-label={`Open ${page.title}`}
-              className="h-8 shrink-0 font-semibold text-[13px]"
+              aria-label={`Open ${page.title} in a new tab`}
+              className={`${TEXT_LINK_CLASS} shrink-0`}
             >
               Open
-              <ExternalLink aria-hidden className="size-[14px]" />
-            </ButtonLink>
-          </div>
+              <ExternalLink aria-hidden className="size-3.5" />
+            </a>
+          </li>
         ))}
-      </Card>
+      </ul>
     </section>
   )
 }

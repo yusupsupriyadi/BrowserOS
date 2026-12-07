@@ -68,23 +68,27 @@ export function Switch({
           onPointerLeave={() => setIsPressed(false)}
           initial={false}
           data-state={checked ? "checked" : "unchecked"}
+          // claw-app: the GoatBrowser switch (design page 03, "Switch") is
+          // 32x18 with a 16px knob; the after: layer widens the hit area to
+          // 48x42 without changing how it looks.
           className={cn(
-            "group peer inline-flex h-7 w-12 shrink-0 cursor-pointer items-center px-1 rounded-full outline-none transition-colors duration-200",
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            "disabled:cursor-not-allowed disabled:opacity-60",
-            checked ? "justify-end bg-primary" : "justify-start bg-muted-foreground/60",
+            "group peer relative inline-flex h-[18px] w-8 shrink-0 cursor-pointer items-center px-px rounded-full outline-none transition-colors duration-200",
+            "after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            checked ? "justify-end bg-primary" : "justify-start bg-input",
           )}
         >
           <motion.div
             ref={thumbRef}
             layout
             animate={{ scale: squish ? 0.9 : 1 }}
-            className="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-md"
+            className="pointer-events-none block size-4 rounded-full bg-background"
           >
             {/* Stretch toward the destination while active. */}
             <div
               className={cn(
-                "size-5",
+                "size-4",
                 squish && (checked ? "ml-1" : "mr-1"),
               )}
             />

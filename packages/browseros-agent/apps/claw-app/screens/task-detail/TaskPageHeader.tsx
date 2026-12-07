@@ -1,13 +1,13 @@
 import type { SessionSummary } from '@browseros/claw-api'
-import { ExternalLink, UserRound } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { useLocation } from 'react-router'
 import { SessionStatusBadge } from '@/components/audit/SessionStatusBadge'
-import { AgentMark } from '@/components/harness/AgentMark'
+import { HarnessIcon } from '@/components/harness/HarnessIcon'
+import { agentIdentity } from '@/components/harness/harness.types'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ButtonLink } from '@/components/motion/button/base'
 import { MakeSkillButton } from '@/components/skills/MakeSkillButton'
 import { taskDayAndTime, tookLabel } from '@/screens/audit/audit.helpers'
-import { UltrafastLine } from './UltrafastLine'
 
 interface TaskPageHeaderProps {
   session: SessionSummary
@@ -16,8 +16,9 @@ interface TaskPageHeaderProps {
 }
 
 /**
- * Status, agent, when and how long, then the task in a sentence and its summary, and on an
- * ultrafast task what neo did.
+ * The task page's opening (design page 07, "Task detail"): the way back, one
+ * meta line with the status in words, the agent, when and how long, then the
+ * task as the title with its two actions, and its summary when there is one.
  */
 export function TaskPageHeader({ session, lastPageUrl }: TaskPageHeaderProps) {
   const location = useLocation()
@@ -31,69 +32,59 @@ export function TaskPageHeader({ session, lastPageUrl }: TaskPageHeaderProps) {
       : '/audit'
   const back =
     from === '/' ? { to: '/', label: 'Home' } : { to: from, label: 'History' }
+  const agent = agentIdentity(session.harness, session.label || session.slug)
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeader
-        back={back}
-        eyebrow={
-          <>
-            <SessionStatusBadge
-              status={session.status}
-              sessionId={session.sessionId}
-              size="md"
-            />
-            <span className="flex flex-wrap items-center gap-2 text-[13.5px] text-ink-3">
-              <AgentMark
-                harness={session.harness}
-                label={session.label || session.slug}
-                color={session.color}
-              />
-              <span aria-hidden>·</span>
-              <span>{taskDayAndTime(session.startedAt, Date.now())}</span>
-              <span aria-hidden>·</span>
-              <span>{tookLabel(session.durationMs)}</span>
-              {session.browserProfile ? (
-                <>
-                  <span aria-hidden>·</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border-2 bg-card px-2.5 py-0.5 font-semibold text-[12.5px] text-ink-2">
-                    <UserRound aria-hidden className="size-3.5" />
-                    In your {session.browserProfile.name} profile
-                  </span>
-                </>
-              ) : null}
+    <PageHeader
+      back={back}
+      eyebrow={
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <SessionStatusBadge
+            status={session.status}
+            sessionId={session.sessionId}
+          />
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground leading-5">
+            <span aria-hidden className="grid size-[13px] place-items-center">
+              {agent.harness ? (
+                <HarnessIcon harness={agent.harness} className="size-[13px]" />
+              ) : (
+                <span
+                  className="size-2 rounded-full"
+                  style={{ background: session.color ?? 'currentColor' }}
+                />
+              )}
             </span>
-          </>
-        }
-        title={
-          <span className="text-[26px] md:text-[28px]">{session.name}</span>
-        }
-        lede={
-          session.taskSummary ? (
-            <p className="max-w-[68ch] text-[17px] text-ink leading-[1.55]">
-              {session.taskSummary}
-            </p>
-          ) : undefined
-        }
-        actions={
-          <>
-            <MakeSkillButton task={session} surface="page" />
-            {lastPageUrl ? (
-              <ButtonLink
-                href={lastPageUrl}
-                target="_blank"
-                rel="noreferrer"
-                variant="secondary"
-                size="sm"
-                className="h-[34px] px-3.5 font-semibold text-[13.5px]"
-              >
-                Open the last page
-                <ExternalLink aria-hidden className="size-[15px]" />
-              </ButtonLink>
+            <span>
+              {agent.name} · {taskDayAndTime(session.startedAt, Date.now())} ·{' '}
+              {tookLabel(session.durationMs)}
+            </span>
+            {session.browserProfile ? (
+              <span className="inline-flex items-center gap-1">
+                <span aria-hidden>·</span>
+                <UserRound aria-hidden className="size-3.5" />
+                In your {session.browserProfile.name} profile
+              </span>
             ) : null}
-          </>
-        }
-      />
-      <UltrafastLine session={session} />
-    </div>
+          </span>
+        </span>
+      }
+      title={session.name}
+      lede={session.taskSummary || undefined}
+      actions={
+        <>
+          <MakeSkillButton task={session} surface="page" />
+          {lastPageUrl ? (
+            <ButtonLink
+              href={lastPageUrl}
+              target="_blank"
+              rel="noreferrer"
+              variant="outline"
+            >
+              Open the last page
+              <span className="sr-only"> (opens in a new tab)</span>
+            </ButtonLink>
+          ) : null}
+        </>
+      }
+    />
   )
 }

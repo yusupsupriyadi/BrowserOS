@@ -37,7 +37,7 @@ export function UseSkill({
   const { copied, copy } = useCopyText()
   const phrase = skillCommand(name)
   return (
-    <section className="rounded-[22px] border border-border-2 bg-card-tint p-4 shadow-card sm:p-6">
+    <section>
       <button
         type="button"
         aria-label={`Copy ${phrase}`}
@@ -47,28 +47,22 @@ export function UseSkill({
           }
         }}
         className={cn(
-          'group/use flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border bg-card py-2.5 pr-2.5 pl-4 text-left shadow-card outline-none transition-[border-color,box-shadow] duration-300 focus-visible:ring-2 focus-visible:ring-ring sm:pl-[22px]',
-          copied
-            ? 'border-primary/55 ring-[5px] ring-primary/12'
-            : 'border-accent-tint-2 hover:border-primary/40',
+          'group/use flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg py-2.5 pr-3 pl-4 text-left outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring',
+          copied ? 'bg-accent-tint ring-1 ring-primary/40' : 'bg-muted',
         )}
       >
-        <SkillPhrase
-          name={name}
-          className="flex-1 text-[16px] leading-[1.4] sm:text-[20px]"
-        />
+        <SkillPhrase name={name} className="flex-1 text-[13px] leading-5" />
         <span
           aria-hidden
           className={cn(
-            'inline-flex h-[52px] shrink-0 items-center gap-2 rounded-[13px] bg-primary px-[18px] font-semibold text-[15.5px] text-primary-foreground transition-colors group-hover/use:bg-primary/90 sm:px-[22px]',
-            '[&_svg]:size-[18px]',
+            'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-primary px-2.5 font-medium text-[14px] text-primary-foreground transition-colors group-hover/use:bg-accent-ink',
             copied && 'animate-copy-pop',
           )}
         >
-          <CopyCueContent copied={copied} />
+          <CopyCueContent copied={copied} icon={false} />
         </span>
       </button>
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2.5 text-[14.5px]">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] leading-5">
         <CopiedLine
           copied={copied}
           before="Then paste it into any of your agents"
@@ -85,10 +79,10 @@ export function UseSkill({
                     : undefined
                 }
                 className={cn(
-                  'inline-flex h-[30px] items-center gap-[7px] rounded-full border bg-card pr-[11px] pl-2 font-semibold text-[13px] transition-colors duration-300',
+                  'inline-flex h-7 items-center gap-1.5 rounded-md bg-muted pr-2.5 pl-2 text-[13px] transition-colors duration-300',
                   copied
-                    ? 'animate-copy-wave border-accent-tint-2 text-cyanotype-ink'
-                    : 'border-border-2 text-ink-2',
+                    ? 'animate-copy-wave bg-accent-tint text-foreground'
+                    : 'text-ink-2',
                 )}
               >
                 <HarnessIcon harness={agent} className="size-[15px]" />
@@ -99,9 +93,7 @@ export function UseSkill({
         ) : null}
       </div>
       {children ? (
-        <div className="mt-4 border-border-2 border-t border-dashed pt-3.5">
-          {children}
-        </div>
+        <div className="mt-4 border-border border-t pt-3.5">{children}</div>
       ) : null}
     </section>
   )

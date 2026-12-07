@@ -82,7 +82,7 @@ export function InkFact({ label, value }: { label: string; value: string }) {
             {parts.unit ? (
               <small
                 className={cn(
-                  'font-semibold text-[13.5px] tracking-normal',
+                  'font-semibold text-[13px] tracking-normal',
                   INK.ink2,
                 )}
               >

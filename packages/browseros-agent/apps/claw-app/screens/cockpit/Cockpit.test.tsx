@@ -1,22 +1,16 @@
 import { describe, expect, it, mock } from 'bun:test'
-import type { CockpitStats } from '@browseros/claw-api'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import type { TaskSummary } from '@/modules/api/audit.hooks'
 import * as _auditHooks from '@/modules/api/audit.hooks'
-import * as _cockpitStatsHooks from '@/modules/api/cockpit.hooks'
 import * as _connectionsHooks from '@/modules/api/connections.hooks'
-import * as _savingsHooks from '@/modules/api/savings.hooks'
 import * as _cockpitData from './cockpit.data'
 import type { LiveSessionCardRecord } from './cockpit.helpers'
 
 const cockpitDataResultKey = '__browserclawCockpitDataResult'
 const connectionsHookResultKey = '__browserclawConnectionsHookResult'
 const sessionsHookResultKey = '__browserclawSessionsHookResult'
-const statsHookOptionsKey = '__browserclawStatsHookOptions'
-const statsHookResultKey = '__browserclawStatsHookResult'
-const savingsHookResultKey = '__browserclawSavingsHookResult'
 
 function hookState() {
   return globalThis as Record<string, unknown>
@@ -68,30 +62,6 @@ mock.module('@/modules/api/connections.hooks', () => ({
   }),
 }))
 
-mock.module('@/modules/api/cockpit.hooks', () => ({
-  ..._cockpitStatsHooks,
-  useCockpitStats: (options?: { enabled?: boolean }) => {
-    hookState()[statsHookOptionsKey] = options
-    return (
-      hookState()[statsHookResultKey] ?? {
-        data: undefined,
-        isPending: true,
-        isError: false,
-      }
-    )
-  },
-}))
-
-mock.module('@/modules/api/savings.hooks', () => ({
-  ..._savingsHooks,
-  usePlanSavings: () =>
-    hookState()[savingsHookResultKey] ?? {
-      data: undefined,
-      isPending: true,
-      isError: false,
-    },
-}))
-
 const { Cockpit } = await import('./Cockpit')
 
 const sampleTask: TaskSummary = {
@@ -109,46 +79,8 @@ const sampleTask: TaskSummary = {
   errorCount: 0,
 }
 
-const zeroWindow = {
-  browserClawTokenEstimate: 0,
-  screenshotFirstTokenEstimate: 0,
-  rawTokenSavingsEstimate: 0,
-  humanTimeSavedMs: 0,
-  sessionCount: 0,
-  toolCallCount: 0,
-}
-
-const measuredStats: CockpitStats = {
-  hasMeasuredStats: true,
-  allTime: {
-    browserClawTokenEstimate: 12_400,
-    screenshotFirstTokenEstimate: 120_000,
-    rawTokenSavingsEstimate: 107_600,
-    humanTimeSavedMs: 7_500_000,
-    sessionCount: 12,
-    toolCallCount: 78,
-  },
-  last30Days: {
-    browserClawTokenEstimate: 2_400,
-    screenshotFirstTokenEstimate: 20_000,
-    rawTokenSavingsEstimate: 17_600,
-    humanTimeSavedMs: 1_500_000,
-    sessionCount: 3,
-    toolCallCount: 18,
-  },
-  last7Days: zeroWindow,
-}
-
-const unmeasuredStats: CockpitStats = {
-  hasMeasuredStats: false,
-  allTime: zeroWindow,
-  last30Days: zeroWindow,
-  last7Days: zeroWindow,
-}
-
 type ConnectionsState = 'empty' | 'installed' | 'pending'
 type SessionsState = 'empty' | 'history'
-type StatsState = 'error' | 'loading' | 'measured' | 'unmeasured'
 
 function setCockpitSessions(sessions: LiveSessionCardRecord[]) {
   hookState()[cockpitDataResultKey] = {
@@ -186,66 +118,16 @@ function setSessionsState(state: SessionsState) {
   }
 }
 
-function setStatsState(state: StatsState) {
-  hookState()[statsHookResultKey] =
-    state === 'measured'
-      ? { data: measuredStats, isPending: false, isError: false }
-      : state === 'unmeasured'
-        ? { data: unmeasuredStats, isPending: false, isError: false }
-        : state === 'error'
-          ? { data: undefined, isPending: false, isError: true }
-          : { data: undefined, isPending: true, isError: false }
-}
-
-function statsQueryEnabled(): boolean | undefined {
-  return (hookState()[statsHookOptionsKey] as { enabled?: boolean } | undefined)
-    ?.enabled
-}
-
 function renderApp(
   options: {
     connections?: ConnectionsState
     liveSessions?: LiveSessionCardRecord[]
     sessions?: SessionsState
-    stats?: StatsState
-    ultrafast?: boolean
   } = {},
 ): string {
   setCockpitSessions(options.liveSessions ?? [])
   setConnectionsState(options.connections ?? 'empty')
   setSessionsState(options.sessions ?? 'history')
-  setStatsState(options.stats ?? 'loading')
-  hookState()[statsHookOptionsKey] = undefined
-  hookState()[savingsHookResultKey] = options.ultrafast
-    ? {
-        data: {
-          totals: { durationMs: 80_000, pagesRead: 38, tokensSaved: 253_678 },
-          tasks: 5,
-          latest: [],
-          meter: {
-            since: 1,
-            tokensSaved: 253_678,
-            runTimes: [],
-            neoStepShare: 64,
-            fastestRunMs: 3_095,
-            periods: { since: { timeSavedMs: 36 * 60_000 } },
-          },
-        },
-        isPending: false,
-        isError: false,
-        isSuccess: true,
-      }
-    : {
-        // A server whose savings carry no meter: ultrafast is off there.
-        data: {
-          totals: { durationMs: 0, pagesRead: 0, tokensSaved: 0 },
-          tasks: 0,
-          latest: [],
-        },
-        isPending: false,
-        isError: false,
-        isSuccess: true,
-      }
 
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -279,17 +161,14 @@ describe('Cockpit', () => {
     const firstRun = renderApp({ connections: 'empty', sessions: 'empty' })
     expect(firstRun).toContain('Your turn')
     expect(firstRun).not.toMatch(/Good (morning|afternoon|evening)/)
-    expect(statsQueryEnabled()).toBe(false)
 
     const ready = renderApp({ connections: 'installed', sessions: 'history' })
     expect(ready).toMatch(/Good (morning|afternoon|evening)/)
-    expect(statsQueryEnabled()).toBe(true)
   })
 
-  it('waits for both onboarding probes before choosing a shell or loading stats', () => {
+  it('waits for both onboarding probes before choosing a shell', () => {
     const html = renderApp({ connections: 'pending', sessions: 'empty' })
     expect(html).not.toContain('Your turn')
-    expect(statsQueryEnabled()).toBe(false)
   })
 
   it('shows the live Home for a connected session even before any setup or history', () => {
@@ -301,52 +180,5 @@ describe('Cockpit', () => {
     expect(html).toContain('Your AI agents are working on one task.')
     expect(html).toContain('data-stop-session="session-connected"')
     expect(html).not.toContain('Your turn')
-  })
-
-  it('shows savings right under the greeting once neo has finished a task', () => {
-    const measured = renderApp({ connections: 'installed', stats: 'measured' })
-    expect(measured).toMatch(/<\/header><section aria-label="Savings"/)
-    expect(measured).toContain('AI tokens saved')
-
-    const waiting = renderApp({
-      connections: 'installed',
-      stats: 'measured',
-      liveSessions: [
-        {
-          ...liveSession,
-          helpRequest: {
-            requestId: 'help-1',
-            reason: 'Enter the verification code',
-            browserTabId: 77,
-            requestedAt: 100,
-          },
-        },
-      ],
-    })
-    expect(waiting.indexOf('aria-label="Savings"')).toBeGreaterThan(-1)
-    expect(waiting.indexOf('aria-label="Savings"')).toBeLessThan(
-      waiting.indexOf('aria-label="Waiting for you"'),
-    )
-
-    const none = renderApp({ connections: 'installed', stats: 'unmeasured' })
-    expect(none).not.toContain('aria-label="Savings"')
-  })
-
-  it('shows the ultrafast card in place of the savings strip when the server has the meter', () => {
-    const customer = renderApp({
-      connections: 'installed',
-      stats: 'measured',
-      ultrafast: true,
-    })
-    expect(customer).toMatch(
-      /<\/header><div class="@container"><section aria-label="ultrafast"/,
-    )
-    expect(customer).toContain('tokens saved')
-    expect(customer).toContain('steps done by neo')
-    expect(customer).not.toContain('aria-label="Savings"')
-
-    const noMeter = renderApp({ connections: 'installed', stats: 'measured' })
-    expect(noMeter).toContain('aria-label="Savings"')
-    expect(noMeter).not.toContain('aria-label="ultrafast"')
   })
 })

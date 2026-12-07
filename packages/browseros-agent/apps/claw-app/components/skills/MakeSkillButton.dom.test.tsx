@@ -318,8 +318,10 @@ describe('making a skill from a task', () => {
     expect(asked?.querySelector('a[href="/pro"]')).toBeNull()
     expect(text()).not.toContain('Copied. Now paste it into Claude Code.')
 
-    await click(button('Copy save this as a skill in neo', asked ?? undefined))
-    expect(clipboard).toEqual(['save this as a skill in neo'])
+    await click(
+      button('Copy save this as a skill in GoatBrowser', asked ?? undefined),
+    )
+    expect(clipboard).toEqual(['save this as a skill in GoatBrowser'])
     expect(text()).toContain('Copied. Now paste it into Claude Code.')
 
     await click(button('Done', asked ?? undefined))

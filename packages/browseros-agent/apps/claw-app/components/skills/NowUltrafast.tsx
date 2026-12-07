@@ -98,16 +98,16 @@ export function NowUltrafastStrip({ skill }: { skill: Skill }) {
         >
           Your skill is now ultrafast.
         </h3>
-        <p className={cn('m-0 text-[14.5px]', INK.ink2)}>
+        <p className={cn('m-0 text-[14px]', INK.ink2)}>
           {runsByItself(skill)
-            ? 'neo learned it on the first run. Next time your agent runs it in one go.'
-            : 'neo learned the fast version on the first run.'}
+            ? 'GoatBrowser learned it on the first run. Next time your agent runs it in one go.'
+            : 'GoatBrowser learned the fast version on the first run.'}
         </p>
       </div>
       <div className="flex items-baseline gap-[18px]">
         <span
           className={cn(
-            'font-extrabold text-[40px] tabular-nums leading-none tracking-[-0.03em]',
+            'font-bold text-[40px] tabular-nums leading-none tracking-[-0.03em]',
             INK.ink,
           )}
         >
@@ -130,7 +130,7 @@ export function NowUltrafastStrip({ skill }: { skill: Skill }) {
           type="button"
           onClick={() => setDismissed(true)}
           className={cn(
-            'h-[30px] rounded-lg px-3 font-semibold text-[13.5px] outline-none hover:bg-[rgb(238_243_255/0.07)] focus-visible:ring-2 focus-visible:ring-[#9cc0ff] active:translate-y-px',
+            'h-[30px] rounded-lg px-3 font-semibold text-[13px] outline-none hover:bg-[rgb(238_243_255/0.07)] focus-visible:ring-2 focus-visible:ring-[#9cc0ff] active:translate-y-px',
             INK.ink,
           )}
         >

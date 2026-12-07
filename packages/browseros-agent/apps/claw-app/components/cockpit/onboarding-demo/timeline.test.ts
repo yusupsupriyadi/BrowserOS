@@ -64,7 +64,7 @@ describe('demoFrameAt', () => {
 
   it('types the cockpit’s own prompt, and sends it before neo takes over', () => {
     expect(DEMO_PROMPT).toBe(
-      'Use neo, find me the cheapest one-way flight to NYC next Friday on Google Flights.',
+      'Use GoatBrowser, find me the cheapest one-way flight to NYC next Friday on Google Flights.',
     )
     expect(demoFrameAt(4500).agent.composer).toBe('')
     expect(demoFrameAt(9999).agent.sent).toBe(true)

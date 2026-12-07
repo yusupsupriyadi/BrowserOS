@@ -65,12 +65,8 @@ export function StepLogDialog({ session, dispatches }: StepLogDialogProps) {
   return (
     <CenterMorphModal>
       <CenterMorphModalTrigger>
-        <Button
-          variant="secondary"
-          size="sm"
-          className="h-[34px] font-semibold text-[13.5px]"
-        >
-          <List aria-hidden className="size-[15px]" />
+        <Button variant="outline">
+          <List aria-hidden className="size-4" />
           Show the full step log
         </Button>
       </CenterMorphModalTrigger>
@@ -79,19 +75,19 @@ export function StepLogDialog({ session, dispatches }: StepLogDialogProps) {
         showCloseButton
         // Portaled outside the task page's ph-no-capture wrapper, so it blocks
         // its own private content from session recordings.
-        className="ph-no-capture max-w-[920px] border-border-2 bg-card"
+        className="ph-no-capture max-w-[920px] border-border bg-card"
       >
         <div className="flex max-h-[min(820px,calc(100dvh-64px))] flex-col">
           <header className="flex flex-col gap-1 px-6 pt-6 pr-16 pb-4">
-            <h2 className="font-bold text-[20px] text-cyanotype-ink tracking-[-0.015em]">
+            <h2 className="font-bold text-[20px] text-foreground tracking-[-0.015em]">
               Full step log
             </h2>
             <p className="text-[14px] text-ink-2">
-              Everything neo recorded for this task, with the exact details your
-              AI agent sent.
+              Everything GoatBrowser recorded for this task, with the exact
+              details your AI agent sent.
             </p>
           </header>
-          <div className="flex flex-wrap items-center gap-2 border-border-2 border-y bg-bg-canvas px-6 py-2.5">
+          <div className="flex flex-wrap items-center gap-2 border-border border-y bg-bg-canvas px-6 py-2.5">
             <Tabs
               variant="segment"
               value={filter}
@@ -147,7 +143,7 @@ export function StepLogDialog({ session, dispatches }: StepLogDialogProps) {
             ))}
             <p className="flex items-center gap-3 px-3 py-3 text-[14px] text-ink-2">
               <span aria-hidden className="size-2 rounded-full bg-ink-3" />
-              <span className="font-mono text-[12.5px] text-ink-3 tabular-nums">
+              <span className="font-mono text-[12px] text-ink-3 tabular-nums">
                 {preciseOffset(
                   session.endedAt ?? Date.now(),
                   session.startedAt,
@@ -188,7 +184,7 @@ function LogRow({
       className={cn('rounded-md', open && 'bg-bg-canvas')}
     >
       <CollapsibleTrigger className="grid w-full grid-cols-[64px_minmax(0,auto)_minmax(0,1fr)_auto_16px] items-center gap-3 rounded-md px-3 py-2.5 text-left outline-none hover:bg-bg-canvas focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="font-mono text-[12.5px] text-ink-3 tabular-nums">
+        <span className="font-mono text-[12px] text-ink-3 tabular-nums">
           {preciseOffset(row.createdAt, startedAt)}
         </span>
         <span className="truncate rounded-md bg-bg-sunken px-1.5 py-0.5 font-mono text-[12px] text-ink-2">
@@ -197,7 +193,7 @@ function LogRow({
         <span
           className={cn(
             'truncate text-[14px]',
-            hidden ? 'text-ink-3' : 'text-cyanotype-ink',
+            hidden ? 'text-ink-3' : 'text-foreground',
           )}
         >
           {describeStep(row)}
@@ -207,14 +203,14 @@ function LogRow({
             </span>
           ) : null}
         </span>
-        <span className="font-mono text-[12.5px] text-ink-3 tabular-nums">
+        <span className="font-mono text-[12px] text-ink-3 tabular-nums">
           {formatStepDuration(row.durationMs)}
         </span>
         <CollapsibleIndicator />
       </CollapsibleTrigger>
       <CollapsibleContent contentClassName="flex flex-col gap-2.5 px-3 pb-3">
         {row.url ? (
-          <p className="flex items-center gap-2 text-[13.5px] text-ink-2">
+          <p className="flex items-center gap-2 text-[13px] text-ink-2">
             <Globe aria-hidden className="size-[14px] shrink-0" />
             <span className="truncate">{row.title || row.url}</span>
           </p>
@@ -222,7 +218,7 @@ function LogRow({
         {details ? (
           <CodeBlock code={details} language="json" maxHeight={280} copyable />
         ) : (
-          <p className="text-[13.5px] text-ink-3">No details were recorded.</p>
+          <p className="text-[13px] text-ink-3">No details were recorded.</p>
         )}
       </CollapsibleContent>
     </Collapsible>

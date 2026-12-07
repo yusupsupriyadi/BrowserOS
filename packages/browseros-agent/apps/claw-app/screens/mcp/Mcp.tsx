@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 import type { Harness } from '@/components/harness/harness.types'
 import { Page } from '@/components/layout/Page'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Card } from '@/components/motion/card'
+import { SectionHeading } from '@/components/layout/SectionHeading'
+import { StateNote } from '@/components/layout/StateNote'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ConnectionState } from '@/modules/api/connections.hooks'
 import { ClaudeDesktopCard } from './ClaudeDesktopCard'
@@ -12,65 +13,58 @@ import { ManualSetupCard } from './ManualSetupCard'
 import { McpAddressCard } from './McpAddressCard'
 import { type ConnectedAgentsData, useConnectedAgentsData } from './mcp.data'
 
-/** Which AI agents can use neo, and the one step to connect each. */
+/**
+ * Which AI agents can use GoatBrowser, and the one step to connect each
+ * (design page 07, "Connected agents"): plain titled sections down one
+ * column, no cards, with the agents as rows.
+ */
 export function Mcp() {
   const data = useConnectedAgentsData()
 
   return (
     <Page>
-      <PageHeader
-        title="Connected agents"
-        lede="These AI agents can use neo to browse for you. Connect one, then restart it once so it can see neo."
-      />
+      {/* The address belongs to the lede: an agent that asks for a server URL
+          needs nothing else, so it sits right under the page's opening line. */}
+      <div className="flex flex-col gap-3.5">
+        <PageHeader
+          title="Connected agents"
+          lede="These AI agents can use GoatBrowser to browse for you. Connect one, then restart it once so it can see GoatBrowser."
+        />
+        <McpAddressCard endpointUrl={data.endpointUrl} />
+      </div>
 
-      <McpAddressCard endpointUrl={data.endpointUrl} />
-
-      <RowsCard>
-        <ClaudeDesktopCard />
-      </RowsCard>
+      <ClaudeDesktopCard />
 
       {data.isError ? (
-        <Card
-          size="compact"
-          className="flex-row items-center gap-4 border-border-2 bg-card px-[22px] py-5 shadow-card"
-        >
-          <span
-            aria-hidden
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-red-tint text-red-ink"
-          >
-            <TriangleAlert className="size-5" />
-          </span>
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="font-bold text-[16px] text-cyanotype-ink">
-              Couldn’t check your agents
-            </span>
-            <span className="text-[14.5px] text-ink-2">
-              Check that BrowserOS is running, then open this page again.
-            </span>
-          </span>
-        </Card>
+        <StateNote
+          tone="error"
+          icon={<TriangleAlert />}
+          title="Couldn’t check your agents"
+          hint="Check that GoatBrowser is running, then open this page again."
+        />
       ) : data.isLoading ? (
-        <Group title="Connected">
+        <Group id="agents-connected" title="Connected">
           <RowsSkeleton />
         </Group>
       ) : (
         <>
           <Group
+            id="agents-connected"
             title="Connected"
             count={`${data.connectedCount} of ${data.total}`}
           >
             {data.connected.length ? (
               <AgentRows rows={data.connected} data={data} />
             ) : (
-              <p className="px-[18px] py-4 text-[14.5px] text-ink-2">
+              <li className="text-[14px] text-muted-foreground leading-[21px]">
                 {data.connectedCount === 0
                   ? 'No agents connected yet. Pick one below.'
                   : 'The ones you just connected stay below until you open this page again.'}
-              </p>
+              </li>
             )}
           </Group>
           {data.notConnected.length ? (
-            <Group title="Not connected yet">
+            <Group id="agents-not-connected" title="Not connected yet">
               <AgentRows rows={data.notConnected} data={data} />
             </Group>
           ) : null}
@@ -85,37 +79,27 @@ export function Mcp() {
 // ---------------------------------------------------------------------------
 
 function Group({
+  id,
   title,
   count,
   children,
 }: {
+  id: string
   title: string
   count?: string
   children: ReactNode
 }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3.5">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className="font-bold text-[19px] text-cyanotype-ink tracking-[-0.015em]">
-          {title}
-        </h2>
+    <section aria-labelledby={id} className="flex flex-col gap-1.5">
+      <SectionHeading id={id} title={title}>
         {count ? (
-          <span className="text-[13.5px] text-ink-3 tabular-nums">{count}</span>
+          <span className="text-[13px] text-muted-foreground tabular-nums leading-5">
+            {count}
+          </span>
         ) : null}
-      </div>
-      <RowsCard>{children}</RowsCard>
+      </SectionHeading>
+      <ul className="flex flex-col">{children}</ul>
     </section>
-  )
-}
-
-function RowsCard({ children }: { children: ReactNode }) {
-  return (
-    <Card
-      size="compact"
-      className="gap-0 overflow-hidden border-border-2 bg-card py-0 shadow-card"
-    >
-      <ul className="flex flex-col divide-y divide-border-2">{children}</ul>
-    </Card>
   )
 }
 
@@ -143,13 +127,13 @@ function AgentRows({
 
 function RowsSkeleton() {
   return ['s1', 's2', 's3'].map((id) => (
-    <li key={id} className="flex items-center gap-4 px-[18px] py-4">
-      <Skeleton className="size-11 rounded-md" />
-      <div className="flex flex-1 flex-col gap-2">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-3.5 w-24" />
+    <li key={id} className="flex min-h-14 items-center gap-[11px] py-2">
+      <Skeleton className="size-[13px] rounded-full" />
+      <div className="flex flex-1 flex-col gap-1.5">
+        <Skeleton className="h-3.5 w-32" />
+        <Skeleton className="h-3 w-24" />
       </div>
-      <Skeleton className="h-8 w-24 rounded-md" />
+      <Skeleton className="h-9 w-20 rounded-md" />
     </li>
   ))
 }

@@ -1,6 +1,5 @@
 import { VideoOff } from 'lucide-react'
 import type { Ref } from 'react'
-import { Card } from '@/components/motion/card'
 import type { DescribedStep } from '@/lib/step-sentences'
 import {
   taskScreenshotUrl,
@@ -48,12 +47,11 @@ export function TaskPlayer({
       : undefined
 
   return (
-    <Card
+    <section
       ref={ref}
       id="player"
       aria-label="Playback"
-      size="compact"
-      className="h-[min(64vh,540px)] min-h-[340px] scroll-mt-6 gap-0 overflow-hidden border-border-2 bg-card p-3 shadow-card"
+      className="flex h-[min(64vh,452px)] min-h-[340px] scroll-mt-20 flex-col"
     >
       {hasRecording ? (
         <ReplayPanel
@@ -71,33 +69,33 @@ export function TaskPlayer({
           onToggleFullScreen={onFullScreen}
         />
       ) : pictureSrc ? (
-        <div className="relative min-h-0 flex-1 overflow-hidden rounded-md bg-bg-sunken shadow-shot">
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-[10px] bg-muted">
           <img
             src={pictureSrc}
             alt={step ? `What the page looked like: ${step.sentence}` : ''}
             className="h-full w-full object-cover object-top-left"
           />
           {step ? (
-            <span className="absolute bottom-3.5 left-1/2 max-w-[calc(100%-32px)] -translate-x-1/2 truncate rounded-md bg-ink-deep/90 px-3.5 py-2 font-semibold text-[13.5px] text-white">
+            <span className="absolute bottom-3.5 left-1/2 max-w-[calc(100%-32px)] -translate-x-1/2 truncate rounded-md bg-ink-deep/90 px-3.5 py-2 font-semibold text-[13px] text-white">
               {step.sentence}
             </span>
           ) : null}
         </div>
       ) : (
-        <div className="grid min-h-0 flex-1 place-items-center rounded-md bg-bg-sunken p-6 text-center">
-          <div className="flex max-w-[40ch] flex-col items-center gap-2.5">
-            <span className="grid size-11 place-items-center rounded-full bg-accent-tint text-primary">
-              <VideoOff aria-hidden className="size-[18px]" />
+        <div className="grid min-h-0 flex-1 place-items-center rounded-[10px] bg-muted p-6 text-center">
+          <div className="flex max-w-[40ch] flex-col items-center gap-2">
+            <span className="grid size-8 place-items-center rounded-full bg-accent-tint text-accent-ink">
+              <VideoOff aria-hidden className="size-4" />
             </span>
-            <p className="font-bold text-cyanotype-ink">
+            <p className="font-semibold text-[14px] text-foreground leading-[21px]">
               No recording for this task
             </p>
-            <p className="text-[14px] text-ink-2">
-              The steps on the right show what happened.
+            <p className="text-[13px] text-muted-foreground leading-5">
+              The steps beside it show what happened.
             </p>
           </div>
         </div>
       )}
-    </Card>
+    </section>
   )
 }

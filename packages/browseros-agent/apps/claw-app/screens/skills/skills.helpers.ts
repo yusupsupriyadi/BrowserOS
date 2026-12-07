@@ -83,7 +83,7 @@ export function parseSkillBody(body: string): {
 }
 
 /** What a person tells their AI agent, after a task, to save it here. */
-export const SAVE_PHRASE = 'save this as a skill in neo'
+export const SAVE_PHRASE = 'save this as a skill in GoatBrowser'
 
 /** A finished, or stopped but error-free, task with at least two steps and no skill yet can become one. */
 function isDraftable(task: SessionSummary): boolean {
@@ -277,13 +277,13 @@ export function firstRunLearning(
   }
   const done: LearningStep[] = [
     { text: 'Your agent is doing the task the normal way', state: 'done' },
-    { text: 'neo is learning the steps', state: 'done' },
+    { text: 'GoatBrowser is learning the steps', state: 'done' },
   ]
   if (!checking)
     return [...done, { text: 'Finishes on its next run', state: 'todo' }]
   return [
     ...done,
-    { text: 'neo is checking the fast version', state: 'now' },
+    { text: 'GoatBrowser is checking the fast version', state: 'now' },
     { text: 'Next time it takes seconds', state: 'todo' },
   ]
 }
@@ -502,7 +502,7 @@ export function chosenLine(
     const who = choice.client ? ` with ${choice.client}` : ''
     return `You chose this in chat${who} ${day}`
   }
-  return `You chose this in BrowserOS ${day}`
+  return `You chose this in GoatBrowser ${day}`
 }
 
 /** What a skill card says under its phrase: a choice to make, or its speed and runs. */
@@ -620,7 +620,7 @@ export function skillValue(
       return {
         kind: 'invite',
         fast: false,
-        title: 'Run it once and neo learns it',
+        title: 'Run it once and GoatBrowser learns it',
         body: 'Your agent does it the normal way the first time. Next time it takes seconds.',
       }
     }

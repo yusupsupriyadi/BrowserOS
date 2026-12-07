@@ -100,7 +100,7 @@ export function ReplayTheater({
                     // so it blocks its own private content from recordings.
                     className="ph-no-capture flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-card shadow-2xl outline-none"
                   >
-                    <header className="flex items-center justify-between gap-4 border-border-2 border-b pt-4 pr-5 pb-3.5 pl-6">
+                    <header className="flex items-center justify-between gap-4 border-border border-b pt-4 pr-5 pb-3.5 pl-6">
                       <div className="flex min-w-0 items-center gap-3">
                         <SessionStatusBadge
                           status={session.status}
@@ -109,7 +109,7 @@ export function ReplayTheater({
                         />
                         <h2
                           id={titleId}
-                          className="truncate font-bold text-[17px] text-cyanotype-ink leading-[22px]"
+                          className="truncate font-bold text-[17px] text-foreground leading-[22px]"
                         >
                           {session.name}
                         </h2>
@@ -124,7 +124,7 @@ export function ReplayTheater({
                         variant="outline"
                         aria-label="Close full screen"
                         onClick={close}
-                        className="size-[34px] shrink-0 border-border-2"
+                        className="size-[34px] shrink-0 border-border"
                       >
                         <X aria-hidden className="size-4" />
                       </Button>
@@ -141,7 +141,7 @@ export function ReplayTheater({
                           neoMarks={neoMarks}
                         />
                       </div>
-                      <div className="flex min-h-0 flex-col gap-1 border-border-2 border-t bg-bg-canvas p-5 lg:border-t-0 lg:border-l">
+                      <div className="flex min-h-0 flex-col gap-1 border-border border-t bg-bg-canvas p-5 lg:border-t-0 lg:border-l">
                         {steps}
                         <p className="px-2 text-[13px] text-ink-3 leading-[18px]">
                           Click a step to jump there. Esc to close.

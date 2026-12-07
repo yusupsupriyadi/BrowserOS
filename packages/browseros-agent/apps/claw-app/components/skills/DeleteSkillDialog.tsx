@@ -48,20 +48,20 @@ export function DeleteSkillDialog({
       <CenterMorphModalContent
         ariaLabel="Delete this skill?"
         showCloseButton={false}
-        className="max-w-[440px] border-border-2 bg-card"
+        className="max-w-[440px] border-border bg-card"
       >
         <div className="flex flex-col gap-5 p-6">
           <div className="flex flex-col gap-2">
-            <h2 className="font-bold text-[20px] text-cyanotype-ink tracking-[-0.015em]">
+            <h2 className="font-bold text-[20px] text-foreground tracking-[-0.015em]">
               Delete this skill?
             </h2>
-            <p className="text-[14.5px] text-ink-2">
+            <p className="text-[14px] text-ink-2">
               “{description}” and its phrase{' '}
-              <span className="font-mono text-[13.5px] text-accent-ink">
+              <span className="font-mono text-[13px] text-accent-ink">
                 {skillCommand(name)}
               </span>{' '}
-              go away from neo and from your AI agents, along with its past
-              runs.
+              go away from GoatBrowser and from your AI agents, along with its
+              past runs.
             </p>
           </div>
           <div className="flex justify-end gap-2">

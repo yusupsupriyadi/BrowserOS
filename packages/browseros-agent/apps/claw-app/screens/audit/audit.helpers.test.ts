@@ -3,12 +3,9 @@ import type { TaskStatus, TaskSummary } from '@/modules/api/audit.hooks'
 import {
   agentOptionsFor,
   agentsInTasks,
-  chipTokens,
   groupByDay,
-  pagesLabel,
   taskWhen,
   tookLabel,
-  ultrafastNote,
   ultrafastTime,
 } from './audit.helpers'
 import { filtersToParams, paramsToFilters } from './audit.search-params'
@@ -159,31 +156,5 @@ describe('ultrafast run numbers', () => {
     expect(ultrafastTime(59_400)).toBe('59 sec')
     expect(ultrafastTime(59_600)).toBe('1 min')
     expect(ultrafastTime(125_000)).toBe('2 min')
-  })
-
-  it('counts pages, singular for one', () => {
-    expect(pagesLabel(1)).toBe('1 page')
-    expect(pagesLabel(9)).toBe('9 pages')
-  })
-
-  it('keeps chip tokens short', () => {
-    expect(chipTokens(640)).toBe('640')
-    expect(chipTokens(4_231)).toBe('4.2k')
-    expect(chipTokens(2_000)).toBe('2k')
-    expect(chipTokens(9_990)).toBe('10k')
-    expect(chipTokens(61_942)).toBe('62k')
-    expect(chipTokens(180_400)).toBe('180k')
-  })
-})
-
-describe('the ultrafast line under a task', () => {
-  it('says how long neo ran and what it read', () => {
-    const run = { durationMs: 15_354, pagesRead: 9, tokensSaved: 61_942 }
-    expect(ultrafastNote(run)).toBe('neo ran it in 15 sec, read 9 pages')
-    expect(ultrafastNote({ ...run, pagesRead: 0 })).toBe('neo ran it in 15 sec')
-  })
-
-  it('says nothing when ultrafast did nothing', () => {
-    expect(ultrafastNote(undefined)).toBe(null)
   })
 })

@@ -3,17 +3,19 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * BrowserClaw onboarding palette — Wiz blue/white/navy.
+ * GoatBrowser onboarding palette (design file "goatbrowser-ui", variable
+ * collection "GoatBrowser", Light mode): warm paper neutrals with one moss
+ * accent.
  *
  * The shadcn primitives read --color-background, --color-foreground,
  * --color-primary, etc. We re-point those at plain app-palette variables so
  * the `.dark` block can flip the whole system by re-declaring the plain
  * variables; the concrete light values live in :root and the dark values in
- * .dark.
+ * .dark. The page itself sits on `card`, the surface the design draws the
+ * onboarding screens on; `background` is the browser chrome tone.
  *
- * `accent` deliberately equals `primary`: the app uses accent as the vivid
- * brand blue (logo mark, emphasis text, gradients), not shadcn's pale hover
- * tint.
+ * `accent` deliberately equals `primary`: the app uses accent as the moss
+ * brand colour (logo mark, emphasis text), not shadcn's pale hover tint.
  */
 @theme inline {
   /* shadcn primitives: re-pointed through app palette variables */
@@ -37,15 +39,15 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* BrowserOS bespoke surfaces (canvas/sunken washes, tinted cards, borders). */
+  /* Bespoke surfaces shared with claw-app (canvas/sunken washes, tinted
+     cards, borders), so both apps keep one token vocabulary. */
   --color-bg-canvas: var(--bg-canvas);
   --color-bg-sunken: var(--bg-sunken);
   --color-card-tint: var(--card-tint);
   --color-border-2: var(--border-2);
   --color-border-strong: var(--border-strong);
 
-  /* Ink scale (typography hierarchy). ink-deep is claw-app's deep navy: neo's
-     chat text and the selected chips, so both apps read as one voice. */
+  /* Ink scale (typography hierarchy). */
   --color-ink-deep: var(--ink-deep);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
@@ -61,32 +63,31 @@
   /* Status palette */
   --color-green: var(--green);
   --color-green-tint: var(--green-tint);
+  --color-green-ink: var(--green-ink);
   --color-amber: var(--amber);
   --color-amber-tint: var(--amber-tint);
   --color-red: var(--red);
   --color-red-tint: var(--red-tint);
   --color-blue: var(--blue);
 
+  /* The design sets Schibsted Grotesk, but the Chromium WebUI build ships no
+     font files (scripts/verify-chromium-build.ts rejects font assets, data:
+     URLs and remote URLs), so onboarding stays on the system face. */
   --font-sans:
     system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --shadow-card:
-    0 1px 2px hsl(221 60% 20% / 0.05), 0 1px 3px hsl(221 60% 20% / 0.04);
-  --shadow-pop:
-    0 8px 30px hsl(221 60% 20% / 0.14), 0 2px 8px hsl(221 60% 20% / 0.08);
+  --shadow-card: 0 1px 2px rgb(42 34 20 / 0.05), 0 1px 3px rgb(42 34 20 / 0.04);
+  --shadow-pop: 0 8px 30px rgb(42 34 20 / 0.14), 0 2px 8px rgb(42 34 20 / 0.08);
   --animate-pulse-dot: pulse-dot 1.4s ease-in-out infinite;
   --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
   --animate-fade-in: fade-in 0.35s ease both;
   --animate-typing: typing 1.2s ease-in-out infinite;
-  --radius: 0.45rem;
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* The design's radius scale (radius-sm/md/lg/xl variables). */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
 }
 
 @keyframes pulse-dot {
@@ -139,43 +140,23 @@ body,
 body {
   color: var(--color-foreground);
   font-family: var(--font-sans);
-  /* background-attachment: fixed anchors the gradient to the viewport so it
-     stays put behind scrolled content instead of revealing bare canvas. */
-  background:
-    radial-gradient(
-      1200px 700px at 18% -8%,
-      hsl(221 100% 96%) 0%,
-      hsl(221 100% 96% / 0) 60%
-    ),
-    radial-gradient(
-      1000px 800px at 100% 110%,
-      hsl(210 100% 97%) 0%,
-      hsl(210 100% 97% / 0) 55%
-    ),
-    linear-gradient(155deg, hsl(220 60% 97%) 0%, hsl(210 50% 98%) 100%);
-  background-attachment: fixed;
+  background: var(--color-card);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Dark wash, kept as a non-runtime fallback. The onboarding flow is
-   light-only — nothing applies `.dark` at runtime — but the block is kept so
-   any downstream tool or embedding scope that opts into `.dark` still gets a
-   coherent palette, mirroring claw-app. */
-.dark body {
-  background:
-    radial-gradient(
-      1200px 700px at 18% -8%,
-      hsl(222 45% 12%) 0%,
-      hsl(222 45% 12% / 0) 60%
-    ),
-    radial-gradient(
-      1000px 800px at 100% 110%,
-      hsl(215 40% 12%) 0%,
-      hsl(215 40% 12% / 0) 55%
-    ),
-    linear-gradient(155deg, hsl(222 40% 7%) 0%, hsl(220 35% 9%) 100%);
-  background-attachment: fixed;
+/* Tailwind's preflight leaves buttons on the arrow cursor; every enabled
+   control shows the pointer from here instead of per component. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="option"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
 ::selection {
@@ -196,94 +177,96 @@ body {
 
 :root {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #25242f;
-  --card: #ffffff;
-  --card-foreground: #25242f;
-  --popover: #ffffff;
-  --popover-foreground: #25242f;
-  --primary: #0254ec;
+  --background: #f6f4ef;
+  --foreground: #2b2a27;
+  --card: #fffdf9;
+  --card-foreground: #2b2a27;
+  --popover: #fffdf9;
+  --popover-foreground: #2b2a27;
+  --primary: #3f6b3a;
   --primary-foreground: #ffffff;
-  --secondary: #eaf1ff;
-  --secondary-foreground: #01123f;
-  --muted: #f1f5fb;
-  --muted-foreground: #717783;
-  --accent: #0254ec;
+  --secondary: #e8ede0;
+  --secondary-foreground: #35602f;
+  --muted: #e7e3da;
+  --muted-foreground: #686358;
+  --accent: #3f6b3a;
   --accent-foreground: #ffffff;
-  --destructive: #ef4444;
+  --destructive: #b13f2c;
   --destructive-foreground: #ffffff;
-  --border: #dde5f0;
-  --input: #dde5f0;
-  --ring: #0254ec;
+  --border: #ddd8cd;
+  --input: #8f887b;
+  --ring: #3f6b3a;
 
-  --bg-canvas: #f6f8fc;
-  --bg-sunken: #eef3fb;
-  --card-tint: #fbfcff;
-  --border-2: #e3e9f4;
-  --border-strong: #c7d3e8;
-  --ink-deep: #01123f;
-  --ink: #25242f;
-  --ink-2: #575d69;
-  --ink-3: #717783;
-  --ink-4: #9aa1ae;
-  --accent-2: #2f6fed;
-  --accent-ink: #0143c4;
-  --accent-tint: #e4edff;
-  --accent-tint-2: #d3e2ff;
-  --green: #16a34a;
-  --green-tint: #e6f6ec;
-  --amber: hsl(35 85% 42%);
-  --amber-tint: hsl(42 90% 94%);
-  --red: #dc2626;
-  --red-tint: hsl(0 75% 96%);
-  --blue: #0e7490;
+  --bg-canvas: #f6f4ef;
+  --bg-sunken: #e7e3da;
+  --card-tint: #faf8f3;
+  --border-2: #e7e3da;
+  --border-strong: #b9b2a3;
+  --ink-deep: #262521;
+  --ink: #2b2a27;
+  --ink-2: #4f4b44;
+  --ink-3: #686358;
+  --ink-4: #8a8478;
+  --accent-2: #355c31;
+  --accent-ink: #35602f;
+  --accent-tint: #e8ede0;
+  --accent-tint-2: #d5e0c9;
+  --green: #1a8a70;
+  --green-tint: #ddf0e8;
+  --green-ink: #0f6652;
+  --amber: #b7791f;
+  --amber-tint: #f7ead2;
+  --red: #b13f2c;
+  --red-tint: #f6e2da;
+  --blue: #2f6b8a;
 }
 
-/* Dark theme values, not applied at runtime. The onboarding flow is light-only
-   (OS-theme mirroring was removed); the block is kept as the canonical palette
-   reference for any downstream tool or embedding scope that opts in via `.dark`,
-   mirroring claw-app. The ink scale inverts and tints go from pale to deep. */
+/* Dark theme values (the design's Dark mode), not applied at runtime. The
+   onboarding flow is light-only and nothing sets `.dark`; the block stays as
+   the palette reference for any embedding scope that opts in, mirroring
+   claw-app. */
 .dark {
   color-scheme: dark;
-  --background: #0b0f17;
-  --foreground: #e8ecf4;
-  --card: #131926;
-  --card-foreground: #e8ecf4;
-  --popover: #131926;
-  --popover-foreground: #e8ecf4;
-  --primary: #2f6fed;
-  --primary-foreground: #ffffff;
-  --secondary: #212a3d;
-  --secondary-foreground: #d5dded;
-  --muted: #171e2b;
-  --muted-foreground: #98a3b6;
-  --accent: #4d8bff;
-  --accent-foreground: #0b0f17;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #2a3446;
-  --input: #313c52;
-  --ring: #4d8bff;
+  --background: #1c1b19;
+  --foreground: #e8e4dc;
+  --card: #242320;
+  --card-foreground: #e8e4dc;
+  --popover: #2e2c28;
+  --popover-foreground: #e8e4dc;
+  --primary: #8dbf7f;
+  --primary-foreground: #14200f;
+  --secondary: #2a3326;
+  --secondary-foreground: #cfe3c6;
+  --muted: #2a2925;
+  --muted-foreground: #a8a397;
+  --accent: #8dbf7f;
+  --accent-foreground: #14200f;
+  --destructive: #f08a74;
+  --destructive-foreground: #1c1b19;
+  --border: rgb(255 248 235 / 0.14);
+  --input: rgb(255 248 235 / 0.4);
+  --ring: #8dbf7f;
 
-  --bg-canvas: #090d14;
-  --bg-sunken: #070b11;
-  --card-tint: #151d2e;
-  --border-2: #253046;
-  --border-strong: #34405c;
-  --ink-deep: #eef2f9;
-  --ink: #eef2f9;
-  --ink-2: #c4cddf;
-  --ink-3: #94a0b5;
-  --ink-4: #67748c;
-  --accent-2: #6195ff;
-  --accent-ink: #8fb4ff;
-  --accent-tint: #1a2540;
-  --accent-tint-2: #223055;
-  --green: #34c26b;
-  --green-tint: #10281a;
-  --amber: hsl(38 85% 58%);
-  --amber-tint: hsl(38 45% 15%);
-  --red: #f36a5f;
-  --red-tint: #2b1414;
-  --blue: #56b8d8;
+  --bg-canvas: #191816;
+  --bg-sunken: #121110;
+  --card-tint: #2a2925;
+  --border-2: #36342f;
+  --border-strong: #4c4943;
+  --ink-deep: #0e0d0c;
+  --ink: #e8e4dc;
+  --ink-2: #cbc6bc;
+  --ink-3: #a8a397;
+  --ink-4: #8a857b;
+  --accent-2: #a9d29c;
+  --accent-ink: #a9d29c;
+  --accent-tint: #2a3326;
+  --accent-tint-2: #34402f;
+  --green: #4cc9a6;
+  --green-tint: #142824;
+  --green-ink: #6fd8ba;
+  --amber: #e3a94a;
+  --amber-tint: #2d2415;
+  --red: #f08a74;
+  --red-tint: #33201b;
+  --blue: #7fb3cf;
 }

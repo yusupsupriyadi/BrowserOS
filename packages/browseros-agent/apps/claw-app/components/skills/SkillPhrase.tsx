@@ -8,8 +8,9 @@ import { Check, Copy } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 /**
- * "use the neo-x skill", wrapping only between words. The skill name is one unbreakable piece in
- * a heavier weight, so the eye lands on it; it ellipsises only when it is wider than the line.
+ * "use the neo-x skill", wrapping only between words (design text style GoatBrowser/Mono). The
+ * skill name is one unbreakable piece in the moss ink, so the eye lands on it; it ellipsises only
+ * when it is wider than the line.
  */
 export function SkillPhrase({
   name,
@@ -23,14 +24,9 @@ export function SkillPhrase({
   className?: string
 }) {
   return (
-    <span
-      className={cn(
-        'min-w-0 font-mono text-[color-mix(in_srgb,var(--accent-ink)_70%,var(--ink-3))] tracking-[-0.01em]',
-        className,
-      )}
-    >
+    <span className={cn('min-w-0 font-mono text-muted-foreground', className)}>
       {before ? `${before} ` : null}
-      <span className="inline-block max-w-full truncate align-bottom font-semibold text-accent-ink">
+      <span className="inline-block max-w-full truncate align-bottom text-accent-ink">
         {name}
       </span>
       {after ? ` ${after}` : null}
@@ -41,7 +37,7 @@ export function SkillPhrase({
 // Tailwind v4's rotate-*, scale-* and translate-* set the `rotate`, `scale` and `translate`
 // properties, not `transform`, so a transition has to name them or the motion snaps.
 const ICON_MOTION =
-  'absolute inset-0 size-4 transition-[opacity,scale,rotate] duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)]'
+  'absolute inset-0 size-3.5 transition-[opacity,scale,rotate] duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)]'
 const LABEL_MOTION =
   'transition-[opacity,translate] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] [grid-area:1/1]'
 
@@ -50,10 +46,23 @@ const LABEL_MOTION =
  * turns into "Copied" and a check: the copy icon spins away as the check springs in, and the
  * label rolls up.
  */
-export function CopyCueContent({ copied }: { copied: boolean }) {
+export function CopyCueContent({
+  copied,
+  icon = true,
+}: {
+  copied: boolean
+  /** A text-only cue, for a filled button that says Copy in words alone. */
+  icon?: boolean
+}) {
   return (
     <>
-      <span aria-hidden className="relative inline-block size-4 shrink-0">
+      <span
+        aria-hidden
+        className={cn(
+          'relative inline-block size-3.5 shrink-0',
+          !icon && 'hidden',
+        )}
+      >
         <Copy
           className={cn(ICON_MOTION, copied && 'rotate-45 scale-40 opacity-0')}
         />
@@ -101,7 +110,7 @@ export function CopiedLine({
         aria-hidden
         className={cn(
           LABEL_MOTION,
-          'text-ink-2',
+          'text-muted-foreground',
           copied && '-translate-y-1.5 opacity-0',
         )}
       >
@@ -111,7 +120,7 @@ export function CopiedLine({
         aria-hidden
         className={cn(
           LABEL_MOTION,
-          'font-semibold text-cyanotype-ink',
+          'font-semibold text-foreground',
           !copied && 'translate-y-1.5 opacity-0',
         )}
       >

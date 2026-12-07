@@ -215,7 +215,12 @@ function importOutcomeFor(
 
 const HI_BUBBLES = (live: boolean): ChatBubble[] => [
   { id: 'hi-hero', kind: 'hero' },
-  { id: 'hi-line', kind: 'text', text: 'I’m the browser your AI uses.' },
+  {
+    id: 'hi-line',
+    kind: 'text',
+    tone: 'quiet',
+    text: 'I’m the browser your AI uses.',
+  },
   { id: 'hi-scene', kind: 'scene', live },
 ]
 
