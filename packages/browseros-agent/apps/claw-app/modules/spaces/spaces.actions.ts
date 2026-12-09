@@ -9,6 +9,7 @@
  * in storage and then in every window's group title).
  */
 
+import { setAutoArchive } from './spaces.auto-archive'
 import {
   addFavorite,
   addFolder,
@@ -42,7 +43,13 @@ import {
   renameSpaceGroups,
   switchSpace,
 } from './spaces.tabs'
-import type { ArchivedTab, Favorite, Space, SpaceIcon } from './spaces.types'
+import type {
+  ArchivedTab,
+  AutoArchiveAfter,
+  Favorite,
+  Space,
+  SpaceIcon,
+} from './spaces.types'
 
 type Tab = chrome.tabs.Tab
 
@@ -190,6 +197,8 @@ export function spacesActions(windowId: number) {
       )
     },
     clearArchive: () => updateArchive(() => []),
+    setAutoArchive: (after: AutoArchiveAfter) =>
+      updateSpaces((state) => setAutoArchive(state, after)),
   }
 }
 

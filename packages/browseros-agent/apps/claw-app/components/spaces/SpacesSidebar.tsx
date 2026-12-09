@@ -147,6 +147,8 @@ export function SpacesSidebar() {
         {archiveOpen ? (
           <ArchiveList
             archive={archive}
+            autoArchive={state.autoArchive}
+            onAutoArchiveChange={(after) => void actions.setAutoArchive(after)}
             onRestore={(entry) => void actions.restore(entry)}
             onClear={() => void actions.clearArchive()}
           />

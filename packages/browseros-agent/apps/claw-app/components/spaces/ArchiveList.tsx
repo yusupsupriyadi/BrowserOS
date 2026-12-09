@@ -6,9 +6,21 @@
 
 import { Archive } from 'lucide-react'
 import { TEXT_LINK_CLASS } from '@/components/layout/text-link'
-import type { ArchivedTab } from '@/modules/spaces/spaces.types'
+import {
+  type ArchivedTab,
+  AUTO_ARCHIVE_AFTER,
+  type AutoArchiveAfter,
+} from '@/modules/spaces/spaces.types'
 import { taskWhen } from '@/screens/audit/audit.helpers'
 import { PageIcon, SidebarRow } from './sidebar-rows'
+
+const AUTO_ARCHIVE_LABELS: Record<AutoArchiveAfter, string> = {
+  '12h': '12 hours',
+  '24h': '24 hours',
+  '7d': '7 days',
+  '30d': '30 days',
+  never: 'Never',
+}
 
 /**
  * Tabs closed in a space, newest first (Arc's archive). Choosing one opens it
@@ -16,10 +28,14 @@ import { PageIcon, SidebarRow } from './sidebar-rows'
  */
 export function ArchiveList({
   archive,
+  autoArchive,
+  onAutoArchiveChange,
   onRestore,
   onClear,
 }: {
   archive: readonly ArchivedTab[]
+  autoArchive: AutoArchiveAfter
+  onAutoArchiveChange: (after: AutoArchiveAfter) => void
   onRestore: (entry: ArchivedTab) => void
   onClear: () => void
 }) {
@@ -39,6 +55,23 @@ export function ArchiveList({
           </button>
         ) : null}
       </div>
+      <label className="flex items-center justify-between gap-2 px-2 pb-2 text-[12px] text-muted-foreground leading-4">
+        Archive tabs after
+        <select
+          id="auto-archive-after"
+          value={autoArchive}
+          onChange={(event) =>
+            onAutoArchiveChange(event.target.value as AutoArchiveAfter)
+          }
+          className="h-7 cursor-pointer rounded-md border border-border bg-card px-1.5 text-[12px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {AUTO_ARCHIVE_AFTER.map((after) => (
+            <option key={after} value={after}>
+              {AUTO_ARCHIVE_LABELS[after]}
+            </option>
+          ))}
+        </select>
+      </label>
       {archive.length === 0 ? (
         <div className="flex flex-col items-start gap-2 px-2 py-2">
           <span
@@ -51,7 +84,8 @@ export function ArchiveList({
             Nothing closed yet
           </p>
           <p className="text-[13px] text-muted-foreground leading-5">
-            Tabs you close in a space wait here, so you can open them again.
+            Tabs you close, or that sit unused past the time above, wait here so
+            you can open them again.
           </p>
         </div>
       ) : (

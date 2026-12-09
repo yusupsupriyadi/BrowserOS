@@ -10,11 +10,14 @@
  *                   (unless something else, such as an agent, grouped it)
  *   tab activated -> remember it as the space's last tab, for switching back
  *   tab closed   -> keep it in the archive with the space it was closed in
+ *   alarm        -> close tabs left unused past the auto-archive threshold;
+ *                   the tab-closed step above files them in the archive
  *
  * Nothing runs until the person has opened the sidebar once (state.enabled),
  * and the toolbar button opens the sidebar.
  */
 
+import { idleTabsToArchive } from './spaces.auto-archive'
 import { spaceById } from './spaces.model'
 import {
   addToArchive,
@@ -33,6 +36,14 @@ export const ADOPT_DELAY_MS = 1500
 
 /** GoatBrowser signs this app with its own key, so it has its own ID. */
 export const GOATBROWSER_EXTENSION_ID = 'bnmlkdgadhlnficokjebikdaaobpekpo'
+
+/**
+ * The auto-archive check runs on an alarm rather than a timer, because the
+ * service worker sleeps between events; alarms wake it. A quarter hour is fine
+ * grained enough for thresholds of 12 hours and up.
+ */
+export const AUTO_ARCHIVE_ALARM = 'goat.spaces.autoArchive'
+const AUTO_ARCHIVE_PERIOD_MINUTES = 15
 
 interface KnownTab {
   url: string
@@ -90,6 +101,15 @@ export function registerSpaces() {
     })().catch(() => {})
   })
 
+  void chrome.alarms
+    .create(AUTO_ARCHIVE_ALARM, {
+      periodInMinutes: AUTO_ARCHIVE_PERIOD_MINUTES,
+    })
+    .catch(() => {})
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === AUTO_ARCHIVE_ALARM) void runAutoArchive().catch(() => {})
+  })
+
   chrome.tabs.onRemoved.addListener((tabId, { isWindowClosing }) => {
     const tab = known.get(tabId)
     known.delete(tabId)
@@ -112,6 +132,23 @@ export function registerSpaces() {
       })
     })().catch(() => {})
   })
+}
+
+/**
+ * Closes every tab left unused past the threshold, across all windows, in one
+ * call, and returns how many. Closing goes through the normal tab-removed path,
+ * so archived tabs land in the archive the same way as tabs closed by hand.
+ */
+export async function runAutoArchive(now = Date.now()): Promise<number> {
+  const state = await loadSpaces()
+  if (!state.enabled || state.autoArchive === 'never') return 0
+  const [tabs, groups] = await Promise.all([
+    chrome.tabs.query({}),
+    chrome.tabGroups.query({}),
+  ])
+  const ids = idleTabsToArchive(state, tabs, groups, now)
+  if (ids.length > 0) await chrome.tabs.remove(ids)
+  return ids.length
 }
 
 /** Files a new tab into its window's space if it is still ungrouped. */

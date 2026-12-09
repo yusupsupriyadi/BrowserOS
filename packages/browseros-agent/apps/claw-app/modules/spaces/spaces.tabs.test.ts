@@ -119,6 +119,10 @@ function installFakeChrome() {
   ;(globalThis as { chrome?: unknown }).chrome = {
     storage: { local: area(state.local), session: area(state.session) },
     sidePanel: { setPanelBehavior: () => Promise.resolve() },
+    alarms: {
+      create: () => Promise.resolve(),
+      onAlarm: event('alarms.onAlarm'),
+    },
     tabs: {
       query: async (query: Record<string, unknown>) =>
         state.tabs.filter((tab) => matches(tab, query)),
