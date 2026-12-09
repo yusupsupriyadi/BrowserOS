@@ -9,6 +9,7 @@
  * in storage and then in every window's group title).
  */
 
+import { showCommandBar } from '@/modules/command-bar/browser-os'
 import { setAutoArchive } from './spaces.auto-archive'
 import {
   addFavorite,
@@ -121,7 +122,12 @@ export function spacesActions(windowId: number) {
       )
     },
 
+    /**
+     * "New Tab" opens GoatBrowser's command bar, as Ctrl+T does; browsers
+     * without it get a plain new tab in the space.
+     */
     async newTab() {
+      if (await showCommandBar(windowId)) return
       await openInSpace(windowId, await shownSpace())
     },
 

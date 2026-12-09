@@ -19,4 +19,30 @@ declare namespace chrome.browserOS {
   ): void
   function cancelAttention(callback: () => void): void
   function setDockBadge(text: string, callback: (set: boolean) => void): void
+  function setPref(
+    name: string,
+    value: unknown,
+    pageId: string | undefined,
+    callback: (set: boolean) => void,
+  ): void
+
+  /** GoatBrowser builds: opens the command bar over a window. */
+  function showCommandBar(
+    windowId: number | undefined,
+    callback: (shown: boolean) => void,
+  ): void
+  /** GoatBrowser builds: what the omnibox would do with `text`, in a new tab. */
+  function searchOrNavigate(
+    text: string,
+    windowId: number | undefined,
+    callback: (tabId: number) => void,
+  ): void
+  /** GoatBrowser builds: tints a window's frame; "" clears the tint. */
+  function setWindowAccent(
+    windowId: number,
+    color: string,
+    callback: (applied: boolean) => void,
+  ): void
+  /** GoatBrowser builds: windows opened for links from other apps. */
+  function getQuickLinkWindows(callback: (windowIds: number[]) => void): void
 }
