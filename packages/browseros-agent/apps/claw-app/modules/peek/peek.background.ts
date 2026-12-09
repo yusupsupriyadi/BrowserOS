@@ -9,6 +9,7 @@
  *   content script asks  -> is this page pinned, is it in a Peek or quick link
  *   content script peeks -> open a popup window over the source window
  *   bar "Open as tab"    -> open the page as a tab in its space, close popup
+ *   quick-link "Move to" -> the same, into the space the person picked
  *   bar "Close" / Esc    -> close the popup
  *
  * Popup windows cannot take tabs from normal windows (tabs.move refuses), so
@@ -25,7 +26,7 @@ import {
   loadSpaces,
   windowSpaceId,
 } from '@/modules/spaces/spaces.storage'
-import { openInSpace } from '@/modules/spaces/spaces.tabs'
+import { openInSpace, switchSpace } from '@/modules/spaces/spaces.tabs'
 import { peekBounds } from './peek.model'
 
 /** Peek window id to the window it was opened from (session storage). */
@@ -35,11 +36,14 @@ export type PeekMessage =
   | { type: 'goat-peek:context' }
   | { type: 'goat-peek:open'; url: string }
   | { type: 'goat-peek:expand' }
+  | { type: 'goat-peek:move'; spaceId: string }
   | { type: 'goat-peek:close' }
 
 export interface PeekContextReply {
   pinned: boolean
   bar: 'peek' | 'quick' | null
+  /** The spaces a quick-link page can be moved into; empty elsewhere. */
+  spaces: { id: string; name: string }[]
 }
 
 async function peekWindows(): Promise<Record<string, number>> {
@@ -50,7 +54,9 @@ async function peekWindows(): Promise<Record<string, number>> {
     : {}
 }
 
-async function contextFor(tab: chrome.tabs.Tab): Promise<PeekContextReply> {
+export async function contextFor(
+  tab: chrome.tabs.Tab,
+): Promise<PeekContextReply> {
   const [peeks, quick] = await Promise.all([
     peekWindows(),
     getQuickLinkWindows(),
@@ -61,14 +67,19 @@ async function contextFor(tab: chrome.tabs.Tab): Promise<PeekContextReply> {
       : quick.includes(tab.windowId)
         ? 'quick'
         : null
-  if (bar) return { pinned: false, bar }
+  if (bar === 'peek') return { pinned: false, bar, spaces: [] }
+  if (bar === 'quick') {
+    const state = await loadSpaces()
+    const spaces = state.spaces.map(({ id, name }) => ({ id, name }))
+    return { pinned: false, bar, spaces }
+  }
   const [state, links] = await Promise.all([loadSpaces(), loadPinnedTabs()])
   const linked = typeof tab.id === 'number' && String(tab.id) in links
   const url = tab.url ?? ''
   const pinned =
     state.enabled &&
     (linked || state.spaces.some((space) => isPinnedUrl(state, space.id, url)))
-  return { pinned, bar: null }
+  return { pinned, bar: null, spaces: [] }
 }
 
 async function openPeek(url: string, sourceWindowId: number) {
@@ -86,8 +97,13 @@ async function openPeek(url: string, sourceWindowId: number) {
   })
 }
 
-/** Opens the popup's page as a tab in a normal window's shown space. */
-async function expand(tab: chrome.tabs.Tab) {
+/**
+ * Opens the popup's page as a tab in a normal window: in `spaceId` when the
+ * person picked one, else in the space that window shows. Filing the tab
+ * into another space makes the window switch to it, as activating any tab of
+ * a space does.
+ */
+export async function expandToSpace(tab: chrome.tabs.Tab, spaceId?: string) {
   const url = tab.url
   if (!url) return
   const peeks = await peekWindows()
@@ -104,8 +120,18 @@ async function expand(tab: chrome.tabs.Tab) {
   } else {
     const state = await loadSpaces()
     const space =
-      spaceById(state, await windowSpaceId(target, state)) ?? state.spaces[0]
-    await openInSpace(target, space, url)
+      (spaceId ? spaceById(state, spaceId) : undefined) ??
+      spaceById(state, await windowSpaceId(target, state)) ??
+      state.spaces[0]
+    const tabId = await openInSpace(target, space, url)
+    // The new tab came forward before it joined its group, so the window has
+    // not followed it into another space yet.
+    if (space.id !== (await windowSpaceId(target, state))) {
+      await switchSpace(target, state, space.id)
+      if (typeof tabId === 'number') {
+        await chrome.tabs.update(tabId, { active: true })
+      }
+    }
     await chrome.windows.update(target, { focused: true })
   }
   await chrome.windows.remove(tab.windowId).catch(() => {})
@@ -128,7 +154,10 @@ export function registerPeek() {
           await openPeek(msg.url, tab.windowId)
           return true
         case 'goat-peek:expand':
-          await expand(tab)
+          await expandToSpace(tab)
+          return true
+        case 'goat-peek:move':
+          await expandToSpace(tab, msg.spaceId)
           return true
         case 'goat-peek:close':
           await chrome.windows.remove(tab.windowId).catch(() => {})

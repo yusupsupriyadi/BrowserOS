@@ -6,7 +6,8 @@
  * Peek in pages: a link to another site clicked with Shift held, or clicked
  * in a space's pinned tab, opens in a floating window instead of here (Arc's
  * Peek). Inside a Peek or a quick-link window the page gets a small bar to
- * open it as a tab or close it; Escape closes a Peek.
+ * open it as a tab or close it; Escape closes a Peek. A quick-link window can
+ * also send its page straight into one of the spaces.
  */
 
 import { defineContentScript } from 'wxt/utils/define-content-script'
@@ -33,10 +34,17 @@ const BAR_STYLE = `
     color: #2B2A27;
   }
   button:hover { background: #E7E3DA; }
-  button:focus-visible { outline: 2px solid #3F6B3A; outline-offset: 1px; }
+  button:focus-visible, select:focus-visible {
+    outline: 2px solid #3F6B3A; outline-offset: 1px;
+  }
+  select {
+    font: inherit; color: #2B2A27; background: transparent; border: 0;
+    cursor: pointer; padding: 4px 6px; border-radius: 7px;
+  }
+  select:hover { background: #E7E3DA; }
 `
 
-function addBar(kind: 'peek' | 'quick') {
+function addBar(kind: 'peek' | 'quick', spaces: PeekContextReply['spaces']) {
   const host = document.createElement('goat-peek-bar')
   const root = host.attachShadow({ mode: 'closed' })
   const style = document.createElement('style')
@@ -55,10 +63,22 @@ function addBar(kind: 'peek' | 'quick') {
     element.addEventListener('click', () => void send(message))
     return element
   }
-  bar.append(
-    button('Open as tab', { type: 'goat-peek:expand' }),
-    button('Close', { type: 'goat-peek:close' }),
-  )
+  bar.append(button('Open as tab', { type: 'goat-peek:expand' }))
+  if (kind === 'quick' && spaces.length > 0) {
+    const move = document.createElement('select')
+    move.setAttribute('aria-label', 'Move to space')
+    const prompt = new Option('Move to…', '', true, true)
+    prompt.disabled = true
+    move.append(
+      prompt,
+      ...spaces.map((space) => new Option(space.name, space.id)),
+    )
+    move.addEventListener('change', () => {
+      if (move.value) void send({ type: 'goat-peek:move', spaceId: move.value })
+    })
+    bar.append(move)
+  }
+  bar.append(button('Close', { type: 'goat-peek:close' }))
   root.append(style, bar)
   document.documentElement.append(host)
 }
@@ -73,7 +93,7 @@ export default defineContentScript({
     })) as PeekContextReply | null
     if (!context) return
     if (context.bar) {
-      addBar(context.bar)
+      addBar(context.bar, context.spaces ?? [])
       if (context.bar === 'peek') {
         document.addEventListener('keydown', (event) => {
           if (event.key === 'Escape' && !event.defaultPrevented) {
