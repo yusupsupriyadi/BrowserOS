@@ -117,7 +117,15 @@ function installFakeChrome() {
     return Promise.resolve(id)
   }
   ;(globalThis as { chrome?: unknown }).chrome = {
-    storage: { local: area(state.local), session: area(state.session) },
+    storage: {
+      local: area(state.local),
+      session: area(state.session),
+      onChanged: event('storage.onChanged'),
+    },
+    windows: {
+      getAll: async () => [],
+      onCreated: event('windows.onCreated'),
+    },
     sidePanel: { setPanelBehavior: () => Promise.resolve() },
     alarms: {
       create: () => Promise.resolve(),

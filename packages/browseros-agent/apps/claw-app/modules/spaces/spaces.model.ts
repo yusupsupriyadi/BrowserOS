@@ -21,8 +21,10 @@ import {
   type PinnedEntry,
   type PinnedFolder,
   type PinnedTab,
+  SPACE_COLORS,
   SPACE_ICONS,
   type Space,
+  type SpaceColor,
   type SpaceIcon,
   type SpacesState,
 } from './spaces.types'
@@ -53,7 +55,13 @@ function parseSpace(value: unknown): Space | null {
   const icon = SPACE_ICONS.includes(value.icon as SpaceIcon)
     ? (value.icon as SpaceIcon)
     : 'user'
-  return { id: value.id, name: value.name, icon }
+  const color =
+    typeof value.color === 'string' && value.color in SPACE_COLORS
+      ? (value.color as SpaceColor)
+      : undefined
+  return color
+    ? { id: value.id, name: value.name, icon, color }
+    : { id: value.id, name: value.name, icon }
 }
 
 function parsePinned(value: unknown): PinnedEntry | null {

@@ -29,10 +29,29 @@ export const SPACE_ICONS = [
 
 export type SpaceIcon = (typeof SPACE_ICONS)[number]
 
+/**
+ * Colours a space can give its window. GoatBrowser blends the colour lightly
+ * into the window frame (12 % light, 16 % dark); each preset keeps text at
+ * 4.5:1 or better on the tinted frame.
+ */
+export const SPACE_COLORS = {
+  moss: '#3F6B3A',
+  sky: '#2F6FAE',
+  plum: '#7A4A8C',
+  rose: '#B4475E',
+  amber: '#B07A1E',
+  teal: '#2B7A78',
+  slate: '#4A5568',
+} as const
+
+export type SpaceColor = keyof typeof SPACE_COLORS
+
 export interface Space {
   id: string
   name: string
   icon: SpaceIcon
+  /** The window colour while this space is shown; none keeps the stone frame. */
+  color?: SpaceColor
 }
 
 /** A page kept in a space even when its tab is closed, as Arc's pinned tabs. */

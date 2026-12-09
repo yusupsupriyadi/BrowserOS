@@ -53,11 +53,13 @@ import {
   renameSpaceGroups,
   switchSpace,
 } from './spaces.tabs'
+import { setSpaceColor } from './spaces.theme'
 import type {
   ArchivedTab,
   AutoArchiveAfter,
   Favorite,
   Space,
+  SpaceColor,
   SpaceIcon,
 } from './spaces.types'
 
@@ -289,6 +291,8 @@ export function spacesActions(windowId: number) {
       )
     },
     clearArchive: () => updateArchive(() => []),
+    setSpaceColor: (spaceId: string, color: SpaceColor | null) =>
+      updateSpaces((state) => setSpaceColor(state, spaceId, color)),
     setAutoArchive: (after: AutoArchiveAfter) =>
       updateSpaces((state) => setAutoArchive(state, after)),
   }

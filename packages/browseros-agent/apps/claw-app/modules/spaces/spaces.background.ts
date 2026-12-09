@@ -24,11 +24,14 @@ import {
   loadPinnedTabs,
   loadSpaces,
   rememberLastTab,
+  SPACES_KEY,
   setTabTitle,
   unlinkTab,
+  WINDOW_SPACE_KEY,
   windowSpaceId,
 } from './spaces.storage'
 import { addTabsToSpace, spaceOfTab } from './spaces.tabs'
+import { applyWindowAccents } from './spaces.theme'
 
 /**
  * How long a new tab stays unfiled. BrowserOS neo groups an agent's tab right
@@ -105,6 +108,21 @@ export function registerSpaces() {
   })
 
   void ensureAutoArchiveAlarm().catch(() => {})
+
+  // Window colours follow the space each window shows: re-paint when spaces
+  // change (a colour picked), when a window switches space, and for new
+  // windows.
+  const paint = () => void applyWindowAccents().catch(() => {})
+  paint()
+  chrome.windows.onCreated.addListener(paint)
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (
+      (area === 'local' && changes[SPACES_KEY]) ||
+      (area === 'session' && changes[WINDOW_SPACE_KEY])
+    ) {
+      paint()
+    }
+  })
   chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === AUTO_ARCHIVE_ALARM) void runAutoArchive().catch(() => {})
   })

@@ -44,6 +44,7 @@ import {
   SidebarRow,
   SidebarRowMenu,
 } from './sidebar-rows'
+import { SpaceColorItems } from './space-color-items'
 import { SPACE_ICON_COMPONENTS, SPACE_ICON_LABELS } from './space-icons'
 import { TabRowMenu } from './tab-row-menu'
 
@@ -242,6 +243,7 @@ export function SpaceSection({
                     })}
                   </DropdownMenuRadioGroup>
                 </DropdownMenuGroup>
+                <SpaceColorItems space={space} actions={actions} />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() =>
