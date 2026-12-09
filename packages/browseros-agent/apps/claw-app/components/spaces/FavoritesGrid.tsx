@@ -30,7 +30,7 @@ export function FavoritesGrid({
   if (favorites.length === 0) return null
   const activeKey = activeUrl ? urlKey(activeUrl) : null
   return (
-    <ul aria-label="Favorites" className="grid grid-cols-4 gap-1.5">
+    <ul aria-label="Favorites" className="grid grid-cols-4 gap-2">
       {favorites.map((favorite) => {
         const active = activeKey !== null && urlKey(favorite.url) === activeKey
         return (

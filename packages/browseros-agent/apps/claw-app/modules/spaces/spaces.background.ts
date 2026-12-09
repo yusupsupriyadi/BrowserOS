@@ -31,6 +31,9 @@ import { addTabsToSpace, spaceOfTab } from './spaces.tabs'
  */
 export const ADOPT_DELAY_MS = 1500
 
+/** GoatBrowser signs this app with its own key, so it has its own ID. */
+export const GOATBROWSER_EXTENSION_ID = 'bnmlkdgadhlnficokjebikdaaobpekpo'
+
 interface KnownTab {
   url: string
   title: string
@@ -42,10 +45,13 @@ const isWebPage = (url: string | undefined): url is string =>
   !!url && /^https?:\/\//.test(url)
 
 export function registerSpaces() {
-  // The toolbar button opens the sidebar. Older builds without the API keep
-  // working without it.
+  // GoatBrowser shows the sidebar in its own tab strip, so the toolbar button
+  // must not open a second copy in the side panel. Elsewhere the button opens
+  // it there. Older builds without the API keep working without it.
   void chrome.sidePanel
-    ?.setPanelBehavior?.({ openPanelOnActionClick: true })
+    ?.setPanelBehavior?.({
+      openPanelOnActionClick: chrome.runtime?.id !== GOATBROWSER_EXTENSION_ID,
+    })
     .catch(() => {})
 
   // onRemoved only carries the tab id, so the archive needs what the tab was

@@ -119,19 +119,21 @@ export function useWindowTabs(windowId: number | null): WindowTabs {
     if (windowId === null) return
     let alive = true
     // Events arrive in bursts (a page load fires several onUpdated), so one
-    // read per animation frame is plenty.
-    let pending = 0
+    // read per burst is plenty. A timer, not an animation frame: GoatBrowser
+    // hosts this page in its tab strip, where frames stop while the window is
+    // covered, and the list must still be current when it comes back.
+    let pending: ReturnType<typeof setTimeout> | undefined
     const read = () => {
-      if (pending) return
-      pending = requestAnimationFrame(() => {
-        pending = 0
+      if (pending !== undefined) return
+      pending = setTimeout(() => {
+        pending = undefined
         void Promise.all([
           chrome.tabs.query({ windowId }),
           chrome.tabGroups.query({ windowId }),
         ]).then(([tabs, groups]) => {
           if (alive) setView({ tabs, groups })
         })
-      })
+      }, 16)
     }
     read()
     const tabEvents = TAB_EVENTS.map((name) => chrome.tabs[name])
@@ -141,7 +143,7 @@ export function useWindowTabs(windowId: number | null): WindowTabs {
     }
     return () => {
       alive = false
-      cancelAnimationFrame(pending)
+      clearTimeout(pending)
       for (const event of [...tabEvents, ...groupEvents]) {
         ;(event as chrome.events.Event<() => void>).removeListener(read)
       }

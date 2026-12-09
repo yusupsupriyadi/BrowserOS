@@ -16,7 +16,7 @@ export const MCPB_FILENAME = EXTENSION_DOWNLOAD_URL.slice(
 )
 
 export const COWORK_REQUIREMENT_LINE =
-  'To use BrowserOS neo with Claude Cowork, you need to install this extension.'
+  'To use GoatBrowser with Claude Cowork, you need to install this extension.'
 
 /**
  * Screenshots live in the `browserclaw` R2 bucket rather than the extension
@@ -64,7 +64,7 @@ export const INSTALL_STEPS: readonly InstallStep[] = [
     id: 'download',
     title: 'Download',
     kind: 'download',
-    body: `Download the BrowserOS neo extension. It saves to your Downloads folder as ${MCPB_FILENAME}.`,
+    body: `Download the browser connector extension. It saves to your Downloads folder as ${MCPB_FILENAME}.`,
   },
   {
     id: 'install-extension',
@@ -87,10 +87,10 @@ export const INSTALL_STEPS: readonly InstallStep[] = [
   {
     id: 'confirm-install',
     title: 'Click Install',
-    body: 'Claude shows the BrowserOS neo extension details. Click Install to finish — Claude can now drive BrowserOS neo.',
+    body: 'Claude shows the extension details. Click Install to finish.',
     image: {
       src: `${IMAGE_BASE}/step-confirm-install.webp`,
-      alt: "Claude Desktop's BrowserOS neo extension details sheet with the Install button in the top right",
+      alt: "Claude Desktop's extension details sheet with the Install button in the top right",
     },
   },
 ]
@@ -121,7 +121,9 @@ export const SKILL_INSTALL_COMMAND = `npx skills add ${SKILLS_PACK} --skill ${SK
 /** The name the MCP server should be given, matching what the skill looks for. */
 export const MCP_SERVER_NAME = 'browseros-neo'
 
-export const MANUAL_SETUP_DOCS_URL = 'https://docs.browseros.com/neo/mcp/manual'
+/** GoatBrowser has no docs site of its own; its notes live in the fork's repository. */
+export const MANUAL_SETUP_DOCS_URL =
+  'https://github.com/yusupsupriyadi/BrowserOS'
 
 export interface ManualSetupStep {
   id: string
