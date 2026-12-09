@@ -62,6 +62,7 @@ async fn app(clocks: Clocks) -> anyhow::Result<App> {
         session_sweep_interval: Duration::from_secs(60),
         replay_retention_days: 7,
         dev_mode: false,
+        harness_read_only: false,
         native: NativeIdentity {
             capabilities: NativeCapabilities::from_browseros_version(Some("0.51.1.2")),
             asserted: false,

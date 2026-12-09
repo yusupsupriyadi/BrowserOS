@@ -103,6 +103,11 @@ pub struct Config {
     /// keeps its own default state dir and never changes those configs, even on explicit
     /// Connect/Disconnect. Set by the sidecar's `flags.devMode`, else debug builds.
     pub dev_mode: bool,
+    /// Whether this server may change the shared agent configs (MCP entries and skills
+    /// under `$HOME`). A dev server never does; a separately installed product that runs
+    /// beside BrowserOS neo (GoatBrowser) sets the sidecar's `flags.harnessReadOnly` so
+    /// it cannot repoint neo's `browseros-neo` entries at its own port.
+    pub harness_read_only: bool,
     /// Read once per process. Every discovery and execution path gates native features on
     /// this one value, which `BrowserService` copies into each browser session.
     pub native: NativeIdentity,
@@ -223,6 +228,7 @@ struct SidecarDirectories {
 #[serde(rename_all = "camelCase")]
 struct SidecarFlags {
     dev_mode: Option<bool>,
+    harness_read_only: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -269,6 +275,7 @@ impl Config {
             .map(|path| resolve_path(&cwd, path))
             .unwrap_or_else(|| cwd.join("resources"));
         let dev_mode = sidecar.flags.dev_mode.unwrap_or(default_dev_mode);
+        let harness_read_only = sidecar.flags.harness_read_only.unwrap_or(dev_mode);
         let browserclaw_dir = resolve_browserclaw_dir(env, dev_mode, &cwd);
         let native = resolve_native_identity(env, sidecar.instance.as_ref());
         let mode = resolve_mode(env)?;
@@ -304,6 +311,7 @@ impl Config {
                 .map(|replay| replay.retention_days.get())
                 .unwrap_or(DEFAULT_REPLAY_RETENTION_DAYS),
             dev_mode,
+            harness_read_only,
             native,
             mode,
             behavior,
@@ -580,6 +588,33 @@ mod tests {
         let release_cfg = Config::load_with_env_and_default_dev_mode(&config_path, &env, false)?;
         assert!(!release_cfg.dev_mode);
         assert!(release_cfg.browserclaw_dir.ends_with(".browserclaw"));
+        Ok(())
+    }
+
+    #[test]
+    fn harness_read_only_follows_dev_mode_unless_the_sidecar_sets_it() -> anyhow::Result<()> {
+        let dir = tempdir()?;
+        let env = ConfigEnv::with_vars(BTreeMap::new(), dir.path().join("home"));
+        let config_path = dir.path().join("sidecar.json");
+
+        fs::write(&config_path, r#"{"flags":{"devMode":true}}"#)?;
+        let dev = Config::load_with_env_and_default_dev_mode(&config_path, &env, false)?;
+        assert!(dev.harness_read_only);
+
+        fs::write(&config_path, r#"{"flags":{"devMode":false}}"#)?;
+        let installed = Config::load_with_env_and_default_dev_mode(&config_path, &env, false)?;
+        assert!(!installed.harness_read_only);
+
+        // A release server beside BrowserOS neo keeps its normal state dir but
+        // never edits the shared agent configs.
+        fs::write(
+            &config_path,
+            r#"{"flags":{"devMode":false,"harnessReadOnly":true}}"#,
+        )?;
+        let guest = Config::load_with_env_and_default_dev_mode(&config_path, &env, false)?;
+        assert!(guest.harness_read_only);
+        assert!(!guest.dev_mode);
+        assert!(guest.browserclaw_dir.ends_with(".browserclaw"));
         Ok(())
     }
 

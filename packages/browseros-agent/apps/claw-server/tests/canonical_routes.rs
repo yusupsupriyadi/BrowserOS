@@ -34,6 +34,8 @@ use tokio_util::sync::CancellationToken;
 use tower::ServiceExt;
 
 const BROWSERCLAW_EXTENSION_ORIGIN: &str = "chrome-extension://pjimfkbpehlcllblajnpfamdfjhhlgkc";
+/// GoatBrowser signs its own build of claw-app, so its extension ID differs from neo's.
+const GOATBROWSER_EXTENSION_ORIGIN: &str = "chrome-extension://bnmlkdgadhlnficokjebikdaaobpekpo";
 const EXPECTED_ALLOW_METHODS: &str = "GET,POST,PUT,PATCH,DELETE,OPTIONS";
 const EXPECTED_ALLOW_HEADERS: &str = "accept,content-type,authorization,mcp-session-id,mcp-protocol-version,last-event-id,x-recording-batch-id,x-recording-tab-id,x-recording-document-id,x-recording-has-gap";
 
@@ -294,6 +296,7 @@ async fn test_app() -> anyhow::Result<TestApp> {
         session_sweep_interval: Duration::from_secs(60),
         replay_retention_days: 7,
         dev_mode: false,
+        harness_read_only: false,
         native: Default::default(),
         mode: Default::default(),
         behavior: Default::default(),
@@ -2804,6 +2807,7 @@ async fn extension_update_notification_is_an_origin_restricted_wakeup() -> anyho
     let app = test_app().await?;
     for (origin, expected) in [
         (BROWSERCLAW_EXTENSION_ORIGIN, StatusCode::NO_CONTENT),
+        (GOATBROWSER_EXTENSION_ORIGIN, StatusCode::NO_CONTENT),
         ("https://example.com", StatusCode::FORBIDDEN),
         ("null", StatusCode::FORBIDDEN),
     ] {

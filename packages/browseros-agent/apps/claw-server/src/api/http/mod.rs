@@ -300,8 +300,16 @@ pub async fn request_context(mut req: Request, next: Next) -> Response {
     .await
 }
 
-/// Stable origin derived from claw-app's manifest signing key.
-const BROWSERCLAW_EXTENSION_ORIGIN: &str = "chrome-extension://pjimfkbpehlcllblajnpfamdfjhhlgkc";
+/// Stable origins derived from claw-app's CRX signing keys: BrowserOS neo's, and GoatBrowser's,
+/// which signs its own build of the same app (so its extension ID differs).
+const BROWSERCLAW_EXTENSION_ORIGINS: [&str; 2] = [
+    "chrome-extension://pjimfkbpehlcllblajnpfamdfjhhlgkc",
+    "chrome-extension://bnmlkdgadhlnficokjebikdaaobpekpo",
+];
+
+fn is_claw_app_origin(origin: &str) -> bool {
+    BROWSERCLAW_EXTENSION_ORIGINS.contains(&origin)
+}
 
 fn trusted_recording_origin(headers: &axum::http::HeaderMap) -> bool {
     match headers
@@ -309,7 +317,7 @@ fn trusted_recording_origin(headers: &axum::http::HeaderMap) -> bool {
         .and_then(|value| value.to_str().ok())
     {
         None => true,
-        Some(BROWSERCLAW_EXTENSION_ORIGIN) => true,
+        Some(origin) if is_claw_app_origin(origin) => true,
         Some("null") => {
             // The native opaque recorder may send `Origin: null`; accept it only with
             // `Sec-Fetch-Site: none`, not as general trust of null origins.
@@ -351,7 +359,7 @@ fn trusted_extension_origin(headers: &axum::http::HeaderMap) -> bool {
         .get(header::ORIGIN)
         .and_then(|value| value.to_str().ok())
     {
-        Some(BROWSERCLAW_EXTENSION_ORIGIN) => true,
+        Some(origin) if is_claw_app_origin(origin) => true,
         None => headers
             .get("sec-fetch-site")
             .is_none_or(|value| value.as_bytes() == b"none"),

@@ -208,6 +208,7 @@ impl HttpPeer {
             session_sweep_interval: Duration::from_secs(60),
             replay_retention_days: 7,
             dev_mode: false,
+            harness_read_only: false,
             native: claw_server::config::NativeIdentity {
                 capabilities: current_native(),
                 asserted: false,

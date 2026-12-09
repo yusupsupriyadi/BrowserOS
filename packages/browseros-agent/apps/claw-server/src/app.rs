@@ -163,7 +163,7 @@ impl AppState {
                 analytics_sink.clone(),
             )
             .with_ultrafast_skill(ultrafast_skill)
-            .with_read_only(config.dev_mode),
+            .with_read_only(config.harness_read_only),
         );
         let skills = Arc::new(
             SkillService::new(
@@ -443,6 +443,7 @@ mod tests {
             session_sweep_interval: Duration::from_secs(60),
             replay_retention_days: 7,
             dev_mode: false,
+            harness_read_only: false,
             native: Default::default(),
             mode: Default::default(),
             behavior: Default::default(),
