@@ -53,5 +53,18 @@ export const setWindowAccent = (windowId: number, color: string) =>
 export const getQuickLinkWindows = () =>
   call<number[]>((api) => api.getQuickLinkWindows, [], [])
 
+export const toggleSidebar = (windowId?: number) =>
+  call((api) => api.toggleSidebar, [windowId], false)
+
+/** A browseros.* pref's value, or null when it cannot be read. */
+export const getBrowserPref = async (name: string) =>
+  (
+    await call<chrome.browserOS.PrefObject | null>(
+      (api) => api.getPref,
+      [name],
+      null,
+    )
+  )?.value ?? null
+
 export const setBrowserPref = (name: string, value: unknown) =>
   call((api) => api.setPref, [name, value, undefined], false)

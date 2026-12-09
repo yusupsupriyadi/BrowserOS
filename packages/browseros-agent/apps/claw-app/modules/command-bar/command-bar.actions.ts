@@ -12,7 +12,7 @@ import { spacesActions } from '@/modules/spaces/spaces.actions'
 import { spaceById } from '@/modules/spaces/spaces.model'
 import { loadSpaces, windowSpaceId } from '@/modules/spaces/spaces.storage'
 import { addTabsToSpace, openInSpace } from '@/modules/spaces/spaces.tabs'
-import { searchOrNavigate } from './browser-os'
+import { searchOrNavigate, toggleSidebar } from './browser-os'
 import type { CommandItem } from './command-bar.model'
 
 const FIXED_ACTIONS: readonly [string, string][] = [
@@ -23,6 +23,7 @@ const FIXED_ACTIONS: readonly [string, string][] = [
   ['archive', 'Archive tab'],
   ['mute-all', 'Mute all tabs'],
   ['unmute-all', 'Unmute all tabs'],
+  ['toggle-sidebar', 'Toggle sidebar'],
 ]
 
 const isWeb = (url: string | undefined) => !!url && /^https?:\/\//.test(url)
@@ -185,6 +186,9 @@ export async function runItem(item: CommandItem, windowId: number) {
       return
     case 'unmute-all':
       await actions.setAllMuted(false)
+      return
+    case 'toggle-sidebar':
+      await toggleSidebar(windowId)
       return
     case 'switch':
       if (spaceId) await actions.switchTo(spaceId)

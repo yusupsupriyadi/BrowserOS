@@ -45,4 +45,9 @@ declare namespace chrome.browserOS {
   ): void
   /** GoatBrowser builds: windows opened for links from other apps. */
   function getQuickLinkWindows(callback: (windowIds: number[]) => void): void
+  /** GoatBrowser builds: collapses or expands a window's sidebar. */
+  function toggleSidebar(
+    windowId: number | undefined,
+    callback: (toggled: boolean) => void,
+  ): void
 }

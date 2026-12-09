@@ -9,6 +9,7 @@ let activated: number[]
 let searched: { text: string; windowId?: number }[]
 let created: { url?: string }[]
 let searchResult: number
+let sidebarToggles: (number | undefined)[]
 
 beforeEach(() => {
   grouped = []
@@ -16,6 +17,7 @@ beforeEach(() => {
   searched = []
   created = []
   searchResult = 77
+  sidebarToggles = []
   const local: Record<string, unknown> = {
     [SPACES_KEY]: { ...createDefaultState(), enabled: true },
   }
@@ -52,6 +54,13 @@ beforeEach(() => {
         searched.push({ text, windowId })
         done(searchResult)
       },
+      toggleSidebar: (
+        windowId: number | undefined,
+        done: (toggled: boolean) => void,
+      ) => {
+        sidebarToggles.push(windowId)
+        done(true)
+      },
     },
   }
 })
@@ -79,5 +88,18 @@ describe('runItem', () => {
     )
     expect(activated).toEqual([5])
     expect(created).toEqual([])
+  })
+
+  it('toggles the sidebar of the window the bar was opened over', async () => {
+    await runItem(
+      {
+        id: 'action:toggle-sidebar',
+        kind: 'action',
+        title: 'Toggle sidebar',
+        actionId: 'toggle-sidebar',
+      },
+      3,
+    )
+    expect(sidebarToggles).toEqual([3])
   })
 })
