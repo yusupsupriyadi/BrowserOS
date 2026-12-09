@@ -274,7 +274,8 @@ export function removeFavorite(state: SpacesState, id: string): SpacesState {
   }
 }
 
-function updatePinned(
+/** Applies an edit to one space's pinned list; unknown spaces are left alone. */
+export function updatePinned(
   state: SpacesState,
   spaceId: string,
   edit: (list: PinnedEntry[]) => PinnedEntry[],

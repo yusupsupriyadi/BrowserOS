@@ -27,7 +27,9 @@ import {
   toggleFolder,
   unpin,
 } from './spaces.model'
+import { replacePinnedUrl } from './spaces.pinned'
 import {
+  linkPinnedTab,
   loadSpaces,
   setWindowSpaceId,
   updateArchive,
@@ -89,14 +91,27 @@ export function spacesActions(windowId: number) {
       await openInSpace(windowId, await shownSpace())
     },
 
-    /** A pinned page: its open tab if there is one, else a new tab for it. */
-    async openPinned(url: string, tabId?: number) {
-      if (typeof tabId === 'number') {
-        await chrome.tabs.update(tabId, { active: true })
-        return
+    /**
+     * A pinned page: its open tab if there is one, else a new tab for it.
+     * Either way the tab is linked to the pin, so it stays under the pin if
+     * it navigates away and can go back to the pinned page.
+     */
+    async openPinned(url: string, tabId?: number, pinnedId?: string) {
+      let opened = tabId
+      if (typeof opened === 'number') {
+        await chrome.tabs.update(opened, { active: true })
+      } else {
+        opened = await openInSpace(windowId, await shownSpace(), url)
       }
-      await openInSpace(windowId, await shownSpace(), url)
+      if (pinnedId && typeof opened === 'number') {
+        await linkPinnedTab(opened, pinnedId)
+      }
     },
+
+    backToPinned: (tabId: number, url: string) =>
+      chrome.tabs.update(tabId, { url }),
+    replacePinnedUrl: (spaceId: string, id: string, url: string) =>
+      updateSpaces((state) => replacePinnedUrl(state, spaceId, id, url)),
 
     /**
      * A favourite focuses a tab already showing it anywhere in the window

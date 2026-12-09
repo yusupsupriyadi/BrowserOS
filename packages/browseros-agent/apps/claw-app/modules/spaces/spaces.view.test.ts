@@ -94,6 +94,42 @@ describe('sidebarView', () => {
   })
 })
 
+describe('pinned tabs that wandered', () => {
+  it('keeps a linked tab under its pin after it navigates away', () => {
+    const { state, personal, groups } = setup()
+    const docs = state.pinned[personal.id].find(
+      (entry) => entry.kind === 'tab' && entry.title === 'Docs',
+    )
+    const tabs = [tab(5, { groupId: 10, url: 'https://elsewhere.test/' })]
+    const view = sidebarView(state, tabs, groups, personal.id, {
+      '5': docs?.id ?? '',
+    })
+    const row = view.pinned.find(
+      (node) => node.kind === 'tab' && node.pinned.title === 'Docs',
+    )
+    expect(row?.kind === 'tab' && row.tab?.id).toBe(5)
+    expect(row?.kind === 'tab' && row.wandered).toBe(true)
+    expect(view.tabs.map((t) => t.id)).toEqual([])
+  })
+
+  it('treats the same tab as a plain tab without the link', () => {
+    const { state, personal, groups } = setup()
+    const tabs = [tab(5, { groupId: 10, url: 'https://elsewhere.test/' })]
+    const view = sidebarView(state, tabs, groups, personal.id)
+    expect(view.tabs.map((t) => t.id)).toEqual([5])
+  })
+
+  it('does not mark a pin whose tab is still on its page', () => {
+    const { state, personal, groups } = setup()
+    const tabs = [tab(1, { groupId: 10, url: 'https://docs.test/' })]
+    const view = sidebarView(state, tabs, groups, personal.id)
+    const row = view.pinned.find(
+      (node) => node.kind === 'tab' && node.pinned.title === 'Docs',
+    )
+    expect(row?.kind === 'tab' && row.wandered).toBe(false)
+  })
+})
+
 describe('tabLabel', () => {
   it('prefers the title, then the address, then New Tab', () => {
     expect(tabLabel({ title: 'Inbox', url: 'https://mail.test' })).toBe('Inbox')

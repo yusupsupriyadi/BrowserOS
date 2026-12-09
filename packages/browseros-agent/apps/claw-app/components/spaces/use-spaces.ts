@@ -54,24 +54,28 @@ export function useSpacesStore(): {
   return { state, archive }
 }
 
-/** Which space each window shows, from session storage. */
-export function useWindowSpaces(): Record<string, string> {
-  const [picks, setPicks] = useState<Record<string, string>>({})
+/**
+ * A string map kept in session storage (which space each window shows, which
+ * tab a pin opened), kept current as the background or another sidebar
+ * writes it.
+ */
+export function useSessionRecord(key: string): Record<string, string> {
+  const [record, setRecord] = useState<Record<string, string>>({})
   useEffect(() => {
     let alive = true
     const read = (value: unknown) =>
       typeof value === 'object' && value !== null
         ? (value as Record<string, string>)
         : {}
-    void chrome.storage.session.get(WINDOW_SPACE_KEY).then((stored) => {
-      if (alive) setPicks(read(stored[WINDOW_SPACE_KEY]))
+    void chrome.storage.session.get(key).then((stored) => {
+      if (alive) setRecord(read(stored[key]))
     })
     const onChanged = (
       changes: Record<string, chrome.storage.StorageChange>,
       area: string,
     ) => {
-      if (area === 'session' && changes[WINDOW_SPACE_KEY]) {
-        setPicks(read(changes[WINDOW_SPACE_KEY].newValue))
+      if (area === 'session' && changes[key]) {
+        setRecord(read(changes[key].newValue))
       }
     }
     chrome.storage.onChanged.addListener(onChanged)
@@ -79,9 +83,12 @@ export function useWindowSpaces(): Record<string, string> {
       alive = false
       chrome.storage.onChanged.removeListener(onChanged)
     }
-  }, [])
-  return picks
+  }, [key])
+  return record
 }
+
+/** Which space each window shows, from session storage. */
+export const useWindowSpaces = () => useSessionRecord(WINDOW_SPACE_KEY)
 
 /** The window this sidebar belongs to. */
 export function useCurrentWindowId(): number | null {

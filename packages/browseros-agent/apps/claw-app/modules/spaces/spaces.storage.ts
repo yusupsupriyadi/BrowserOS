@@ -17,6 +17,8 @@ export const SPACES_KEY = 'goat.spaces.v1'
 export const ARCHIVE_KEY = 'goat.spaces.archive.v1'
 export const WINDOW_SPACE_KEY = 'goat.spaces.windows'
 export const LAST_TAB_KEY = 'goat.spaces.lastTab'
+/** Tab id to the pinned entry it was opened from; tab ids end with the session. */
+export const PINNED_TABS_KEY = 'goat.spaces.pinnedTabs'
 
 export async function loadSpaces(): Promise<SpacesState> {
   const stored = await chrome.storage.local.get(SPACES_KEY)
@@ -98,6 +100,25 @@ export async function lastTabInSpace(
 ): Promise<number | null> {
   const tabs = await readSession<Record<string, number>>(LAST_TAB_KEY)
   return tabs[lastTabKey(windowId, spaceId)] ?? null
+}
+
+export async function loadPinnedTabs(): Promise<Record<string, string>> {
+  return readSession<Record<string, string>>(PINNED_TABS_KEY)
+}
+
+export async function linkPinnedTab(tabId: number, pinnedId: string) {
+  const links = await loadPinnedTabs()
+  if (links[String(tabId)] === pinnedId) return
+  await chrome.storage.session.set({
+    [PINNED_TABS_KEY]: { ...links, [String(tabId)]: pinnedId },
+  })
+}
+
+export async function unlinkTab(tabId: number) {
+  const links = await loadPinnedTabs()
+  if (!(String(tabId) in links)) return
+  const { [String(tabId)]: _gone, ...rest } = links
+  await chrome.storage.session.set({ [PINNED_TABS_KEY]: rest })
 }
 
 export async function rememberLastTab(

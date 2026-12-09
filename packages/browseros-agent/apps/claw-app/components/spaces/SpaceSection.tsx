@@ -9,11 +9,9 @@ import {
   ChevronRight,
   Folder,
   FolderOpen,
-  FolderOutput,
   FolderPlus,
   Pencil,
   Pin,
-  PinOff,
   Plus,
   Star,
   Trash2,
@@ -36,6 +34,7 @@ import {
 } from '@/modules/spaces/spaces.types'
 import type { PinnedRowView, SidebarView } from '@/modules/spaces/spaces.view'
 import { tabLabel } from '@/modules/spaces/spaces.view'
+import { PinnedRowMenu } from './pinned-row-menu'
 import {
   CloseButton,
   PageIcon,
@@ -83,7 +82,9 @@ export function SpaceSection({
         icon={<PageIcon url={pinned.url} favIconUrl={tab?.favIconUrl} />}
         label={pinned.title}
         active={!!tab?.active}
-        onActivate={() => void actions.openPinned(pinned.url, tab?.id)}
+        onActivate={() =>
+          void actions.openPinned(pinned.url, tab?.id, pinned.id)
+        }
         editing={
           editing ? (
             <RenameField
@@ -100,62 +101,13 @@ export function SpaceSection({
         }
         actions={
           <>
-            <SidebarRowMenu label={`More for ${pinned.title}`}>
-              <DropdownMenuItem onClick={() => setRenaming(pinned.id)}>
-                <Pencil aria-hidden />
-                Rename
-              </DropdownMenuItem>
-              {folders.length > 0 ? (
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>Move to folder</DropdownMenuLabel>
-                  {folders.map((folder) => (
-                    <DropdownMenuItem
-                      key={folder.id}
-                      disabled={pinned.folderId === folder.id}
-                      onClick={() =>
-                        void actions.moveToFolder(
-                          space.id,
-                          pinned.id,
-                          folder.id,
-                        )
-                      }
-                    >
-                      <Folder aria-hidden />
-                      {folder.name}
-                    </DropdownMenuItem>
-                  ))}
-                  {pinned.folderId ? (
-                    <DropdownMenuItem
-                      onClick={() =>
-                        void actions.moveToFolder(space.id, pinned.id, null)
-                      }
-                    >
-                      <FolderOutput aria-hidden />
-                      Out of the folder
-                    </DropdownMenuItem>
-                  ) : null}
-                  <DropdownMenuSeparator />
-                </DropdownMenuGroup>
-              ) : null}
-              <DropdownMenuItem
-                onClick={() =>
-                  void actions.addFavoritePage({
-                    title: pinned.title,
-                    url: pinned.url,
-                  })
-                }
-              >
-                <Star aria-hidden />
-                Add to favorites
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => void actions.unpin(space.id, pinned.id)}
-              >
-                <PinOff aria-hidden />
-                Unpin
-              </DropdownMenuItem>
-            </SidebarRowMenu>
+            <PinnedRowMenu
+              row={row}
+              space={space}
+              folders={folders}
+              actions={actions}
+              onRename={() => setRenaming(pinned.id)}
+            />
             {typeof tab?.id === 'number' ? (
               <CloseButton
                 label={`Close ${pinned.title}, keep it pinned`}

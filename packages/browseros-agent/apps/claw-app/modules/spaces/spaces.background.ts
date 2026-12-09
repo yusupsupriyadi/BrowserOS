@@ -23,6 +23,7 @@ import {
   addToArchive,
   loadSpaces,
   rememberLastTab,
+  unlinkTab,
   windowSpaceId,
 } from './spaces.storage'
 import { addTabsToSpace, spaceOfTab } from './spaces.tabs'
@@ -113,6 +114,7 @@ export function registerSpaces() {
   chrome.tabs.onRemoved.addListener((tabId, { isWindowClosing }) => {
     const tab = known.get(tabId)
     known.delete(tabId)
+    void unlinkTab(tabId).catch(() => {})
     // Closing a whole window is not closing its tabs one by one: Chrome's own
     // history restores windows, and the archive would flood.
     if (isWindowClosing || !tab || !isWebPage(tab.url)) return

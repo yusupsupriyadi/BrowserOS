@@ -24,6 +24,8 @@ export interface PinnedRowView {
   pinned: PinnedTab
   /** The open tab showing this page in the space, if any. */
   tab?: Tab
+  /** The pin's own tab has navigated away from the pinned page. */
+  wandered: boolean
 }
 
 export type PinnedNodeView =
@@ -51,6 +53,12 @@ export function sidebarView(
   tabs: readonly Tab[],
   groups: readonly Group[],
   shownSpaceId: string,
+  /**
+   * Tab id to pinned id for tabs opened from a pin (session storage). The
+   * link keeps a pinned tab under its pin after it leaves the pinned page,
+   * so it can go back, as Arc's pinned tabs do.
+   */
+  links: Readonly<Record<string, string>> = {},
 ): SidebarView {
   const space = spaceById(state, shownSpaceId) ?? state.spaces[0]
   const spaceNames = new Set(state.spaces.map((candidate) => candidate.name))
@@ -64,16 +72,22 @@ export function sidebarView(
   )
 
   const claimed = new Set<number>()
+  const pageKey = (tab: Tab) => urlKey(tab.url ?? tab.pendingUrl ?? '')
+  const unclaimed = (tab: Tab): tab is Tab & { id: number } =>
+    typeof tab.id === 'number' && !claimed.has(tab.id)
   const match = (pinned: PinnedTab): PinnedRowView => {
     const key = urlKey(pinned.url)
-    const tab = inSpace.find(
-      (candidate) =>
-        typeof candidate.id === 'number' &&
-        !claimed.has(candidate.id) &&
-        urlKey(candidate.url ?? candidate.pendingUrl ?? '') === key,
-    )
-    if (typeof tab?.id === 'number') claimed.add(tab.id)
-    return tab ? { pinned, tab } : { pinned }
+    const tab =
+      inSpace.find(
+        (candidate) =>
+          unclaimed(candidate) && links[String(candidate.id)] === pinned.id,
+      ) ??
+      inSpace.find(
+        (candidate) => unclaimed(candidate) && pageKey(candidate) === key,
+      )
+    if (!tab) return { pinned, wandered: false }
+    claimed.add(tab.id as number)
+    return { pinned, tab, wandered: pageKey(tab) !== key }
   }
 
   const pinned: PinnedNodeView[] = pinnedTree(state.pinned[space.id] ?? []).map(

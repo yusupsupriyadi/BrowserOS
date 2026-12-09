@@ -8,6 +8,7 @@ import { ChevronDown, ChevronRight, Layers } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/motion/button/base'
 import { spacesActions } from '@/modules/spaces/spaces.actions'
+import { PINNED_TABS_KEY } from '@/modules/spaces/spaces.storage'
 import type { Space } from '@/modules/spaces/spaces.types'
 import { sidebarView, tabLabel } from '@/modules/spaces/spaces.view'
 import { ArchiveList } from './ArchiveList'
@@ -17,6 +18,7 @@ import { SpaceSection } from './SpaceSection'
 import { PageIcon, SidebarRow } from './sidebar-rows'
 import {
   useCurrentWindowId,
+  useSessionRecord,
   useSpacesStore,
   useWindowSpaces,
   useWindowTabs,
@@ -32,6 +34,7 @@ export function SpacesSidebar() {
   const windowId = useCurrentWindowId()
   const { state, archive } = useSpacesStore()
   const picks = useWindowSpaces()
+  const pinLinks = useSessionRecord(PINNED_TABS_KEY)
   const { tabs, groups } = useWindowTabs(windowId)
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState<Space | null>(null)
@@ -70,7 +73,7 @@ export function SpacesSidebar() {
     return <div className="h-svh bg-sidebar" aria-busy />
   }
 
-  const view = sidebarView(state, tabs, groups, shownId)
+  const view = sidebarView(state, tabs, groups, shownId, pinLinks)
   const activeTab = tabs.find((tab) => tab.active)
 
   return (
