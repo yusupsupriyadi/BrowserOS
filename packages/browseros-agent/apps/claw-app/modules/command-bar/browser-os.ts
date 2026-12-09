@@ -8,7 +8,18 @@
  * older browser, or BrowserOS neo), so callers keep a fallback path.
  */
 
+import { GOATBROWSER_EXTENSION_ID } from '@/modules/goatbrowser/goatbrowser-id'
+
 type BrowserOS = typeof chrome.browserOS
+
+/**
+ * The same app ships in BrowserOS neo and in GoatBrowser. Features that need
+ * GoatBrowser's browser (command bar, window colours, Peek, link rules) show
+ * only when this copy is GoatBrowser's, known by its own extension ID.
+ */
+export const isGoatBrowser = () =>
+  (globalThis as { chrome?: typeof chrome }).chrome?.runtime?.id ===
+  GOATBROWSER_EXTENSION_ID
 
 function call<T>(
   pick: (api: BrowserOS) => ((...args: never[]) => void) | undefined,

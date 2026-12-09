@@ -22,6 +22,7 @@ import { useNotificationPermission } from '@/modules/attention/attention.hooks'
 import { showTestNotification } from '@/modules/attention/attention-alerts'
 import { toastApiError } from '@/modules/toast/toast'
 import { HelpSettings } from './HelpSettings'
+import { LinkRulesSettings } from './LinkRulesSettings'
 import { PrivacySettings } from './PrivacySettings'
 import { StorageSettings } from './StorageSettings'
 import { SettingRow, SettingsSection } from './settings.components'
@@ -37,6 +38,7 @@ export function Settings() {
       <PageHeader title="Settings" />
       <AgentSwitches />
       <Appearance />
+      <LinkRulesSettings />
       <StorageSettings />
       <PrivacySettings />
       <HelpSettings />

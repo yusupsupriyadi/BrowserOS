@@ -17,6 +17,7 @@
  * and the toolbar button opens the sidebar.
  */
 
+import { GOATBROWSER_EXTENSION_ID } from '@/modules/goatbrowser/goatbrowser-id'
 import { idleTabsToArchive } from './spaces.auto-archive'
 import { spaceById } from './spaces.model'
 import {
@@ -30,7 +31,7 @@ import {
   WINDOW_SPACE_KEY,
   windowSpaceId,
 } from './spaces.storage'
-import { addTabsToSpace, spaceOfTab } from './spaces.tabs'
+import { addTabsToSpace, spaceOfTab, switchSpace } from './spaces.tabs'
 import { applyWindowAccents } from './spaces.theme'
 
 /**
@@ -40,8 +41,7 @@ import { applyWindowAccents } from './spaces.theme'
  */
 export const ADOPT_DELAY_MS = 1500
 
-/** GoatBrowser signs this app with its own key, so it has its own ID. */
-export const GOATBROWSER_EXTENSION_ID = 'bnmlkdgadhlnficokjebikdaaobpekpo'
+export { GOATBROWSER_EXTENSION_ID } from '@/modules/goatbrowser/goatbrowser-id'
 
 /**
  * The auto-archive check runs on an alarm rather than a timer, because the
@@ -103,7 +103,13 @@ export function registerSpaces() {
       const tab = await chrome.tabs.get(tabId)
       const groups = await chrome.tabGroups.query({ windowId })
       const space = spaceOfTab(tab, groups, state.spaces)
-      if (space) await rememberLastTab(windowId, space.id, tabId)
+      if (!space) return
+      await rememberLastTab(windowId, space.id, tabId)
+      // A tab of another space came forward (a routed link, a switch from
+      // the command bar): show that space, as Arc does.
+      if (space.id !== (await windowSpaceId(windowId, state))) {
+        await switchSpace(windowId, state, space.id)
+      }
     })().catch(() => {})
   })
 

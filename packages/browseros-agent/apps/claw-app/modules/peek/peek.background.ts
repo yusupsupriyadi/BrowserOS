@@ -15,7 +15,10 @@
  * "Open as tab" reopens the address in a normal window.
  */
 
-import { getQuickLinkWindows } from '@/modules/command-bar/browser-os'
+import {
+  getQuickLinkWindows,
+  isGoatBrowser,
+} from '@/modules/command-bar/browser-os'
 import { isPinnedUrl, spaceById } from '@/modules/spaces/spaces.model'
 import {
   loadPinnedTabs,
@@ -109,6 +112,7 @@ async function expand(tab: chrome.tabs.Tab) {
 }
 
 export function registerPeek() {
+  if (!isGoatBrowser()) return
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const type = (message as { type?: string } | null)?.type
     const tab = sender.tab

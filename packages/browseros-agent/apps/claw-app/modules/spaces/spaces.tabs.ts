@@ -140,6 +140,9 @@ export async function switchSpace(
     : []
   const last = await lastTabInSpace(windowId, to.id)
   const target = tabs.find((tab) => tab.id === last) ?? tabs.at(-1)
+  // Recorded before any tab comes forward: the background switches a window
+  // to the space of an activated tab, and must see this switch as done.
+  await setWindowSpaceId(windowId, to.id)
   if (group) await chrome.tabGroups.update(group.id, { collapsed: false })
   if (typeof target?.id === 'number') {
     await chrome.tabs.update(target.id, { active: true })
@@ -147,7 +150,6 @@ export async function switchSpace(
     await openInSpace(windowId, to)
   }
   await collapseOtherSpaces(windowId, state, to)
-  await setWindowSpaceId(windowId, to.id)
   await updateSpaces((current) => ({ ...current, lastSpaceId: to.id }))
 }
 

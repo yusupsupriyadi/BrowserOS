@@ -8,6 +8,7 @@ import { registerDiagnostics } from '@browseros/diagnostics/extension'
 import { defineBackground } from 'wxt/utils/define-background'
 import { resolveBrowserOSServerBaseUrl } from '@/modules/api/browseros-ports'
 import { type Attention, registerAttention } from '@/modules/attention/register'
+import { registerLinkRules } from '@/modules/link-rules/link-rules.background'
 import { registerPeek } from '@/modules/peek/peek.background'
 import { createRecordingsRelay } from '@/modules/recorder'
 import { registerSpaces } from '@/modules/spaces/spaces.background'
@@ -22,6 +23,7 @@ export default defineBackground(() => {
   // Spaces: the sidebar's tab groups, archive and toolbar button.
   registerSpaces()
   registerPeek()
+  registerLinkRules()
   const relay = createRecordingsRelay({
     resolveServerBaseUrl: resolveBrowserOSServerBaseUrl,
   })

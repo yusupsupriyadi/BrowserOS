@@ -26,6 +26,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
+import { isGoatBrowser } from '@/modules/command-bar/browser-os'
 import type { SpacesActions } from '@/modules/spaces/spaces.actions'
 import { spaceNameProblem } from '@/modules/spaces/spaces.model'
 import {
@@ -243,7 +244,9 @@ export function SpaceSection({
                     })}
                   </DropdownMenuRadioGroup>
                 </DropdownMenuGroup>
-                <SpaceColorItems space={space} actions={actions} />
+                {isGoatBrowser() ? (
+                  <SpaceColorItems space={space} actions={actions} />
+                ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() =>
