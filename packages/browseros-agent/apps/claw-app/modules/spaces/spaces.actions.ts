@@ -26,6 +26,7 @@ import {
   spaceNameProblem,
   toggleFolder,
   unpin,
+  urlKey,
 } from './spaces.model'
 import {
   folderLinks,
@@ -186,8 +187,22 @@ export function spacesActions(windowId: number) {
       await switchSpace(windowId, await loadSpaces(), spaceId)
     },
 
-    pinTab: (spaceId: string, tab: Tab) =>
-      updateSpaces((state) => pinTab(state, spaceId, pageOf(tab))),
+    /**
+     * Pins a tab's page and makes that tab the pin's own tab, as Arc does, so
+     * it stays under the pin when it navigates on.
+     */
+    async pinTab(spaceId: string, tab: Tab) {
+      const page = pageOf(tab)
+      const state = await updateSpaces((current) =>
+        pinTab(current, spaceId, page),
+      )
+      const key = urlKey(page.url)
+      const pin = (state.pinned[spaceId] ?? []).findLast(
+        (entry) => entry.kind === 'tab' && urlKey(entry.url) === key,
+      )
+      if (pin && typeof tab.id === 'number') await linkPinnedTab(tab.id, pin.id)
+      return state
+    },
     unpin: (spaceId: string, id: string) =>
       updateSpaces((state) => unpin(state, spaceId, id)),
     renamePinned: (spaceId: string, id: string, name: string) =>
