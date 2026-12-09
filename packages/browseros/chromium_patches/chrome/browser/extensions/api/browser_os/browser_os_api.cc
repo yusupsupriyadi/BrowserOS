@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/extensions/api/browser_os/browser_os_api.cc b/chrome/browser/extensions/api/browser_os/browser_os_api.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..0baa80ae03234e1f0ff85c64b831dfbbb5a8b520
+index 0000000000000000000000000000000000000000..54fc7685fb0801a32fc19b999ab322d66d52dbc9
 --- /dev/null
 +++ b/chrome/browser/extensions/api/browser_os/browser_os_api.cc
-@@ -0,0 +1,476 @@
+@@ -0,0 +1,488 @@
 +// Copyright 2024 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -476,6 +476,18 @@ index 0000000000000000000000000000000000000000..0baa80ae03234e1f0ff85c64b831dfbb
 +#endif
 +  return RespondNow(
 +      ArgumentList(browser_os::GetQuickLinkWindows::Results::Create(ids)));
++}
++
++ExtensionFunction::ResponseAction BrowserOSToggleSidebarFunction::Run() {
++  std::optional<browser_os::ToggleSidebar::Params> params =
++      browser_os::ToggleSidebar::Params::Create(args());
++  EXTENSION_FUNCTION_VALIDATE(params);
++  bool toggled = false;
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++  toggled = goat::ToggleSidebar(GoatTargetWindow(this, params->window_id));
++#endif
++  return RespondNow(
++      ArgumentList(browser_os::ToggleSidebar::Results::Create(toggled)));
 +}
 +
 +}  // namespace api

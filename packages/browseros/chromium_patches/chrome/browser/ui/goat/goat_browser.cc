@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/ui/goat/goat_browser.cc b/chrome/browser/ui/goat/goat_browser.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..091800fa5080641d60fad3b37128376ed1732580
+index 0000000000000000000000000000000000000000..6b986f053034ec731b536d4719f7a7bf5c8bca49
 --- /dev/null
 +++ b/chrome/browser/ui/goat/goat_browser.cc
-@@ -0,0 +1,306 @@
+@@ -0,0 +1,370 @@
 +// Copyright 2026 BrowserOS. All rights reserved.
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -13,6 +13,7 @@ index 0000000000000000000000000000000000000000..091800fa5080641d60fad3b37128376e
 +#include <string_view>
 +#include <utility>
 +
++#include "base/command_line.h"
 +#include "base/functional/callback_helpers.h"
 +#include "base/json/json_reader.h"
 +#include "base/no_destructor.h"
@@ -23,7 +24,9 @@ index 0000000000000000000000000000000000000000..091800fa5080641d60fad3b37128376e
 +#include "chrome/browser/browseros/core/browseros_constants.h"
 +#include "chrome/browser/extensions/extension_view_host.h"
 +#include "chrome/browser/extensions/extension_view_host_factory.h"
++#include "chrome/app/chrome_command_ids.h"
 +#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/browser_commands.h"
 +#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 +#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 +#include "chrome/browser/ui/extensions/extension_popup_types.h"
@@ -51,6 +54,14 @@ index 0000000000000000000000000000000000000000..091800fa5080641d60fad3b37128376e
 +#include "ui/views/bubble/bubble_border.h"
 +#include "ui/views/widget/widget.h"
 +#include "url/gurl.h"
++
++#if BUILDFLAG(IS_WIN)
++#include <dwmapi.h>
++
++#include "base/win/windows_version.h"
++#include "ui/base/win/internal_constants.h"
++#include "ui/views/win/hwnd_util.h"
++#endif
 +
 +namespace goat {
 +
@@ -249,6 +260,59 @@ index 0000000000000000000000000000000000000000..091800fa5080641d60fad3b37128376e
 +  // colour mixer blends it into the frame surfaces.
 +  view->browser_widget()->SetGoatWindowAccent(color);
 +  return true;
++}
++
++bool BackdropEnabledForSession(Profile* profile) {
++#if BUILDFLAG(IS_WIN)
++  static std::optional<bool> enabled;
++  if (!enabled.has_value()) {
++    if (!profile) {
++      return false;
++    }
++    enabled = base::win::GetVersion() >= base::win::Version::WIN11_22H2 &&
++              profile->GetPrefs()->GetBoolean(kBackdropPref);
++    if (*enabled) {
++      base::CommandLine::ForCurrentProcess()->AppendSwitch(kBackdropSwitch);
++    }
++  }
++  return *enabled;
++#else
++  return false;
++#endif
++}
++
++bool IsBackdropWindow(const views::Widget* widget) {
++#if BUILDFLAG(IS_WIN)
++  // HWNDMessageHandler marks translucent windows with this property when it
++  // creates them; Widget::ShouldWindowContentsBeTransparent() answers a
++  // different question (a DWM-drawn native frame).
++  HWND hwnd = widget ? views::HWNDForWidget(widget) : nullptr;
++  return hwnd && ::GetProp(hwnd, ui::kWindowTranslucent);
++#else
++  return false;
++#endif
++}
++
++void ApplyWindowBackdrop(views::Widget* widget, bool dark) {
++#if BUILDFLAG(IS_WIN)
++  if (!IsBackdropWindow(widget)) {
++    return;
++  }
++  HWND hwnd = views::HWNDForWidget(widget);
++  DWM_SYSTEMBACKDROP_TYPE backdrop = DWMSBT_MAINWINDOW;
++  DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &backdrop,
++                        sizeof(backdrop));
++  BOOL use_dark = dark;
++  DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &use_dark,
++                        sizeof(use_dark));
++#endif
++}
++
++bool ToggleSidebar(BrowserWindowInterface* browser) {
++  if (!browser || browser->GetType() != BrowserWindowInterface::TYPE_NORMAL) {
++    return false;
++  }
++  return chrome::ExecuteCommand(browser, IDC_TOGGLE_VERTICAL_TABS_COLLAPSE);
 +}
 +
 +void MarkQuickLinkWindow(int window_id) {

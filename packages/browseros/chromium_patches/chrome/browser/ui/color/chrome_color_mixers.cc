@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
-index 8432f4946834648a5f63ddee567ee63174e26b0f..03c9d4a268abe9bdb1c646e8ce82e4bbfd3fa356 100644
+index 8432f4946834648a5f63ddee567ee63174e26b0f..4366f0432f63d3fdd7582226b0a96f01a4f66bd0 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixers.cc
 @@ -10,6 +10,7 @@
@@ -23,7 +23,7 @@ index 8432f4946834648a5f63ddee567ee63174e26b0f..03c9d4a268abe9bdb1c646e8ce82e4bb
  
  namespace {
  
-@@ -65,6 +72,95 @@ bool ChromeColorProviderUtilsCallbacks::ColorIdToCSSColorId(
+@@ -65,6 +72,108 @@ bool ChromeColorProviderUtilsCallbacks::ColorIdToCSSColorId(
  // .inc file serves to undefine the macros the first inclusion defined.
  #include "ui/color/color_id_map_macros.inc"
  
@@ -76,13 +76,26 @@ index 8432f4946834648a5f63ddee567ee63174e26b0f..03c9d4a268abe9bdb1c646e8ce82e4bb
 +                  : SkColorSetRGB(0x57, 0x52, 0x4A);
 +  }
 +
++  // A translucent window (the backdrop switch) shows the Windows backdrop
++  // through every frame surface. They stay fully clear, space colour
++  // included: the titlebar and the sidebar overlap at the top left, so any
++  // tint there would be drawn twice.
++  SkColor toolbar = kStone;
++  SkColor location_bar = kStone;
++  if (key.frame_style == ui::ColorProviderKey::FrameStyle::kGlass) {
++    kStone = SK_ColorTRANSPARENT;
++    kHover = SkColorSetA(kInk, 0x14);
++    toolbar = SK_ColorTRANSPARENT;
++    location_bar = SK_ColorTRANSPARENT;
++  }
++
 +  ui::ColorMixer& mixer = provider->AddMixer();
 +  mixer[ui::kColorFrameActive] = {kStone};
 +  mixer[ui::kColorFrameInactive] = {kStone};
-+  mixer[kColorToolbar] = {kStone};
-+  mixer[kColorToolbarContentAreaSeparator] = {kStone};
-+  mixer[kColorToolbarTopSeparatorFrameActive] = {kStone};
-+  mixer[kColorToolbarTopSeparatorFrameInactive] = {kStone};
++  mixer[kColorToolbar] = {toolbar};
++  mixer[kColorToolbarContentAreaSeparator] = {toolbar};
++  mixer[kColorToolbarTopSeparatorFrameActive] = {toolbar};
++  mixer[kColorToolbarTopSeparatorFrameInactive] = {toolbar};
 +  mixer[kColorToolbarSeparator] = {kDivider};
 +  mixer[kColorToolbarSeparatorDefault] = {kDivider};
 +  mixer[kColorToolbarButtonIcon] = {kInk};
@@ -108,7 +121,7 @@ index 8432f4946834648a5f63ddee567ee63174e26b0f..03c9d4a268abe9bdb1c646e8ce82e4bb
 +  mixer[kColorTabForegroundInactiveFrameInactive] = {kMuted};
 +  mixer[kColorTabDividerFrameActive] = {kDivider};
 +  mixer[kColorTabDividerFrameInactive] = {kDivider};
-+  mixer[kColorLocationBarBackground] = {kStone};
++  mixer[kColorLocationBarBackground] = {location_bar};
 +  mixer[kColorLocationBarBackgroundHovered] = {kHover};
 +  mixer[kColorOmniboxText] = {kInk};
 +  mixer[kColorOmniboxTextDimmed] = {kMuted};
@@ -119,7 +132,7 @@ index 8432f4946834648a5f63ddee567ee63174e26b0f..03c9d4a268abe9bdb1c646e8ce82e4bb
  }  // namespace
  
  void AddChromeColorMixers(ui::ColorProvider* provider,
-@@ -88,6 +184,10 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+@@ -88,6 +197,10 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
    // Must be the last one in order to override other mixer colors.
    AddNativeChromeColorMixer(provider, key);
  

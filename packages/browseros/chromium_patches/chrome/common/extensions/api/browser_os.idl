@@ -1,9 +1,9 @@
 diff --git a/chrome/common/extensions/api/browser_os.idl b/chrome/common/extensions/api/browser_os.idl
 new file mode 100644
-index 0000000000000000000000000000000000000000..b295baf3993cd68880ef1cda1ee284b7bac142e3
+index 0000000000000000000000000000000000000000..89239c06d5e1f29901e165b14b07c5be459090d3
 --- /dev/null
 +++ b/chrome/common/extensions/api/browser_os.idl
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,214 @@
 +// Copyright 2024 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -76,6 +76,7 @@ index 0000000000000000000000000000000000000000..b295baf3993cd68880ef1cda1ee284b7
 +  callback SearchOrNavigateCallback = void(long tabId);
 +  callback SetWindowAccentCallback = void(boolean applied);
 +  callback GetQuickLinkWindowsCallback = void(long[] windowIds);
++  callback ToggleSidebarCallback = void(boolean toggled);
 +
 +  // Options for requestAttention.
 +  dictionary RequestAttentionOptions {
@@ -209,5 +210,11 @@ index 0000000000000000000000000000000000000000..b295baf3993cd68880ef1cda1ee284b7
 +
 +    // GoatBrowser: ids of windows opened for links from other apps.
 +    static void getQuickLinkWindows(GetQuickLinkWindowsCallback callback);
++
++    // GoatBrowser: collapses or expands the sidebar of a window (the last
++    // active one when |windowId| is omitted). False for other windows.
++    static void toggleSidebar(
++        optional long windowId,
++        ToggleSidebarCallback callback);
 +  };
 +};

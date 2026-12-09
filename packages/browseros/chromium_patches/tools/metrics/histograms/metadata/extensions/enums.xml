@@ -1,8 +1,8 @@
 diff --git a/tools/metrics/histograms/metadata/extensions/enums.xml b/tools/metrics/histograms/metadata/extensions/enums.xml
-index 460630d8491054408e0e404cb576d147822515a9..2510896ff27b352d05029efaadca309f660f118a 100644
+index 460630d8491054408e0e404cb576d147822515a9..c28a73b339079bd3dbe6a72b4342f40abbb4053a 100644
 --- a/tools/metrics/histograms/metadata/extensions/enums.xml
 +++ b/tools/metrics/histograms/metadata/extensions/enums.xml
-@@ -2921,6 +2921,40 @@ Called by update_extension_histograms.py.-->
+@@ -2921,6 +2921,41 @@ Called by update_extension_histograms.py.-->
    <int value="1986" label="ENTERPRISE_WEBRTC_STARTCAPTURE"/>
    <int value="1987" label="ENTERPRISE_WEBRTC_GETCAPTURESTATUS"/>
    <int value="1988" label="ENTERPRISE_WEBRTC_STOPCAPTURE"/>
@@ -40,10 +40,11 @@ index 460630d8491054408e0e404cb576d147822515a9..2510896ff27b352d05029efaadca309f
 +  <int value="2020" label="BROWSER_OS_SEARCHORNAVIGATE"/>
 +  <int value="2021" label="BROWSER_OS_SETWINDOWACCENT"/>
 +  <int value="2022" label="BROWSER_OS_GETQUICKLINKWINDOWS"/>
++  <int value="2023" label="BROWSER_OS_TOGGLESIDEBAR"/>
  </enum>
  
  <!-- LINT.ThenChange(//extensions/browser/extension_function_histogram_value.h:HistogramValue) -->
-@@ -3316,6 +3350,7 @@ Called by update_extension_permission.py.-->
+@@ -3316,6 +3351,7 @@ Called by update_extension_permission.py.-->
    <int value="272" label="kBluetoothPeripheral"/>
    <int value="273" label="kPublicSuffix"/>
    <int value="274" label="kEnterpriseWebrtc"/>

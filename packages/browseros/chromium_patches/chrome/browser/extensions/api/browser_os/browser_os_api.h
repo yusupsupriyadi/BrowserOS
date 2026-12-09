@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/extensions/api/browser_os/browser_os_api.h b/chrome/browser/extensions/api/browser_os/browser_os_api.h
 new file mode 100644
-index 0000000000000..4758e1fe87a20
+index 0000000000000..4acfb3ed10e6a
 --- /dev/null
 +++ b/chrome/browser/extensions/api/browser_os/browser_os_api.h
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,222 @@
 +// Copyright 2024 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -207,6 +207,18 @@ index 0000000000000..4758e1fe87a20
 +
 + protected:
 +  ~BrowserOSGetQuickLinkWindowsFunction() override = default;
++
++  ResponseAction Run() override;
++};
++
++class BrowserOSToggleSidebarFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.toggleSidebar", BROWSER_OS_TOGGLESIDEBAR)
++
++  BrowserOSToggleSidebarFunction() = default;
++
++ protected:
++  ~BrowserOSToggleSidebarFunction() override = default;
 +
 +  ResponseAction Run() override;
 +};

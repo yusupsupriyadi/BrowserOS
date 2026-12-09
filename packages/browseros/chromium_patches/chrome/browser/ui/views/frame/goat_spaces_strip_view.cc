@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/ui/views/frame/goat_spaces_strip_view.cc b/chrome/browser/ui/views/frame/goat_spaces_strip_view.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..536aab969a507b06575e4f36571d4b687bb3ebbf
+index 0000000000000000000000000000000000000000..7baadfb301e356d0e8e32c8c617a2f1f74c2afc1
 --- /dev/null
 +++ b/chrome/browser/ui/views/frame/goat_spaces_strip_view.cc
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,89 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -17,6 +17,7 @@ index 0000000000000000000000000000000000000000..536aab969a507b06575e4f36571d4b68
 +#include "chrome/browser/profiles/profile.h"
 +#include "chrome/browser/ui/views/extensions/extension_view_views.h"
 +#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "content/public/browser/web_contents.h"
 +#include "extensions/common/extension.h"
 +#include "ui/base/metadata/metadata_impl_macros.h"
 +#include "ui/views/layout/fill_layout.h"
@@ -68,6 +69,10 @@ index 0000000000000000000000000000000000000000..536aab969a507b06575e4f36571d4b68
 +  if (!host_) {
 +    return;
 +  }
++  // The page leaves its background clear, so the sidebar shows the window's
++  // own colour (a space's tint, or the Windows backdrop) and blends with the
++  // frame around it.
++  host_->host_contents()->SetPageBaseBackgroundColor(SK_ColorTRANSPARENT);
 +  // The page keeps itself open; ignore window.close().
 +  host_->SetCloseHandler(base::DoNothing());
 +  page_ = AddChildView(

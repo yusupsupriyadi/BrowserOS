@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/ui/goat/goat_browser.h b/chrome/browser/ui/goat/goat_browser.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..19e5211a74f4726ab09ab7db8d1e22566f068319
+index 0000000000000000000000000000000000000000..156698955fc012d8c1d6f09f98086587221b116e
 --- /dev/null
 +++ b/chrome/browser/ui/goat/goat_browser.h
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,94 @@
 +// Copyright 2026 BrowserOS. All rights reserved.
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -25,6 +25,10 @@ index 0000000000000000000000000000000000000000..19e5211a74f4726ab09ab7db8d1e2256
 +class WebContents;
 +}  // namespace content
 +
++namespace views {
++class Widget;
++}  // namespace views
++
 +// GoatBrowser's Arc-style behaviour that needs the browser itself. The
 +// GoatBrowser app (claw-app) drives most of it through chrome.browserOS; this
 +// is the native half: the command bar bubble, per-window accent colours, and
@@ -36,6 +40,10 @@ index 0000000000000000000000000000000000000000..19e5211a74f4726ab09ab7db8d1e2256
 +inline constexpr char kLinkRulesPref[] = "browseros.goat.link_rules";
 +// Pref for the window backdrop switch in GoatBrowser's settings.
 +inline constexpr char kBackdropPref[] = "browseros.goat.backdrop";
++// Switch GoatBrowser adds to its own command line when this run uses the
++// window backdrop. ui/views reads it to keep a translucent browser window
++// resizable, so the literal is repeated there.
++inline constexpr char kBackdropSwitch[] = "goat-window-backdrop";
 +
 +// Shows the GoatBrowser app's command bar page in a bubble under the address
 +// of a normal window. Returns false (so callers fall back to a new tab) when
@@ -51,6 +59,23 @@ index 0000000000000000000000000000000000000000..19e5211a74f4726ab09ab7db8d1e2256
 +// the window has no view yet.
 +bool SetWindowAccent(BrowserWindowInterface* browser,
 +                     std::optional<SkColor> color);
++
++// Whether this run's normal windows show the Windows 11 backdrop (Mica)
++// through their frame. Read once from the first profile's pref, so turning
++// the switch on or off takes effect after a restart. Always false before
++// Windows 11 22H2.
++bool BackdropEnabledForSession(Profile* profile);
++
++// Whether `widget` is a translucent window made for the backdrop.
++bool IsBackdropWindow(const views::Widget* widget);
++
++// Gives a translucent browser window the Mica backdrop in its light or dark
++// variant. Does nothing for an opaque window.
++void ApplyWindowBackdrop(views::Widget* widget, bool dark);
++
++// Collapses or expands the vertical tab strip (GoatBrowser's sidebar) of a
++// normal window. Returns false for other windows.
++bool ToggleSidebar(BrowserWindowInterface* browser);
 +
 +// Windows opened for links from other apps (Arc's Little Arc), by extension
 +// window id. Ids of closed windows may linger; callers check they exist.

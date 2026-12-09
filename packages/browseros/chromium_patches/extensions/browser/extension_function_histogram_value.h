@@ -1,8 +1,8 @@
 diff --git a/extensions/browser/extension_function_histogram_value.h b/extensions/browser/extension_function_histogram_value.h
-index 4f8efeb0d3dc9d682c5c5fa31c2a9a0f58746b47..9d668e399bb0a68844a3bf254c3cb8f1987cfdd5 100644
+index 4f8efeb0d3dc9d682c5c5fa31c2a9a0f58746b47..6e892745837de7576fcec7d4653b42e47d2c917b 100644
 --- a/extensions/browser/extension_function_histogram_value.h
 +++ b/extensions/browser/extension_function_histogram_value.h
-@@ -2051,6 +2051,42 @@ enum HistogramValue {
+@@ -2051,6 +2051,43 @@ enum HistogramValue {
    ENTERPRISE_WEBRTC_STARTCAPTURE = 1986,
    ENTERPRISE_WEBRTC_GETCAPTURESTATUS = 1987,
    ENTERPRISE_WEBRTC_STOPCAPTURE = 1988,
@@ -42,6 +42,7 @@ index 4f8efeb0d3dc9d682c5c5fa31c2a9a0f58746b47..9d668e399bb0a68844a3bf254c3cb8f1
 +  BROWSER_OS_SEARCHORNAVIGATE = 2020,
 +  BROWSER_OS_SETWINDOWACCENT = 2021,
 +  BROWSER_OS_GETQUICKLINKWINDOWS = 2022,
++  BROWSER_OS_TOGGLESIDEBAR = 2023,
    // Last entry: Add new entries above, then run:
    // tools/metrics/histograms/update_extension_histograms.py
    ENUM_BOUNDARY
