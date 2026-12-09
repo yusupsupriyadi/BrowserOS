@@ -124,6 +124,8 @@ function installFakeChrome() {
     },
     windows: {
       getAll: async () => [],
+      // Window 7 is a popup (a Peek or quick-link window); the rest are normal.
+      get: async (id: number) => ({ id, type: id === 7 ? 'popup' : 'normal' }),
       onCreated: event('windows.onCreated'),
     },
     sidePanel: { setPanelBehavior: () => Promise.resolve() },
@@ -318,6 +320,16 @@ describe('the background', () => {
     await new Promise((resolve) => setTimeout(resolve, ADOPT_DELAY_MS + 50))
     expect(groupTitle(plain)).toBe('Personal')
     expect(agent.groupId).toBe(900)
+  })
+
+  it('leaves new tabs in popup windows out of every space', async () => {
+    await saveState(twoSpaces())
+    registerSpaces()
+    const quick = makeTab(1, { windowId: 7 })
+    fake.tabs.push(quick)
+    fake.emit('tabs.onCreated', quick)
+    await new Promise((resolve) => setTimeout(resolve, ADOPT_DELAY_MS + 50))
+    expect(quick.groupId).toBe(-1)
   })
 
   it('does nothing while Spaces is off', async () => {

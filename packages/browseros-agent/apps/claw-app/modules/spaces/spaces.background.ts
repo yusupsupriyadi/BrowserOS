@@ -198,6 +198,10 @@ async function adopt(tabId: number | undefined) {
   if (!state.enabled) return
   const tab = await chrome.tabs.get(tabId).catch(() => null)
   if (!tab || tab.pinned || tab.groupId !== -1) return
+  // Peek and quick-link windows are popups: their page is on its way
+  // somewhere else, so it joins no space until it opens as a tab.
+  const win = await chrome.windows.get(tab.windowId).catch(() => null)
+  if (win?.type !== 'normal') return
   const space = spaceById(state, await windowSpaceId(tab.windowId, state))
   if (space) await addTabsToSpace([tabId], tab.windowId, space).catch(() => {})
 }
