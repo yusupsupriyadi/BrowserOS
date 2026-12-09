@@ -90,8 +90,10 @@ on a real build, so they land one at a time.
   centered text with no icons; focus brings the full omnibox back.
 - Done: Spaces in the native tab strip. The strip header holds the logo and the collapse
   toggle; the native rows are hidden and `GoatSpacesStripView` hosts claw-app's
-  `sidepanel.html?host=strip` through an extension side panel host. Collapsed, only the header
-  shows.
+  `sidepanel.html?host=strip` through an extension side panel host. The strip draws no
+  trailing outline at rest. Collapsed, the strip shrinks to its header (logo and toggle in one
+  row, 76 px) at the start of the toolbar row and the page card takes the full width; hovering
+  the header still flies the full strip out over the page.
 - Open: the toolbar is about 50 px tall rather than 40, and the design's side panel button is
   not shown.
 

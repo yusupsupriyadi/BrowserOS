@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index d69e4dd30f732ec2767d5160b5fe22714e7d2e9d..5a20f45958f8409f5a26f50acdb5919e30a0fb5f 100644
+index d69e4dd30f732ec2767d5160b5fe22714e7d2e9d..e95ee54ba96e655dabd90a9889dfad2e0662676e 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 @@ -18,6 +18,13 @@
@@ -65,7 +65,30 @@ index d69e4dd30f732ec2767d5160b5fe22714e7d2e9d..5a20f45958f8409f5a26f50acdb5919e
  
  VerticalTabStripTopContainer::~VerticalTabStripTopContainer() = default;
  
-@@ -121,6 +169,19 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -91,12 +139,20 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+ 
+   // Once the available width is below the collapse snap width, we update the
+   // orientation in order to have smooth transition during animation.
+-  if (combo_button_
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++  // GoatBrowser's header is the logo and the toggle in one row, open or
++  // collapsed; the collapsed strip is exactly that row.
++  bool stack_buttons = false;
++#else
++  bool stack_buttons =
++      combo_button_
+               ->GetPreferredSizeForOrientation(
+                   views::LayoutOrientation::kHorizontal)
+               .width() >= available_width ||
+       available_width < VerticalTabStripRegionView::kCollapseSnapWidth ||
+-      is_collapsed) {
++      is_collapsed;
++#endif
++  if (stack_buttons) {
+     combo_button_orientation_ = views::LayoutOrientation::kVertical;
+     int current_y = 0;
+ 
+@@ -121,6 +177,19 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
        current_y = std::max(current_y, toolbar_height_);
      }
  
@@ -85,7 +108,7 @@ index d69e4dd30f732ec2767d5160b5fe22714e7d2e9d..5a20f45958f8409f5a26f50acdb5919e
      if (unfocus_button_ && unfocus_button_->GetVisible()) {
        const gfx::Size pref_size = unfocus_button_->GetPreferredSize();
        int x = is_collapsed
-@@ -225,9 +286,21 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -225,9 +294,21 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
      }
  
      int current_y = 0;
@@ -108,7 +131,7 @@ index d69e4dd30f732ec2767d5160b5fe22714e7d2e9d..5a20f45958f8409f5a26f50acdb5919e
                         std::max(0, y_baseline - pref_size.height() / 2),
                         pref_size.width(), pref_size.height());
        layout.child_layouts.emplace_back(unfocus_button_.get(),
-@@ -240,7 +313,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -240,7 +321,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
  
      if (collapse_button_ && collapse_button_->GetVisible()) {
        const gfx::Size pref_size = collapse_button_->GetPreferredSize();
@@ -117,7 +140,7 @@ index d69e4dd30f732ec2767d5160b5fe22714e7d2e9d..5a20f45958f8409f5a26f50acdb5919e
                         std::max(0, y_baseline - pref_size.height() / 2),
                         pref_size.width(), pref_size.height());
        layout.child_layouts.emplace_back(collapse_button_.get(),
-@@ -302,6 +375,11 @@ TabStripFlatEdgeButton* VerticalTabStripTopContainer::GetTabSearchButton() {
+@@ -302,6 +383,11 @@ TabStripFlatEdgeButton* VerticalTabStripTopContainer::GetTabSearchButton() {
  
  bool VerticalTabStripTopContainer::IsPositionInWindowCaption(
      const gfx::Point& point) {

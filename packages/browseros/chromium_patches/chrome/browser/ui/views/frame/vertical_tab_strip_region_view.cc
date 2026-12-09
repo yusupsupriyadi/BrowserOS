@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-index b7cdb8f55758ada28f37ffe6b78cfe1725fbc291..034ff846d46980976abf372e53bcb16bee429927 100644
+index b7cdb8f55758ada28f37ffe6b78cfe1725fbc291..7bbd0936c273b724a8b54044f6b6496fd90c289e 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 @@ -16,6 +16,7 @@
@@ -31,7 +31,21 @@ index b7cdb8f55758ada28f37ffe6b78cfe1725fbc291..034ff846d46980976abf372e53bcb16b
    resize_area_ = AddChildView(std::make_unique<views::ResizeArea>(this));
    resize_area_->SetProperty(views::kViewIgnoredByLayoutKey, true);
    resize_area_->SetFocusBehavior(views::View::FocusBehavior::ACCESSIBLE_ONLY);
-@@ -744,6 +759,11 @@ void VerticalTabStripRegionView::OnTabStripViewSet() {
+@@ -373,6 +388,13 @@ void VerticalTabStripRegionView::RemovedFromWidget() {
+ }
+ 
+ void VerticalTabStripRegionView::Layout(PassKey) {
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++  // The sidebar page needs the full width: shown when the strip is open or
++  // flies out on hover, hidden while it is only the collapsed header.
++  if (goat_spaces_) {
++    goat_spaces_->SetVisible(width() >= kUncollapsedMinWidth);
++  }
++#endif
+   LayoutSuperclass<views::AccessiblePaneView>(this);
+ 
+   // Manually position the resize area as it overlaps views handled by the flex
+@@ -744,6 +766,11 @@ void VerticalTabStripRegionView::OnTabStripViewSet() {
    CHECK(separator_index.has_value());
    ReorderChildView(tab_strip_view(), separator_index.value() + 1);
  
@@ -43,16 +57,10 @@ index b7cdb8f55758ada28f37ffe6b78cfe1725fbc291..034ff846d46980976abf372e53bcb16b
    OnCollapseStateChanged(state_controller_->GetCollapseState());
  }
  
-@@ -772,6 +792,13 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
+@@ -772,6 +799,7 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
      tab_strip_view()->SetCollapsedState(collapsed);
    }
  
-+#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
-+  // The sidebar page needs the full width; collapsed shows only the header.
-+  if (goat_spaces_) {
-+    goat_spaces_->SetVisible(!collapsed);
-+  }
-+#endif
 +
    if ((state == tabs::VerticalTabStripCollapseState::kCollapsing) ||
        (state == tabs::VerticalTabStripCollapseState::kExpanded &&
