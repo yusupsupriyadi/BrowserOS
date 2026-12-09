@@ -109,19 +109,38 @@ export async function loadPinnedTabs(): Promise<Record<string, string>> {
   return readSession<Record<string, string>>(PINNED_TABS_KEY)
 }
 
-export async function linkPinnedTab(tabId: number, pinnedId: string) {
-  const links = await loadPinnedTabs()
-  if (links[String(tabId)] === pinnedId) return
-  await chrome.storage.session.set({
-    [PINNED_TABS_KEY]: { ...links, [String(tabId)]: pinnedId },
+// The background (closing tabs) and the sidebar (linking, renaming) edit the
+// same session maps; one queue per page context keeps each read-edit-write
+// whole, so a burst of closing tabs cannot overwrite a rename made meanwhile.
+let sessionQueue: Promise<unknown> = Promise.resolve()
+
+/** Edits one session map as a single step; returning null writes nothing. */
+function updateSessionMap(
+  key: string,
+  edit: (map: Record<string, string>) => Record<string, string> | null,
+): Promise<void> {
+  const run = sessionQueue.then(async () => {
+    const next = edit(await readSession<Record<string, string>>(key))
+    if (next) await chrome.storage.session.set({ [key]: next })
   })
+  sessionQueue = run.catch(() => {})
+  return run
 }
 
-export async function unlinkTab(tabId: number) {
-  const links = await loadPinnedTabs()
-  if (!(String(tabId) in links)) return
-  const { [String(tabId)]: _gone, ...rest } = links
-  await chrome.storage.session.set({ [PINNED_TABS_KEY]: rest })
+export function linkPinnedTab(tabId: number, pinnedId: string) {
+  return updateSessionMap(PINNED_TABS_KEY, (links) =>
+    links[String(tabId)] === pinnedId
+      ? null
+      : { ...links, [String(tabId)]: pinnedId },
+  )
+}
+
+export function unlinkTab(tabId: number) {
+  return updateSessionMap(PINNED_TABS_KEY, (links) => {
+    if (!(String(tabId) in links)) return null
+    const { [String(tabId)]: _gone, ...rest } = links
+    return rest
+  })
 }
 
 export async function loadTabTitles(): Promise<Record<string, string>> {
@@ -129,12 +148,12 @@ export async function loadTabTitles(): Promise<Record<string, string>> {
 }
 
 /** Names a tab in the sidebar; an empty name clears it back to the page title. */
-export async function setTabTitle(tabId: number, title: string) {
-  const titles = await loadTabTitles()
-  const { [String(tabId)]: _old, ...rest } = titles
+export function setTabTitle(tabId: number, title: string) {
   const trimmed = title.trim().slice(0, MAX_TAB_TITLE)
-  await chrome.storage.session.set({
-    [TAB_TITLES_KEY]: trimmed ? { ...rest, [String(tabId)]: trimmed } : rest,
+  return updateSessionMap(TAB_TITLES_KEY, (titles) => {
+    const { [String(tabId)]: old, ...rest } = titles
+    if (!trimmed) return old === undefined ? null : rest
+    return old === trimmed ? null : { ...rest, [String(tabId)]: trimmed }
   })
 }
 

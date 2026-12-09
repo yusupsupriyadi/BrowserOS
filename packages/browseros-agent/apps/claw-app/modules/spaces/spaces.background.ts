@@ -21,6 +21,7 @@ import { idleTabsToArchive } from './spaces.auto-archive'
 import { spaceById } from './spaces.model'
 import {
   addToArchive,
+  loadPinnedTabs,
   loadSpaces,
   rememberLastTab,
   setTabTitle,
@@ -103,11 +104,7 @@ export function registerSpaces() {
     })().catch(() => {})
   })
 
-  void chrome.alarms
-    .create(AUTO_ARCHIVE_ALARM, {
-      periodInMinutes: AUTO_ARCHIVE_PERIOD_MINUTES,
-    })
-    .catch(() => {})
+  void ensureAutoArchiveAlarm().catch(() => {})
   chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === AUTO_ARCHIVE_ALARM) void runAutoArchive().catch(() => {})
   })
@@ -140,6 +137,19 @@ export function registerSpaces() {
 }
 
 /**
+ * Starts the auto-archive alarm unless it already runs. This runs on every
+ * worker start, which happens on most tab events; creating an alarm that
+ * exists replaces it and restarts its countdown, so recreating it each time
+ * would keep pushing the check back while the browser is in use.
+ */
+export async function ensureAutoArchiveAlarm() {
+  if (await chrome.alarms.get(AUTO_ARCHIVE_ALARM)) return
+  await chrome.alarms.create(AUTO_ARCHIVE_ALARM, {
+    periodInMinutes: AUTO_ARCHIVE_PERIOD_MINUTES,
+  })
+}
+
+/**
  * Closes every tab left unused past the threshold, across all windows, in one
  * call, and returns how many. Closing goes through the normal tab-removed path,
  * so archived tabs land in the archive the same way as tabs closed by hand.
@@ -147,11 +157,12 @@ export function registerSpaces() {
 export async function runAutoArchive(now = Date.now()): Promise<number> {
   const state = await loadSpaces()
   if (!state.enabled || state.autoArchive === 'never') return 0
-  const [tabs, groups] = await Promise.all([
+  const [tabs, groups, links] = await Promise.all([
     chrome.tabs.query({}),
     chrome.tabGroups.query({}),
+    loadPinnedTabs(),
   ])
-  const ids = idleTabsToArchive(state, tabs, groups, now)
+  const ids = idleTabsToArchive(state, tabs, groups, now, links)
   if (ids.length > 0) await chrome.tabs.remove(ids)
   return ids.length
 }

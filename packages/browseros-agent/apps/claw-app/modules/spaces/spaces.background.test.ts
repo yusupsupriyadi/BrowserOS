@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
-import { runAutoArchive } from './spaces.background'
+import {
+  AUTO_ARCHIVE_ALARM,
+  ensureAutoArchiveAlarm,
+  runAutoArchive,
+} from './spaces.background'
 import { createDefaultState } from './spaces.model'
 import { SPACES_KEY } from './spaces.storage'
 import type { SpacesState } from './spaces.types'
@@ -39,6 +43,7 @@ function install(tabs: Tab[], groups: Group[]) {
           Object.assign(stored, structuredClone(items))
         },
       },
+      session: { get: async (key: string) => ({ [key]: undefined }) },
     },
     tabs: {
       query: async () => tabs,
@@ -87,5 +92,34 @@ describe('runAutoArchive', () => {
     save({ ...createDefaultState(), enabled: true, autoArchive: 'never' })
     expect(await runAutoArchive(NOW)).toBe(0)
     expect(removed).toEqual([])
+  })
+})
+
+describe('ensureAutoArchiveAlarm', () => {
+  afterEach(() => {
+    ;(globalThis as { chrome?: unknown }).chrome = originalChrome
+  })
+
+  it('creates the alarm once and leaves a running one alone', async () => {
+    const alarms = new Map<string, chrome.alarms.Alarm>()
+    let created = 0
+    ;(globalThis as { chrome?: unknown }).chrome = {
+      alarms: {
+        get: async (name: string) => alarms.get(name),
+        create: async (name: string, info: { periodInMinutes: number }) => {
+          created += 1
+          alarms.set(name, {
+            name,
+            periodInMinutes: info.periodInMinutes,
+            scheduledTime: 0,
+            persistAcrossSessions: true,
+          })
+        },
+      },
+    }
+    await ensureAutoArchiveAlarm()
+    await ensureAutoArchiveAlarm()
+    expect(created).toBe(1)
+    expect(alarms.get(AUTO_ARCHIVE_ALARM)?.periodInMinutes).toBe(15)
   })
 })

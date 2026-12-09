@@ -111,6 +111,29 @@ describe('idleTabsToArchive', () => {
     expect(idleTabsToArchive(state, old, groups(state), NOW)).toEqual([])
   })
 
+  it('keeps the tab of a pin even after it left the pinned page', () => {
+    const state = stateWithPins()
+    const wandered = [tab(11, { url: 'https://elsewhere.test/' })]
+    expect(
+      idleTabsToArchive(state, wandered, groups(state), NOW, { '11': 'p' }),
+    ).toEqual([])
+    expect(
+      idleTabsToArchive(state, wandered, groups(state), NOW, {
+        '11': 'deleted-pin',
+      }),
+    ).toEqual([11])
+  })
+
+  it('leaves pages it could not reopen from the archive', () => {
+    const state = stateWithPins()
+    const local = [
+      tab(12, { url: 'file:///C:/notes.txt' }),
+      tab(13, { url: 'chrome://settings/' }),
+      tab(14, { url: 'chrome-extension://abc/page.html' }),
+    ]
+    expect(idleTabsToArchive(state, local, groups(state), NOW)).toEqual([])
+  })
+
   it('never picks the active tab, even when it is the only idle one', () => {
     const state = stateWithPins()
     const only = [tab(1, { active: true, lastAccessed: 0 })]
