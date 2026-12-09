@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Command bar</title>
+    <!-- The browser sizes the bubble to this page. The shared stylesheet
+         makes html, body and #root fill the window, which would keep the
+         bubble at its tallest; here they follow the content instead. -->
+    <style>
+      /* :root raises specificity over the shared rule, which loads later. */
+      :root,
+      :root body,
+      :root #root {
+        height: auto;
+      }
+    </style>
     <!-- Same theme pre-apply as the sidebar, so the bar opens in the right
          colours. Must stay type="module" for MV3's CSP. -->
     <script type="module">
