@@ -62,7 +62,7 @@ impl Database {
         if let MigrationOutcome::DatabaseAhead { unknown } = &migration {
             tracing::warn!(
                 unknown = unknown.join(", "),
-                "database was migrated by a newer BrowserOS neo; starting read-forward. Update BrowserOS neo so the server matches its data."
+                "database was migrated by a newer GoatBrowser; starting read-forward. Update GoatBrowser so the server matches its data."
             );
         }
         Ok(Self {
@@ -230,8 +230,8 @@ async fn migrate_forward_compatible<M: MigratorTrait>(
         // does not know. We cannot reconcile that; fail with a clear, actionable message rather
         // than the opaque sea-orm error.
         (false, true) => Err(DbErr::Custom(format!(
-            "database schema is incompatible with this BrowserOS neo build: it has migrations this \
-             build does not know ({}) and this build has unapplied migrations. Update BrowserOS neo \
+            "database schema is incompatible with this GoatBrowser build: it has migrations this \
+             build does not know ({}) and this build has unapplied migrations. Update GoatBrowser \
              so the server matches its data.",
             unknown.join(", ")
         ))),

@@ -454,7 +454,7 @@ async fn older_native_lists_and_teaches_no_profile_surface() -> anyhow::Result<(
             request_json_with_headers(&app.router, "POST", "/mcp", Some(initialize), &[]).await?;
         assert_eq!(status, StatusCode::OK, "{body:?}");
         let instructions = body["result"]["instructions"].as_str().unwrap_or_default();
-        assert!(instructions.starts_with("BrowserOS neo — the browser for agents"));
+        assert!(instructions.starts_with("GoatBrowser — the browser for agents"));
         assert!(!instructions.contains("browser_profiles"), "{native}");
         assert!(!instructions.contains("browser_target"), "{native}");
         let session_id = headers
@@ -2895,7 +2895,7 @@ async fn initialize_mcp_with(
         request_json_with_headers(&app.router, "POST", "/mcp", Some(initialize), &[]).await?;
     assert_eq!(status, StatusCode::OK, "initialize body: {body:?}");
     assert_eq!(body["result"]["serverInfo"]["name"], "browseros-neo");
-    assert_eq!(body["result"]["serverInfo"]["title"], "BrowserOS neo");
+    assert_eq!(body["result"]["serverInfo"]["title"], "GoatBrowser");
     check_instructions(&body);
     register_mcp_session(app, &headers).await
 }
@@ -2903,7 +2903,7 @@ async fn initialize_mcp_with(
 fn assert_catalog_instructions(body: &Value) {
     assert!(
         body["result"]["instructions"].as_str().is_some_and(
-            |instructions| instructions.starts_with("BrowserOS neo — the browser for agents")
+            |instructions| instructions.starts_with("GoatBrowser — the browser for agents")
         )
     );
 }

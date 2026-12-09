@@ -108,7 +108,7 @@ mod tests {
         let content = EMBEDDED_SKILL;
         assert!(content.starts_with("---\nname: browseros-neo\n"));
         assert!(content.contains("description:"));
-        assert!(content.contains("Use BrowserOS neo for work on websites"));
+        assert!(content.contains("Use GoatBrowser for work on websites"));
         assert!(content.contains("prefer it over other browser surfaces"));
         assert!(content.contains("neo.createTask"));
         assert!(content.contains("context.pages()"));

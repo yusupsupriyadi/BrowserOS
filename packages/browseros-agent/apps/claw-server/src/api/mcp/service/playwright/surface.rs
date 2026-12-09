@@ -94,7 +94,7 @@ pub(in crate::api::mcp::service) fn removed_tool_reference(text: &str) -> Option
 
 const REMOVED_MESSAGE: &str =
     "This tool is no longer available over desktop MCP. Use run with Playwright instead.";
-const HELP_OFF_MESSAGE: &str = "Human help is turned off in BrowserOS neo settings. Use run to continue only if no human is needed; otherwise stop and tell the user in your chat what you need.";
+const HELP_OFF_MESSAGE: &str = "Human help is turned off in GoatBrowser settings. Use run to continue only if no human is needed; otherwise stop and tell the user in your chat what you need.";
 
 /// One policy snapshot per request. Listing gates can change while cached callers
 /// still need a terminal response from an exception they already started.

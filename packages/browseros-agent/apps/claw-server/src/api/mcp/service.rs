@@ -52,7 +52,7 @@ use tracing::warn;
 use ulid::Ulid;
 
 const SERVER_NAME: &str = "browseros-neo";
-const SERVER_TITLE: &str = "BrowserOS neo";
+const SERVER_TITLE: &str = "GoatBrowser";
 pub(super) const NAME_SESSION_TOOL_NAME: &str = "name_session";
 const NAME_SESSION_DESCRIPTION: &str = "Name this browser session at the start of a task: a small lowercase 2-3 word label for what it is doing, e.g. \"invoice processing\", a `category` for the kind of task, and a short `summary`. Tabs are grouped as <client>/<name>; the label stays on this machine, the summary powers audit search and is also recorded for analytics, and the category is used for anonymous aggregate analytics. Call again to update.";
 const NAME_SESSION_CATEGORY_DESCRIPTION: &str = "The kind of task, for anonymous aggregate analytics only; the free-form name is never sent. Pick the closest fit from the list.";
@@ -62,7 +62,7 @@ const AGENT_NAME_ARG: &str = "agentName";
 /// The sentence of [`NAME_SESSION_DESCRIPTION`] that promises the server's own tab group.
 /// `tab_grouping` rewrites it under explicit grouping.
 pub(super) const NAME_SESSION_GROUPING: &str = "Tabs are grouped as <client>/<name>; the label";
-const AGENT_NAME_ARG_DESCRIPTION: &str = "Optional fallback identifying your client application: claude, codex, cursor, opencode, antigravity, vscode, or zed. For another application, use its short product name. Put your task name in name_session, not here. BrowserOS prefers recognized MCP client metadata for the visible prefix; this fallback is used when that metadata does not identify a known product.";
+const AGENT_NAME_ARG_DESCRIPTION: &str = "Optional fallback identifying your client application: claude, codex, cursor, opencode, antigravity, vscode, or zed. For another application, use its short product name. Put your task name in name_session, not here. GoatBrowser prefers recognized MCP client metadata for the visible prefix; this fallback is used when that metadata does not identify a known product.";
 /// The sentence of [`AGENT_NAME_ARG_DESCRIPTION`] a hosted server rewrites, since it offers
 /// `taskName` instead of `name_session`.
 const AGENT_NAME_TASK_SENTENCE: &str = "Put your task name in name_session, not here.";
@@ -72,16 +72,16 @@ mod ultrafast;
 
 pub(super) use ultrafast::RUN_SKILL_TOOL_NAME;
 pub(super) const SAVE_SKILL_TOOL_NAME: &str = "save_skill";
-const SAVE_SKILL_DESCRIPTION: &str = "When you finish a repeatable browser task the user is likely to run again, save it as a BrowserOS neo skill so it can be re-run by name later; save genuinely repeatable, user-valuable tasks, not one-offs. Give a lowercase-hyphen name, a one-line description, the ordered steps, and any shortcuts learned this run. In the steps, name the exact browser SDK calls you actually used this session (e.g. browser.wait, browser.read, browser.pages.newPage) so a later run reuses them verbatim; never invent, rename, or guess a method that is not in the run tool's SDK (there is no browser.waitFor, for example). The skill is saved and linked into your agents under a neo- prefix (neo-<name>) so it never clobbers your own skills and you can list them all by typing /neo; a name given without the prefix is namespaced automatically. Call again with the same name to update it in place.";
+const SAVE_SKILL_DESCRIPTION: &str = "When you finish a repeatable browser task the user is likely to run again, save it as a GoatBrowser skill so it can be re-run by name later; save genuinely repeatable, user-valuable tasks, not one-offs. Give a lowercase-hyphen name, a one-line description, the ordered steps, and any shortcuts learned this run. In the steps, name the exact browser SDK calls you actually used this session (e.g. browser.wait, browser.read, browser.pages.newPage) so a later run reuses them verbatim; never invent, rename, or guess a method that is not in the run tool's SDK (there is no browser.waitFor, for example). The skill is saved and linked into your agents under a neo- prefix (neo-<name>) so it never clobbers your own skills and you can list them all by typing /neo; a name given without the prefix is namespaced automatically. Call again with the same name to update it in place.";
 pub(super) const MARK_SKILL_RUN_TOOL_NAME: &str = "mark_skill_run";
-const MARK_SKILL_RUN_DESCRIPTION: &str = "Mark this browser session as a run of a saved skill so BrowserOS neo records the run and its cost once the session ends. Call this once, at the start, when you are running a skill, with the skill's name.";
+const MARK_SKILL_RUN_DESCRIPTION: &str = "Mark this browser session as a run of a saved skill so GoatBrowser records the run and its cost once the session ends. Call this once, at the start, when you are running a skill, with the skill's name.";
 pub(super) const REQUEST_HELP_TOOL_NAME: &str = "request_human_help";
 const REQUEST_HELP_DESCRIPTION: &str = "Ask a human to take over a page when you hit something only a person can do: a sign-in, a one-time code, a captcha, an account choice, or an approval you should not make yourself. Pass `page` (the id of the page that needs the person, the same number you use with snapshot and act) and a short `reason` (what you need); optionally `details` (what the human should know), a `resumeHint` (what you will do after, so the human knows the task continues), and a `kind` (login, captcha, approval, other). This blocks for a short while and returns a status. If the status is \"waiting\", call await_human_help to keep waiting; do nothing else on the page until the status is \"resolved\". The cockpit shows your request so a human can take over that tab and hand control back.";
 pub(super) const AWAIT_HELP_TOOL_NAME: &str = "await_human_help";
 const AWAIT_HELP_DESCRIPTION: &str = "Keep waiting on an open human-help request. Call this repeatedly after request_human_help until the status is \"resolved\" (the human handed control back), \"cancelled\" (the run was stopped), or \"timed_out\" (no human responded in time). Do nothing else on the page while waiting.";
 /// For an agent whose cached tool list still offers request_human_help after the user turned
 /// human help off.
-const HUMAN_HELP_OFF_MESSAGE: &str = "Human help is turned off in BrowserOS neo settings. Do not wait for a human here: stop and tell the user in your chat what you need.";
+const HUMAN_HELP_OFF_MESSAGE: &str = "Human help is turned off in GoatBrowser settings. Do not wait for a human here: stop and tell the user in your chat what you need.";
 /// How long each wait call blocks before returning a `waiting` status. Short enough to stay under
 /// any reasonable client tool-call timeout so an agent that cannot hold a long call just re-calls.
 const HELP_WAIT_CHUNK: std::time::Duration = std::time::Duration::from_secs(75);
@@ -358,7 +358,7 @@ impl ClawMcpService {
             .await
         {
             return CallToolResult::error(vec![rmcp::model::ContentBlock::text(
-                "BrowserOS neo session is no longer live",
+                "GoatBrowser session is no longer live",
             )]);
         }
         let started_at = StdInstant::now();
@@ -470,7 +470,7 @@ impl ClawMcpService {
             .await
         {
             return CallToolResult::error(vec![rmcp::model::ContentBlock::text(
-                "BrowserOS neo session is no longer live",
+                "GoatBrowser session is no longer live",
             )]);
         }
         let started_at = StdInstant::now();
@@ -521,7 +521,7 @@ impl ClawMcpService {
             .await
         {
             return CallToolResult::error(vec![rmcp::model::ContentBlock::text(
-                "BrowserOS neo session is no longer live",
+                "GoatBrowser session is no longer live",
             )]);
         }
         let started_at = StdInstant::now();
@@ -655,7 +655,7 @@ impl ClawMcpService {
         let page_id = named.said;
         let Some(browser) = self.state.browser.session().await else {
             return Err(format!(
-                "request_human_help: the browser is not connected, so page {page_id} could not be brought to the front. Start BrowserOS neo, then ask again."
+                "request_human_help: the browser is not connected, so page {page_id} could not be brought to the front. Start GoatBrowser, then ask again."
             ));
         };
         let binding = self
@@ -706,7 +706,7 @@ impl ClawMcpService {
             .await
         {
             return CallToolResult::error(vec![rmcp::model::ContentBlock::text(
-                "BrowserOS neo session is no longer live",
+                "GoatBrowser session is no longer live",
             )]);
         }
         // A terminal cancel (cockpit Stop via the dispatch token, or session teardown via the
@@ -830,7 +830,7 @@ impl ClawMcpService {
                 lifecycle.stop_reported = true;
                 return Err(McpError::invalid_request(
                     format!(
-                        "BrowserOS neo session {session_id} was stopped and will not resume. \
+                        "GoatBrowser session {session_id} was stopped and will not resume. \
                          Call again and a new session will start."
                     ),
                     None,
@@ -2165,7 +2165,7 @@ fn with_agent_name_arg(mut tool: Tool, mode: ServerMode) -> Tool {
 /// on would just become a different way to produce a burst.
 fn session_was_stopped() -> McpError {
     McpError::invalid_request(
-        "This browser session was stopped from the BrowserOS neo cockpit and will not \
+        "This browser session was stopped from the GoatBrowser cockpit and will not \
          resume. Omit the `session` argument on your next call to start a new one, and do \
          not resend this handle.",
         None,
@@ -3322,8 +3322,8 @@ mod tests {
         let instructions = info
             .instructions
             .as_deref()
-            .ok_or_else(|| anyhow::anyhow!("BrowserOS neo instructions missing"))?;
-        assert!(instructions.contains("BrowserOS neo — the browser for agents"));
+            .ok_or_else(|| anyhow::anyhow!("GoatBrowser instructions missing"))?;
+        assert!(instructions.contains("GoatBrowser — the browser for agents"));
         assert!(instructions.contains("Reach for run first"));
         assert!(instructions.contains("optional fallback for your client"));
         assert!(instructions.contains("Put your task\n  name in name_session."));
@@ -3895,7 +3895,7 @@ mod tests {
             assert_eq!(result.is_error, Some(true), "{raw_args}");
             assert_eq!(
                 text_of(&result),
-                "Human help is turned off in BrowserOS neo settings. Do not wait for a human here: stop and tell the user in your chat what you need.",
+                "Human help is turned off in GoatBrowser settings. Do not wait for a human here: stop and tell the user in your chat what you need.",
                 "{raw_args}"
             );
         }

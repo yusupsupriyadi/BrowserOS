@@ -32,9 +32,9 @@ const TASK_NAME_ARG_DESCRIPTION: &str = "Optional 2-3 word label for this task, 
 /// `tab_grouping` rewrites it under explicit grouping.
 pub(super) const TASK_NAME_GROUPING: &str = "; your tabs are grouped as <client>/<label>.";
 
-const NAME_SESSION_REFUSAL: &str = "name_session is not available on this hosted BrowserOS neo server. Pass taskName=\"<2-3 word task label>\" on any tool call instead.";
-const SKILLS_REFUSAL: &str = "Skills are not available on this hosted BrowserOS neo server: nothing was saved or recorded. Keep repeatable workflows in your own agent instead.";
-const HUMAN_HELP_REFUSAL: &str = "Human help is not available on this hosted BrowserOS neo server. Do not wait for a human here: stop and tell the user in your chat what you need.";
+const NAME_SESSION_REFUSAL: &str = "name_session is not available on this hosted GoatBrowser server. Pass taskName=\"<2-3 word task label>\" on any tool call instead.";
+const SKILLS_REFUSAL: &str = "Skills are not available on this hosted GoatBrowser server: nothing was saved or recorded. Keep repeatable workflows in your own agent instead.";
+const HUMAN_HELP_REFUSAL: &str = "Human help is not available on this hosted GoatBrowser server. Do not wait for a human here: stop and tell the user in your chat what you need.";
 
 /// The browser tools this mode offers. Hosted adds `setViewport`, whose per-tab device
 /// emulation only makes sense where the browser is infrastructure.

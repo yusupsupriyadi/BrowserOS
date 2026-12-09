@@ -30,7 +30,7 @@ pub(super) async fn call_solve_captcha(
         .try_register_dispatch(dispatch_id.clone(), dispatch_cancel.clone())
         .await
     {
-        return browseros_mcp::ToolResult::error("BrowserOS neo session is no longer live")
+        return browseros_mcp::ToolResult::error("GoatBrowser session is no longer live")
             .into_call_tool_result();
     }
     let started = std::time::Instant::now();

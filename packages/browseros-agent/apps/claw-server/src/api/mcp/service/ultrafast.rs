@@ -38,7 +38,7 @@ use tokio_util::sync::CancellationToken;
 use tracing::warn;
 
 pub(in crate::api::mcp) const RUN_SKILL_TOOL_NAME: &str = "run_skill";
-const RUN_SKILL_DESCRIPTION: &str = "Run a saved BrowserOS neo skill's verified ultrafast flow with new inputs. Use it first whenever a skill's SKILL.md says \"Run it fast\". Returns one of three statuses. done: the task is finished; report the output. needs_agent: the flow stopped at a step; you now own the page it left open, and the reply has a compact view of it, whether the write already happened (effects.committed: never redo a write that is true, check the page when it is \"unknown\"), and the steps still to do. Continue from there with your normal tools, and follow its repair note if it has one. refused: nothing ran; follow its next note. With reason needs_consent, ask the user the question it gives you before anything else.";
+const RUN_SKILL_DESCRIPTION: &str = "Run a saved GoatBrowser skill's verified ultrafast flow with new inputs. Use it first whenever a skill's SKILL.md says \"Run it fast\". Returns one of three statuses. done: the task is finished; report the output. needs_agent: the flow stopped at a step; you now own the page it left open, and the reply has a compact view of it, whether the write already happened (effects.committed: never redo a write that is true, check the page when it is \"unknown\"), and the steps still to do. Continue from there with your normal tools, and follow its repair note if it has one. refused: nothing ran; follow its next note. With reason needs_consent, ask the user the question it gives you before anything else.";
 
 pub(super) fn run_skill_tool() -> Tool {
     let Value::Object(input_schema) = json!({
@@ -322,7 +322,7 @@ impl ClawMcpService {
             .await
         {
             return CallToolResult::error(vec![rmcp::model::ContentBlock::text(
-                "BrowserOS neo session is no longer live",
+                "GoatBrowser session is no longer live",
             )]);
         }
         let started_at = StdInstant::now();

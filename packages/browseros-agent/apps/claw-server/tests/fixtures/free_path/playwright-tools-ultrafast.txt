@@ -11,7 +11,7 @@ Keep waiting on an open human-help request. Call this repeatedly after request_h
 {"properties":{"requestId":{"description":"The requestId returned by request_human_help. Optional; the server correlates this request by session.","type":"string"},"session":{"description":"Opaque logical task handle. When a client has no transport session, the server returns it in every result. Pass it as session on later calls to keep the same SDK task. Find its pages with context.pages() and page.taskId. Omit it on the first call or to start a separate task after Stop; a stopped handle stays stopped.","type":"string"}},"type":"object"}
 
 === instructions
-BrowserOS neo is the browser for agents, with persistent profiles and live logins.
+GoatBrowser is the browser for agents, with persistent profiles and live logins.
 Use it for website work unless the user asks for another browser.
 Use run for browser work. Its description is the manual for the Playwright API, limits, files and errors.
 To see a page, use `return await page.screenshot()` in run so its Buffer comes back as an image you can see. Do not convert it to base64 text.
@@ -21,7 +21,7 @@ A run that uses one task continues in it next time. If your script switches task
 context.pages() lists tabs with page.tabId and page.taskId; null means an unassigned tab, often the user's.
 Open your own exploratory tabs with context.newPage() or task.newPage(). Leave other people's tabs as you found them unless asked to change them.
 Preserve useful pages when the task ends. task.close() closes all of that task's tabs.
-If a call says browser session not connected, ask the user to start BrowserOS neo and check the cockpit.
+If a call says browser session not connected, ask the user to start GoatBrowser and check the cockpit.
 
 Tabs are grouped as <client>/<task>. A tab a script puts in its own group stays there; automatic grouping never moves it or retitles, collapses or closes that group.
 The script owns its group's cleanup. Other session tabs still use the automatic <client>/<task> group, so both groups can appear in one window.

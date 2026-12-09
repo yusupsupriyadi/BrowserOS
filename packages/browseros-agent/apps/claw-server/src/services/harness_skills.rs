@@ -261,7 +261,7 @@ mod tests {
         let content = embedded_browserclaw_skill();
         assert!(content.starts_with("---\nname: browseros-neo\n"));
         assert!(content.contains("description:"));
-        assert!(content.contains("use BrowserOS neo's tools"));
+        assert!(content.contains("use GoatBrowser's tools"));
         assert!(content.contains("prefer it over other browser surfaces"));
         assert!(content.contains("Call `name_session` early"));
         assert!(content.contains("Core loop: snapshot -> act -> verify"));

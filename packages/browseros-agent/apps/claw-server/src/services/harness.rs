@@ -433,7 +433,7 @@ impl HarnessService {
 
         match result {
             Ok((created, config_path, skill_warning)) => {
-                tracing::info!(harness = %harness, agent = %agent, "connected BrowserOS neo to harness");
+                tracing::info!(harness = %harness, agent = %agent, "connected GoatBrowser to harness");
                 if created {
                     self.analytics.capture(
                         events::HARNESS_CONNECTED,
@@ -446,7 +446,7 @@ impl HarnessService {
                     agent_id: agent,
                     config_path: tildify_home_path(config_path.as_deref(), &self.home_dir),
                     message: with_skill_retry_message(
-                        format!("BrowserOS registered as an MCP server in {harness}."),
+                        format!("GoatBrowser registered as an MCP server in {harness}."),
                         skill_warning,
                     ),
                 })
@@ -509,7 +509,7 @@ impl HarnessService {
                     agent = %agent,
                     unlinked,
                     removed_manifest,
-                    "disconnected BrowserOS neo from harness"
+                    "disconnected GoatBrowser from harness"
                 );
                 if unlinked {
                     self.analytics.capture(
@@ -523,7 +523,7 @@ impl HarnessService {
                     agent_id: agent,
                     config_path: None,
                     message: with_skill_retry_message(
-                        format!("BrowserOS unregistered from {harness}."),
+                        format!("GoatBrowser unregistered from {harness}."),
                         skill_warning,
                     ),
                 })
@@ -782,7 +782,7 @@ fn reconcile_managed_skill(
     if !migrated.is_empty() {
         tracing::info!(
             agents = ?migrated,
-            "migrated legacy BrowserOS neo skill directories to the current name"
+            "migrated legacy GoatBrowser skill directories to the current name"
         );
     }
     reconciler.reconcile(
@@ -819,7 +819,7 @@ fn reconcile_skill_warning(
 fn with_skill_retry_message(message: String, warning: Option<String>) -> String {
     match warning {
         Some(warning) => format!(
-            "{message} BrowserOS neo skill reconciliation needs a retry on restart or reconnect: {warning}"
+            "{message} GoatBrowser skill reconciliation needs a retry on restart or reconnect: {warning}"
         ),
         None => message,
     }
@@ -922,7 +922,7 @@ fn migrate_browseros_identity(
         ) {
             Ok(true) => {
                 outcome.migrated += 1;
-                tracing::info!(harness = %harness, agent = %agent, "migrated BrowserOS neo MCP identity");
+                tracing::info!(harness = %harness, agent = %agent, "migrated GoatBrowser MCP identity");
             }
             Ok(false) => outcome.skipped += 1,
             Err(error) => {

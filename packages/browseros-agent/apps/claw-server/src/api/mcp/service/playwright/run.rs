@@ -40,7 +40,7 @@ pub(in crate::api::mcp::service) async fn call(
         .await
     {
         return CallToolResult::error(vec![ContentBlock::text(
-            "BrowserOS neo session is no longer live",
+            "GoatBrowser session is no longer live",
         )]);
     }
     let began = Instant::now();

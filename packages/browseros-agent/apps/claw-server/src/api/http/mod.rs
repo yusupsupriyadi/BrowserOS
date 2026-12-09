@@ -256,7 +256,7 @@ pub async fn request_context(mut req: Request, next: Next) -> Response {
             CanonicalError::new(
                 StatusCode::FORBIDDEN,
                 "forbidden",
-                "this endpoint is restricted to BrowserOS neo",
+                "this endpoint is restricted to GoatBrowser",
                 Some(&request_id),
             )
             .into_response()
