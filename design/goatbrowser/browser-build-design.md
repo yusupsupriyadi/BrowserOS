@@ -83,8 +83,17 @@ on a real build, so they land one at a time.
   contents 8 px left, right and bottom, shows the main background behind it, and rounds the
   contents container to 10 px. Skipped in fullscreen, in glass mode, and while the side panel's
   shadow box already pads the page. Only in `BROWSEROS_PRODUCT_GOATBROWSER` builds.
-- Open: Spaces in the native tab strip (the side panel sidebar covers them for now), and the
-  frame colour: the theme seed is moss, the design frame is warm stone `#EFECE5`.
+- Done: the window. A goat-only colour mixer sets the stone frame and toolbar, the card and
+  text colours (light mode only). The toolbar keeps back, forward, reload, the address and
+  extensions; Home, split (unless a tab is split), avatar and the app menu button are hidden,
+  and the app menu opens from the logo at the top of the tab strip. At rest the address is
+  centered text with no icons; focus brings the full omnibox back.
+- Done: Spaces in the native tab strip. The strip header holds the logo and the collapse
+  toggle; the native rows are hidden and `GoatSpacesStripView` hosts claw-app's
+  `sidepanel.html?host=strip` through an extension side panel host. Collapsed, only the header
+  shows.
+- Open: the toolbar is about 50 px tall rather than 40, and the design's side panel button is
+  not shown.
 
 ## Left to the builder
 

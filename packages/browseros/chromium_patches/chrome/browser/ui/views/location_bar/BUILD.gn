@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/location_bar/BUILD.gn b/chrome/browser/ui/views/location_bar/BUILD.gn
+index 92ac20c403d154f021e7d612606830e6a69ee732..c1678c706c8c05a328c2e4fc849c1bdb85ab6ab7 100644
+--- a/chrome/browser/ui/views/location_bar/BUILD.gn
++++ b/chrome/browser/ui/views/location_bar/BUILD.gn
+@@ -70,6 +70,7 @@ source_set("impl") {
+   sources = []
+   public = []
+   deps = [
++    "//chrome/browser/browseros:buildflags",
+     ":icon_label_bubble",
+     ":location_bar",
+     "//chrome/browser:defaults",

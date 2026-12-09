@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
-index b9ac4e634feddf9e14a6da7c36fcb49fa143c032..d002c9386e1425b38e9015d3ce4d544fc98a6dd7 100644
+index b9ac4e634feddf9e14a6da7c36fcb49fa143c032..386cf90191d4d4ae3beca6782671bef2407ac22f 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.html.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
 @@ -13,7 +13,7 @@ export function getHtml(this: SettingsAboutPageElement) {
@@ -27,7 +27,7 @@ index b9ac4e634feddf9e14a6da7c36fcb49fa143c032..d002c9386e1425b38e9015d3ce4d544f
          </a>
        </span>
  </if>
-+      <div class="secondary">BrowserOS - $i18n{aboutBrowserOSVersion}</div>
++      <div class="secondary">$i18n{aboutProductTitle} $i18n{aboutBrowserOSVersion}</div>
        <div class="secondary">$i18n{aboutBrowserVersion}</div>
      </div>
  <if expr="not is_chromeos">

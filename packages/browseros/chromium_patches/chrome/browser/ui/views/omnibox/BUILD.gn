@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/omnibox/BUILD.gn b/chrome/browser/ui/views/omnibox/BUILD.gn
+index 8fa8ab9a1e05273acbf211a3f4d5eeebdb887a00..74beafae9bcdee2dd9ab504a5d3ccb3aa898739d 100644
+--- a/chrome/browser/ui/views/omnibox/BUILD.gn
++++ b/chrome/browser/ui/views/omnibox/BUILD.gn
+@@ -115,6 +115,7 @@ source_set("impl") {
+   ]
+ 
+   deps = [
++    "//chrome/browser/browseros:buildflags",
+     ":omnibox",
+     "//chrome/app:command_ids",
+     "//chrome/app/vector_icons",

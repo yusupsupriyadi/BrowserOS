@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
+index 0002e8dde4652c293e6014e70d6f16d3b164f67a..097ff6f7f7c706468cd3f47086e8dec14002d36e 100644
+--- a/chrome/browser/ui/views/extensions/BUILD.gn
++++ b/chrome/browser/ui/views/extensions/BUILD.gn
+@@ -859,6 +859,7 @@ source_set("extension_view_views_impl") {
+     "//chrome/browser:browser_public_dependencies",
+   ]
+   deps = [
++    "//chrome/browser/browseros:buildflags",
+     "//base",
+     "//build:buildflag_header_h",
+     "//chrome/browser/extensions",

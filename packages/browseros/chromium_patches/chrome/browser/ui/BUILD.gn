@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
-index 82f397571fefaff0096247d0e98c28c20db709bd..becb4f3c5e5e847de06d1816b5eb836da71f9666 100644
+index 82f397571fefaff0096247d0e98c28c20db709bd..494201645378b8f54e4ca57ea3765d4bea8137c9 100644
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
 @@ -9,6 +9,7 @@ import("//build/config/features.gni")
@@ -69,3 +69,12 @@ index 82f397571fefaff0096247d0e98c28c20db709bd..becb4f3c5e5e847de06d1816b5eb836d
      # Non-android public_deps for "ui" target.
      public_deps += [
        "//chrome/browser/contextual_cueing/internals",
+@@ -2748,6 +2766,8 @@ static_library("ui") {
+       "views/frame/picture_in_picture_browser_frame_view.h",
+       "views/frame/top_container_view.cc",
+       "views/frame/top_container_view.h",
++      "views/frame/goat_spaces_strip_view.cc",
++      "views/frame/goat_spaces_strip_view.h",
+       "views/frame/vertical_tab_strip_region_view.cc",
+       "views/frame/vertical_tab_strip_region_view.h",
+       "views/tab_search_bubble_host.cc",

@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/ui/views/tabs/vertical/BUILD.gn b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
+index 8c4874727d32f54d3c383403586986e7022fe4e5..1f0893ae5a2f7e51ae080f3aa753657aa1070daf 100644
+--- a/chrome/browser/ui/views/tabs/vertical/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
+@@ -19,6 +19,7 @@ source_set("vertical") {
+ 
+   deps = [
+     "//base",
++    "//chrome/browser/browseros:buildflags",
+     "//chrome/browser/ui:layout_constants",
+     "//chrome/browser/ui/tabs",
+     "//chrome/browser/ui/tabs:tab_strip",
+@@ -45,7 +46,9 @@ source_set("impl") {
+   ]
+ 
+   deps = [
++    "//chrome/app/theme:theme_resources",
+     "//chrome/browser:primitives",
++    "//chrome/browser/browseros:buildflags",
+     "//chrome/browser/glic",
+     "//chrome/browser/glic/browser_ui:glow",
+     "//chrome/browser/glic/browser_ui:glow_controller",

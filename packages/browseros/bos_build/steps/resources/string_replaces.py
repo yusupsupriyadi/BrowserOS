@@ -27,7 +27,14 @@ class StringReplacesModule(Step):
 target_files = [
     "chrome/app/chromium_strings.grd",
     "chrome/app/settings_chromium_strings.grdp",
+    # Browser-wide messages such as "Chromium didn't shut down correctly."
+    "components/components_chromium_strings.grd",
 ]
+
+
+_CHROMIUM_CREDIT = re.compile(
+    r'(name="BEGIN_LINK_CHROMIUM">[^<]*</ph>)[^<]*(<ph name="END_LINK_CHROMIUM">)'
+)
 
 
 def apply_string_replacements_impl(ctx: Context) -> bool:
@@ -59,6 +66,9 @@ def apply_string_replacements_impl(ctx: Context) -> bool:
                     content = re.sub(pattern, replacement, content)
                     replacement_count += matches
                     log_info(f"    ✓ Replaced {matches} occurrences of '{pattern}'")
+
+            # The license credit links to the Chromium project; keep its name.
+            content = _CHROMIUM_CREDIT.sub(r"\g<1>Chromium\g<2>", content)
 
             # Write back if changes were made
             if content != original_content:
