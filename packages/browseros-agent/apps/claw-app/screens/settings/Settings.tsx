@@ -21,6 +21,7 @@ import {
 import { useNotificationPermission } from '@/modules/attention/attention.hooks'
 import { showTestNotification } from '@/modules/attention/attention-alerts'
 import { toastApiError } from '@/modules/toast/toast'
+import { BackdropSetting } from './BackdropSetting'
 import { HelpSettings } from './HelpSettings'
 import { LinkRulesSettings } from './LinkRulesSettings'
 import { PrivacySettings } from './PrivacySettings'
@@ -214,6 +215,7 @@ function Appearance() {
           </Tabs>
         }
       />
+      <BackdropSetting />
     </SettingsSection>
   )
 }
