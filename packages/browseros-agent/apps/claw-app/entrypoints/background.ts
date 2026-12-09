@@ -8,6 +8,7 @@ import { registerDiagnostics } from '@browseros/diagnostics/extension'
 import { defineBackground } from 'wxt/utils/define-background'
 import { resolveBrowserOSServerBaseUrl } from '@/modules/api/browseros-ports'
 import { type Attention, registerAttention } from '@/modules/attention/register'
+import { registerPeek } from '@/modules/peek/peek.background'
 import { createRecordingsRelay } from '@/modules/recorder'
 import { registerSpaces } from '@/modules/spaces/spaces.background'
 import type { TakeoverResolveMessage } from '@/modules/takeover/takeover.types'
@@ -20,6 +21,7 @@ export default defineBackground(() => {
   registerDiagnostics('browseros-neo', resolveBrowserOSServerBaseUrl)
   // Spaces: the sidebar's tab groups, archive and toolbar button.
   registerSpaces()
+  registerPeek()
   const relay = createRecordingsRelay({
     resolveServerBaseUrl: resolveBrowserOSServerBaseUrl,
   })

@@ -1,0 +1,145 @@
+/**
+ * @license
+ * Copyright 2026 BrowserOS
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The service-worker half of Peek (Arc's floating link preview) and of the
+ * quick-link window GoatBrowser opens for links from other apps:
+ *
+ *   content script asks  -> is this page pinned, is it in a Peek or quick link
+ *   content script peeks -> open a popup window over the source window
+ *   bar "Open as tab"    -> open the page as a tab in its space, close popup
+ *   bar "Close" / Esc    -> close the popup
+ *
+ * Popup windows cannot take tabs from normal windows (tabs.move refuses), so
+ * "Open as tab" reopens the address in a normal window.
+ */
+
+import { getQuickLinkWindows } from '@/modules/command-bar/browser-os'
+import { isPinnedUrl, spaceById } from '@/modules/spaces/spaces.model'
+import {
+  loadPinnedTabs,
+  loadSpaces,
+  windowSpaceId,
+} from '@/modules/spaces/spaces.storage'
+import { openInSpace } from '@/modules/spaces/spaces.tabs'
+import { peekBounds } from './peek.model'
+
+/** Peek window id to the window it was opened from (session storage). */
+export const PEEK_WINDOWS_KEY = 'goat.peek.windows'
+
+export type PeekMessage =
+  | { type: 'goat-peek:context' }
+  | { type: 'goat-peek:open'; url: string }
+  | { type: 'goat-peek:expand' }
+  | { type: 'goat-peek:close' }
+
+export interface PeekContextReply {
+  pinned: boolean
+  bar: 'peek' | 'quick' | null
+}
+
+async function peekWindows(): Promise<Record<string, number>> {
+  const stored = await chrome.storage.session.get(PEEK_WINDOWS_KEY)
+  const value = stored[PEEK_WINDOWS_KEY]
+  return typeof value === 'object' && value !== null
+    ? (value as Record<string, number>)
+    : {}
+}
+
+async function contextFor(tab: chrome.tabs.Tab): Promise<PeekContextReply> {
+  const [peeks, quick] = await Promise.all([
+    peekWindows(),
+    getQuickLinkWindows(),
+  ])
+  const bar =
+    String(tab.windowId) in peeks
+      ? 'peek'
+      : quick.includes(tab.windowId)
+        ? 'quick'
+        : null
+  if (bar) return { pinned: false, bar }
+  const [state, links] = await Promise.all([loadSpaces(), loadPinnedTabs()])
+  const linked = typeof tab.id === 'number' && String(tab.id) in links
+  const url = tab.url ?? ''
+  const pinned =
+    state.enabled &&
+    (linked || state.spaces.some((space) => isPinnedUrl(state, space.id, url)))
+  return { pinned, bar: null }
+}
+
+async function openPeek(url: string, sourceWindowId: number) {
+  const source = await chrome.windows.get(sourceWindowId)
+  const created = await chrome.windows.create({
+    url,
+    type: 'popup',
+    focused: true,
+    ...peekBounds(source),
+  })
+  if (typeof created?.id !== 'number') return
+  const peeks = await peekWindows()
+  await chrome.storage.session.set({
+    [PEEK_WINDOWS_KEY]: { ...peeks, [String(created.id)]: sourceWindowId },
+  })
+}
+
+/** Opens the popup's page as a tab in a normal window's shown space. */
+async function expand(tab: chrome.tabs.Tab) {
+  const url = tab.url
+  if (!url) return
+  const peeks = await peekWindows()
+  let target: number | undefined = peeks[String(tab.windowId)]
+  if (typeof target !== 'number') {
+    const last = await chrome.windows
+      .getLastFocused({ windowTypes: ['normal'] })
+      .catch(() => null)
+    target = last?.id
+  }
+  if (typeof target !== 'number') {
+    const made = await chrome.windows.create({ url, type: 'normal' })
+    target = made?.id
+  } else {
+    const state = await loadSpaces()
+    const space =
+      spaceById(state, await windowSpaceId(target, state)) ?? state.spaces[0]
+    await openInSpace(target, space, url)
+    await chrome.windows.update(target, { focused: true })
+  }
+  await chrome.windows.remove(tab.windowId).catch(() => {})
+}
+
+export function registerPeek() {
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    const type = (message as { type?: string } | null)?.type
+    const tab = sender.tab
+    if (!tab || typeof type !== 'string' || !type.startsWith('goat-peek:')) {
+      return false
+    }
+    const msg = message as PeekMessage
+    const work = (async () => {
+      switch (msg.type) {
+        case 'goat-peek:context':
+          return contextFor(tab)
+        case 'goat-peek:open':
+          await openPeek(msg.url, tab.windowId)
+          return true
+        case 'goat-peek:expand':
+          await expand(tab)
+          return true
+        case 'goat-peek:close':
+          await chrome.windows.remove(tab.windowId).catch(() => {})
+          return true
+      }
+    })()
+    work.then(sendResponse, () => sendResponse(null))
+    return true
+  })
+
+  chrome.windows.onRemoved.addListener((windowId) => {
+    void peekWindows().then((peeks) => {
+      if (!(String(windowId) in peeks)) return
+      const { [String(windowId)]: _gone, ...rest } = peeks
+      return chrome.storage.session.set({ [PEEK_WINDOWS_KEY]: rest })
+    })
+  })
+}
