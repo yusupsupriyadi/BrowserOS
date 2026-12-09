@@ -13,6 +13,7 @@
 
 import { spaceById, urlKey } from './spaces.model'
 import {
+  keepWindowsOnSpace,
   lastTabInSpace,
   setWindowSpaceId,
   updateSpaces,
@@ -150,6 +151,15 @@ export async function switchSpace(
     await openInSpace(windowId, to)
   }
   await collapseOtherSpaces(windowId, state, to)
+  // The last space used is what windows without a space of their own show
+  // (after a restart, all of them); pin them to it before it changes.
+  const others = await chrome.windows.getAll({ windowTypes: ['normal'] })
+  await keepWindowsOnSpace(
+    others.flatMap((win) =>
+      typeof win.id === 'number' && win.id !== windowId ? [win.id] : [],
+    ),
+    state.lastSpaceId,
+  )
   await updateSpaces((current) => ({ ...current, lastSpaceId: to.id }))
 }
 

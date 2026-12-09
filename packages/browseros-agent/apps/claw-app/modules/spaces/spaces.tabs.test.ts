@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
-import { ADOPT_DELAY_MS, registerSpaces } from './spaces.background'
+import {
+  ADOPT_DELAY_MS,
+  GOATBROWSER_EXTENSION_ID,
+  registerSpaces,
+} from './spaces.background'
 import { addSpace, createDefaultState } from './spaces.model'
 import {
   ARCHIVE_KEY,
@@ -264,6 +268,25 @@ describe('switching spaces', () => {
     )
   })
 
+  it('keeps every other window on the space it showed', async () => {
+    const state = twoSpaces()
+    await saveState(state)
+    const [personal, work] = state.spaces
+    // After a restart no window has a recorded space; each shows the last
+    // space used. Switching window 1 must not move window 2 with it.
+    ;(
+      globalThis as unknown as { chrome: typeof chrome }
+    ).chrome.windows.getAll = (async () => [
+      { id: 1, type: 'normal' },
+      { id: 2, type: 'normal' },
+    ]) as unknown as typeof chrome.windows.getAll
+    fake.tabs.push(makeTab(1, { active: true }))
+    await switchSpace(1, state, work.id)
+    const after = await loadSpaces()
+    expect(await windowSpaceId(1, after)).toBe(work.id)
+    expect(await windowSpaceId(2, after)).toBe(personal.id)
+  })
+
   it('leaves an agent’s group alone', async () => {
     const state = twoSpaces()
     await saveState(state)
@@ -331,6 +354,33 @@ describe('the background', () => {
     await new Promise((resolve) => setTimeout(resolve, ADOPT_DELAY_MS + 50))
     expect(quick.groupId).toBe(-1)
   })
+
+  for (const [app, id, switches] of [
+    ['GoatBrowser', GOATBROWSER_EXTENSION_ID, true],
+    ['BrowserOS neo', 'neo-extension-id', false],
+  ] as const) {
+    it(`${switches ? 'shows' : 'leaves'} the space of a tab that comes forward in ${app}`, async () => {
+      const state = twoSpaces()
+      await saveState(state)
+      const [personal, work] = state.spaces
+      ;(
+        globalThis as unknown as { chrome: { runtime: unknown } }
+      ).chrome.runtime = { id }
+      fake.groups.push({
+        id: 50,
+        windowId: 1,
+        title: 'Work',
+        collapsed: true,
+      } as Group)
+      fake.tabs.push(makeTab(5, { groupId: 50 }))
+      registerSpaces()
+      fake.emit('tabs.onActivated', { tabId: 5, windowId: 1 })
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      expect(await windowSpaceId(1, await loadSpaces())).toBe(
+        switches ? work.id : personal.id,
+      )
+    })
+  }
 
   it('does nothing while Spaces is off', async () => {
     await saveState(createDefaultState())

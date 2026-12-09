@@ -93,6 +93,24 @@ export async function setWindowSpaceId(windowId: number, spaceId: string) {
   })
 }
 
+/**
+ * Records `spaceId` for each window that has no space of its own yet. A
+ * window without one shows the last space used; call this before that
+ * changes so those windows keep the space they show.
+ */
+export async function keepWindowsOnSpace(
+  windowIds: readonly number[],
+  spaceId: string,
+) {
+  const picks = await readSession<WindowSpaces>(WINDOW_SPACE_KEY)
+  const missing = windowIds.filter((id) => !(String(id) in picks))
+  if (!missing.length) return
+  const added = Object.fromEntries(missing.map((id) => [String(id), spaceId]))
+  await chrome.storage.session.set({
+    [WINDOW_SPACE_KEY]: { ...picks, ...added },
+  })
+}
+
 const lastTabKey = (windowId: number, spaceId: string) =>
   `${windowId}:${spaceId}`
 

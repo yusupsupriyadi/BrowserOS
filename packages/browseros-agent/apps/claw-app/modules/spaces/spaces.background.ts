@@ -106,8 +106,12 @@ export function registerSpaces() {
       if (!space) return
       await rememberLastTab(windowId, space.id, tabId)
       // A tab of another space came forward (a routed link, a switch from
-      // the command bar): show that space, as Arc does.
-      if (space.id !== (await windowSpaceId(windowId, state))) {
+      // the command bar): show that space, as Arc does. GoatBrowser only:
+      // neo's sidebar keeps the space the person picked.
+      if (
+        chrome.runtime?.id === GOATBROWSER_EXTENSION_ID &&
+        space.id !== (await windowSpaceId(windowId, state))
+      ) {
         await switchSpace(windowId, state, space.id)
       }
     })().catch(() => {})
