@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/browseros/core/browseros_prefs.cc b/chrome/browser/browseros/core/browseros_prefs.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..b86d60643212d4adb09c629a521e99621c63db69
+index 0000000000000000000000000000000000000000..888343e4eeeba1b92040aed540a2d83c2da76f9e
 --- /dev/null
 +++ b/chrome/browser/browseros/core/browseros_prefs.cc
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,171 @@
 +// Copyright 2025 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -44,6 +44,12 @@ index 0000000000000000000000000000000000000000..b86d60643212d4adb09c629a521e9962
 +  registry->RegisterStringPref(prefs::kDefaultProviderId, "");
 +
 +  registry->RegisterBooleanPref(prefs::kNtpFocusContent, false);
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++  // Written by the GoatBrowser app through chrome.browserOS.setPref: its
++  // link rules (JSON) and its window backdrop switch.
++  registry->RegisterStringPref(prefs::kGoatLinkRules, "[]");
++  registry->RegisterBooleanPref(prefs::kGoatBackdrop, false);
++#endif
 +  registry->RegisterBooleanPref(prefs::kOnboardingCompleted, false);
 +  registry->RegisterDictionaryPref(prefs::kExtensionInstallGrace);
 +  // BrowserClaw is a browser for agents: they work in the background by

@@ -1,9 +1,9 @@
 diff --git a/chrome/common/extensions/api/browser_os.idl b/chrome/common/extensions/api/browser_os.idl
 new file mode 100644
-index 0000000000000000000000000000000000000000..86e967a89c198b8e77258e5c4db6565542552076
+index 0000000000000000000000000000000000000000..b295baf3993cd68880ef1cda1ee284b7bac142e3
 --- /dev/null
 +++ b/chrome/common/extensions/api/browser_os.idl
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,207 @@
 +// Copyright 2024 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -70,6 +70,12 @@ index 0000000000000000000000000000000000000000..86e967a89c198b8e77258e5c4db65655
 +
 +  // Callback for showInfoBar.
 +  callback ShowInfoBarCallback = void(boolean shown);
++
++  // GoatBrowser callbacks.
++  callback ShowCommandBarCallback = void(boolean shown);
++  callback SearchOrNavigateCallback = void(long tabId);
++  callback SetWindowAccentCallback = void(boolean applied);
++  callback GetQuickLinkWindowsCallback = void(long[] windowIds);
 +
 +  // Options for requestAttention.
 +  dictionary RequestAttentionOptions {
@@ -180,5 +186,28 @@ index 0000000000000000000000000000000000000000..86e967a89c198b8e77258e5c4db65655
 +    static void setDockBadge(
 +        DOMString text,
 +        SetDockBadgeCallback callback);
++
++    // GoatBrowser: shows the command bar over a window (the last active one
++    // when |windowId| is omitted). False elsewhere or without the app.
++    static void showCommandBar(
++        optional long windowId,
++        ShowCommandBarCallback callback);
++
++    // GoatBrowser: opens |text| as the omnibox would (address or search) in
++    // a new foreground tab and returns its tab id, or -1.
++    static void searchOrNavigate(
++        DOMString text,
++        optional long windowId,
++        SearchOrNavigateCallback callback);
++
++    // GoatBrowser: tints a window's frame with |color| ("#RRGGBB"); an empty
++    // string clears the tint.
++    static void setWindowAccent(
++        long windowId,
++        DOMString color,
++        SetWindowAccentCallback callback);
++
++    // GoatBrowser: ids of windows opened for links from other apps.
++    static void getQuickLinkWindows(GetQuickLinkWindowsCallback callback);
 +  };
 +};

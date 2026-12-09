@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/extensions/api/browser_os/browser_os_api.cc b/chrome/browser/extensions/api/browser_os/browser_os_api.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..3b0172e8340200d55781af150bf3f9fc93f21a17
+index 0000000000000000000000000000000000000000..0baa80ae03234e1f0ff85c64b831dfbbb5a8b520
 --- /dev/null
 +++ b/chrome/browser/extensions/api/browser_os/browser_os_api.cc
-@@ -0,0 +1,391 @@
+@@ -0,0 +1,476 @@
 +// Copyright 2024 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -23,7 +23,14 @@ index 0000000000000000000000000000000000000000..3b0172e8340200d55781af150bf3f9fc
 +#include "base/values.h"
 +#include "base/version_info/version_info.h"
 +#include "build/build_config.h"
++#include "base/strings/string_number_conversions.h"
 +#include "chrome/browser/browser_process.h"
++#include "chrome/browser/browseros/buildflags.h"
++#include "chrome/browser/extensions/chrome_extension_function_details.h"
++#include "chrome/browser/extensions/extension_tab_util.h"
++#include "chrome/browser/extensions/window_controller.h"
++#include "chrome/browser/ui/goat/goat_browser.h"
++#include "third_party/skia/include/core/SkColor.h"
 +#include "chrome/browser/browseros/metrics/browseros_metrics.h"
 +#include "chrome/browser/infobars/confirm_infobar_creator.h"
 +#include "chrome/browser/platform_util.h"
@@ -391,6 +398,84 @@ index 0000000000000000000000000000000000000000..3b0172e8340200d55781af150bf3f9fc
 +#endif
 +  return RespondNow(
 +      ArgumentList(browser_os::SetDockBadge::Results::Create(set)));
++}
++
++namespace {
++
++// The window an API call names, or the last active one when it names none.
++BrowserWindowInterface* GoatTargetWindow(ExtensionFunction* function,
++                                         std::optional<int> window_id) {
++  if (window_id) {
++    std::string error;
++    WindowController* controller = ExtensionTabUtil::GetControllerFromWindowID(
++        ChromeExtensionFunctionDetails(function), *window_id, &error);
++    return controller ? controller->GetBrowserWindowInterface() : nullptr;
++  }
++  ProfileBrowserCollection* browsers = ProfileBrowserCollection::GetForProfile(
++      Profile::FromBrowserContext(function->browser_context()));
++  return browsers ? browsers->GetLastActiveBrowser() : nullptr;
++}
++
++}  // namespace
++
++ExtensionFunction::ResponseAction BrowserOSShowCommandBarFunction::Run() {
++  std::optional<browser_os::ShowCommandBar::Params> params =
++      browser_os::ShowCommandBar::Params::Create(args());
++  EXTENSION_FUNCTION_VALIDATE(params);
++  bool shown = false;
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++  shown = goat::ShowCommandBar(GoatTargetWindow(this, params->window_id));
++#endif
++  return RespondNow(
++      ArgumentList(browser_os::ShowCommandBar::Results::Create(shown)));
++}
++
++ExtensionFunction::ResponseAction BrowserOSSearchOrNavigateFunction::Run() {
++  std::optional<browser_os::SearchOrNavigate::Params> params =
++      browser_os::SearchOrNavigate::Params::Create(args());
++  EXTENSION_FUNCTION_VALIDATE(params);
++  int tab_id = -1;
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++  content::WebContents* contents = goat::SearchOrNavigate(
++      GoatTargetWindow(this, params->window_id), params->text);
++  if (contents) {
++    tab_id = ExtensionTabUtil::GetTabId(contents);
++  }
++#endif
++  return RespondNow(
++      ArgumentList(browser_os::SearchOrNavigate::Results::Create(tab_id)));
++}
++
++ExtensionFunction::ResponseAction BrowserOSSetWindowAccentFunction::Run() {
++  std::optional<browser_os::SetWindowAccent::Params> params =
++      browser_os::SetWindowAccent::Params::Create(args());
++  EXTENSION_FUNCTION_VALIDATE(params);
++  bool applied = false;
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++  std::optional<SkColor> color;
++  const std::string& text = params->color;
++  if (!text.empty()) {
++    uint32_t rgb = 0;
++    if (text.size() != 7 || text[0] != '#' ||
++        !base::HexStringToUInt(std::string_view(text).substr(1), &rgb)) {
++      return RespondNow(Error("Colour must look like #RRGGBB"));
++    }
++    color = SkColorSetRGB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
++  }
++  applied =
++      goat::SetWindowAccent(GoatTargetWindow(this, params->window_id), color);
++#endif
++  return RespondNow(
++      ArgumentList(browser_os::SetWindowAccent::Results::Create(applied)));
++}
++
++ExtensionFunction::ResponseAction BrowserOSGetQuickLinkWindowsFunction::Run() {
++  std::vector<int> ids;
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++  ids = goat::QuickLinkWindowIds();
++#endif
++  return RespondNow(
++      ArgumentList(browser_os::GetQuickLinkWindows::Results::Create(ids)));
 +}
 +
 +}  // namespace api

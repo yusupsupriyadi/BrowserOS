@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/extensions/api/browser_os/browser_os_api.h b/chrome/browser/extensions/api/browser_os/browser_os_api.h
 new file mode 100644
-index 0000000000000..fc1885b0009f2
+index 0000000000000..4758e1fe87a20
 --- /dev/null
 +++ b/chrome/browser/extensions/api/browser_os/browser_os_api.h
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,210 @@
 +// Copyright 2024 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -159,6 +159,54 @@ index 0000000000000..fc1885b0009f2
 +
 + protected:
 +  ~BrowserOSSetDockBadgeFunction() override = default;
++
++  ResponseAction Run() override;
++};
++
++class BrowserOSShowCommandBarFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.showCommandBar", BROWSER_OS_SHOWCOMMANDBAR)
++
++  BrowserOSShowCommandBarFunction() = default;
++
++ protected:
++  ~BrowserOSShowCommandBarFunction() override = default;
++
++  ResponseAction Run() override;
++};
++
++class BrowserOSSearchOrNavigateFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.searchOrNavigate", BROWSER_OS_SEARCHORNAVIGATE)
++
++  BrowserOSSearchOrNavigateFunction() = default;
++
++ protected:
++  ~BrowserOSSearchOrNavigateFunction() override = default;
++
++  ResponseAction Run() override;
++};
++
++class BrowserOSSetWindowAccentFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.setWindowAccent", BROWSER_OS_SETWINDOWACCENT)
++
++  BrowserOSSetWindowAccentFunction() = default;
++
++ protected:
++  ~BrowserOSSetWindowAccentFunction() override = default;
++
++  ResponseAction Run() override;
++};
++
++class BrowserOSGetQuickLinkWindowsFunction : public ExtensionFunction {
++ public:
++  DECLARE_EXTENSION_FUNCTION("browserOS.getQuickLinkWindows", BROWSER_OS_GETQUICKLINKWINDOWS)
++
++  BrowserOSGetQuickLinkWindowsFunction() = default;
++
++ protected:
++  ~BrowserOSGetQuickLinkWindowsFunction() override = default;
 +
 +  ResponseAction Run() override;
 +};

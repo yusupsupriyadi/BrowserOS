@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/browseros/core/browseros_prefs.h b/chrome/browser/browseros/core/browseros_prefs.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..19e8b58261088485efa15d05db4819df283d81a7
+index 0000000000000000000000000000000000000000..1dddffa0c49b7134217a1b9a99c2d54bb0175136
 --- /dev/null
 +++ b/chrome/browser/browseros/core/browseros_prefs.h
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,139 @@
 +// Copyright 2025 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -55,6 +55,11 @@ index 0000000000000000000000000000000000000000..19e8b58261088485efa15d05db4819df
 +
 +// Boolean: Focus NTP content instead of omnibox on new tab (default: true)
 +inline constexpr char kNtpFocusContent[] = "browseros.ntp_focus_content";
++
++// GoatBrowser: link rules (JSON list of {host, space}) and the window
++// backdrop switch, both set by the GoatBrowser app.
++inline constexpr char kGoatLinkRules[] = "browseros.goat.link_rules";
++inline constexpr char kGoatBackdrop[] = "browseros.goat.backdrop";
 +
 +inline constexpr char kOnboardingCompleted[] = "browseros.onboarding_completed";
 +

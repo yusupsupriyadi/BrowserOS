@@ -1,8 +1,20 @@
 diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index 83b50c9d0440e75e275d5a09aca78a0af8dd850b..6762a8d686fbbd10aaf496480272ffc2c8b611f8 100644
+index 83b50c9d0440e75e275d5a09aca78a0af8dd850b..2ffb090caccf3cb8a93a407c8b12371a487086df 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
-@@ -21,6 +21,7 @@
+@@ -4,6 +4,11 @@
+ 
+ #include "chrome/browser/ui/browser_actions.h"
+ 
++#include "chrome/browser/browseros/buildflags.h"
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++#include "chrome/browser/ui/goat/goat_browser.h"
++#endif
++
+ #include <memory>
+ #include <optional>
+ #include <string>
+@@ -21,6 +26,7 @@
  #include "build/branding_buildflags.h"
  #include "chrome/app/chrome_command_ids.h"
  #include "chrome/app/vector_icons/vector_icons.h"
@@ -10,7 +22,7 @@ index 83b50c9d0440e75e275d5a09aca78a0af8dd850b..6762a8d686fbbd10aaf496480272ffc2
  #include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
  #include "chrome/browser/contextual_cueing/contextual_cueing_controller.h"
  #include "chrome/browser/contextual_cueing/features.h"
-@@ -29,6 +30,8 @@
+@@ -29,6 +35,8 @@
  #include "chrome/browser/contextual_tasks/entry_point_eligibility_manager.h"
  #include "chrome/browser/devtools/devtools_window.h"
  #include "chrome/browser/enterprise/isolated_mode/isolated_mode_settings_service_factory.h"
@@ -19,7 +31,7 @@ index 83b50c9d0440e75e275d5a09aca78a0af8dd850b..6762a8d686fbbd10aaf496480272ffc2
  #include "chrome/browser/glic/browser_ui/glic_vector_icon_manager.h"
  #include "chrome/browser/glic/glic_pref_names.h"
  #include "chrome/browser/glic/host/glic.mojom.h"
-@@ -36,6 +39,7 @@
+@@ -36,6 +44,7 @@
  #include "chrome/browser/glic/public/glic_keyed_service.h"
  #include "chrome/browser/glic/resources/grit/glic_browser_resources.h"
  #include "chrome/browser/indigo/indigo_page_action_controller.h"
@@ -27,7 +39,7 @@ index 83b50c9d0440e75e275d5a09aca78a0af8dd850b..6762a8d686fbbd10aaf496480272ffc2
  #include "chrome/browser/lifetime/application_lifetime.h"
  #include "chrome/browser/media/router/media_router_feature.h"
  #include "chrome/browser/prefs/incognito_mode_prefs.h"
-@@ -115,6 +119,7 @@
+@@ -115,6 +124,7 @@
  #include "chrome/browser/ui/commerce/commerce_ui_tab_helper.h"
  #include "chrome/browser/ui/customize_chrome/side_panel_controller.h"
  #include "chrome/browser/ui/dialogs/browser_dialogs.h"
@@ -35,7 +47,7 @@ index 83b50c9d0440e75e275d5a09aca78a0af8dd850b..6762a8d686fbbd10aaf496480272ffc2
  #include "chrome/browser/ui/intent_picker_tab_helper.h"
  #include "chrome/browser/ui/lens/lens_overlay_controller.h"
  #include "chrome/browser/ui/lens/lens_overlay_entry_point_controller.h"
-@@ -189,6 +194,7 @@
+@@ -189,6 +199,7 @@
  #include "chrome/common/url_constants.h"
  #include "chrome/grit/branded_strings.h"
  #include "chrome/grit/generated_resources.h"
@@ -43,7 +55,7 @@ index 83b50c9d0440e75e275d5a09aca78a0af8dd850b..6762a8d686fbbd10aaf496480272ffc2
  #include "components/autofill/core/common/autofill_features.h"
  #include "components/autofill/core/common/autofill_payments_features.h"
  #include "components/bookmarks/common/bookmark_bar_visibility_state.h"
-@@ -198,6 +204,7 @@
+@@ -198,6 +209,7 @@
  #include "components/content_settings/core/common/features.h"
  #include "components/contextual_tasks/public/features.h"
  #include "components/feature_engagement/public/feature_constants.h"
@@ -51,7 +63,7 @@ index 83b50c9d0440e75e275d5a09aca78a0af8dd850b..6762a8d686fbbd10aaf496480272ffc2
  #include "components/lens/lens_features.h"
  #include "components/lens/lens_overlay_invocation_source.h"
  #include "components/media_router/browser/media_router_dialog_controller.h"
-@@ -231,6 +238,7 @@
+@@ -231,6 +243,7 @@
  #include "components/lens/lens_overlay_invocation_source.h"
  #include "components/user_prefs/user_prefs.h"
  #include "components/vector_icons/vector_icons.h"
@@ -59,7 +71,7 @@ index 83b50c9d0440e75e275d5a09aca78a0af8dd850b..6762a8d686fbbd10aaf496480272ffc2
  #include "printing/buildflags/buildflags.h"
  #include "ui/accessibility/accessibility_features.h"
  #include "ui/actions/actions.h"
-@@ -459,6 +467,93 @@ void BrowserActions::InitializeSidePanelActions() {
+@@ -459,6 +472,93 @@ void BrowserActions::InitializeSidePanelActions() {
              .Build());
    }
  
@@ -153,3 +165,19 @@ index 83b50c9d0440e75e275d5a09aca78a0af8dd850b..6762a8d686fbbd10aaf496480272ffc2
    if (HistorySidePanelCoordinator::IsSupported()) {
      root_action_item_->AddChild(
          SidePanelAction(SidePanelEntryId::kHistory, IDS_HISTORY_TITLE,
+@@ -1200,6 +1300,15 @@ void BrowserActions::InitializeChromeMenuActions() {
+           base::BindRepeating(
+               [](BrowserWindowInterface* bwi, actions::ActionItem* item,
+                  actions::ActionInvocationContext context) {
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++                // GoatBrowser's new tab (Ctrl+T, the menu) opens the command
++                // bar, as Arc's does; a tab appears once something is chosen
++                // there. IDC_NEW_TAB reaches this action, not the command
++                // controller's switch.
++                if (goat::ShowCommandBar(bwi)) {
++                  return;
++                }
++#endif
+                 chrome::NewTab(bwi, NewTabTypes::kNewTabCommand);
+               },
+               bwi))
