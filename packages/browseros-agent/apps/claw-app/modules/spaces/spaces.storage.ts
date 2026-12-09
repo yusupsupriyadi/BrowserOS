@@ -19,6 +19,9 @@ export const WINDOW_SPACE_KEY = 'goat.spaces.windows'
 export const LAST_TAB_KEY = 'goat.spaces.lastTab'
 /** Tab id to the pinned entry it was opened from; tab ids end with the session. */
 export const PINNED_TABS_KEY = 'goat.spaces.pinnedTabs'
+/** Names given to tabs in the sidebar, by tab id, for this session only. */
+export const TAB_TITLES_KEY = 'goat.spaces.tabTitles'
+const MAX_TAB_TITLE = 80
 
 export async function loadSpaces(): Promise<SpacesState> {
   const stored = await chrome.storage.local.get(SPACES_KEY)
@@ -119,6 +122,20 @@ export async function unlinkTab(tabId: number) {
   if (!(String(tabId) in links)) return
   const { [String(tabId)]: _gone, ...rest } = links
   await chrome.storage.session.set({ [PINNED_TABS_KEY]: rest })
+}
+
+export async function loadTabTitles(): Promise<Record<string, string>> {
+  return readSession<Record<string, string>>(TAB_TITLES_KEY)
+}
+
+/** Names a tab in the sidebar; an empty name clears it back to the page title. */
+export async function setTabTitle(tabId: number, title: string) {
+  const titles = await loadTabTitles()
+  const { [String(tabId)]: _old, ...rest } = titles
+  const trimmed = title.trim().slice(0, MAX_TAB_TITLE)
+  await chrome.storage.session.set({
+    [TAB_TITLES_KEY]: trimmed ? { ...rest, [String(tabId)]: trimmed } : rest,
+  })
 }
 
 export async function rememberLastTab(

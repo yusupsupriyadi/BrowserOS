@@ -8,7 +8,10 @@ import { ChevronDown, ChevronRight, Layers } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/motion/button/base'
 import { spacesActions } from '@/modules/spaces/spaces.actions'
-import { PINNED_TABS_KEY } from '@/modules/spaces/spaces.storage'
+import {
+  PINNED_TABS_KEY,
+  TAB_TITLES_KEY,
+} from '@/modules/spaces/spaces.storage'
 import type { Space } from '@/modules/spaces/spaces.types'
 import { sidebarView, tabLabel } from '@/modules/spaces/spaces.view'
 import { ArchiveList } from './ArchiveList'
@@ -35,6 +38,7 @@ export function SpacesSidebar() {
   const { state, archive } = useSpacesStore()
   const picks = useWindowSpaces()
   const pinLinks = useSessionRecord(PINNED_TABS_KEY)
+  const tabTitles = useSessionRecord(TAB_TITLES_KEY)
   const { tabs, groups } = useWindowTabs(windowId)
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState<Space | null>(null)
@@ -161,6 +165,8 @@ export function SpacesSidebar() {
             view={view}
             actions={actions}
             onDeleteSpace={() => setConfirmDelete(view.space)}
+            tabTitles={tabTitles}
+            anyMuted={tabs.some((tab) => tab.mutedInfo?.muted)}
           />
         )}
 

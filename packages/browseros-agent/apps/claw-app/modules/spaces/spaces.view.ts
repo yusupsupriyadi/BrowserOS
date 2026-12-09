@@ -116,10 +116,15 @@ export function sidebarView(
   }
 }
 
-/** A tab's label: its title, else its address, else "New Tab". */
+/**
+ * A tab's label: the name given to it in the sidebar, else its title, else
+ * its address, else "New Tab".
+ */
 export function tabLabel(
   tab: Pick<Tab, 'title' | 'url' | 'pendingUrl'>,
+  renamed?: string,
 ): string {
+  if (renamed) return renamed
   const url = tab.url || tab.pendingUrl || ''
   if (tab.title && tab.title !== url) return tab.title
   if (!url || /^chrome:\/\/newtab/.test(url)) return 'New Tab'

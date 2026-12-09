@@ -11,10 +11,10 @@ import {
   FolderOpen,
   FolderPlus,
   Pencil,
-  Pin,
   Plus,
-  Star,
   Trash2,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import { useState } from 'react'
 import {
@@ -43,6 +43,7 @@ import {
   SidebarRowMenu,
 } from './sidebar-rows'
 import { SPACE_ICON_COMPONENTS, SPACE_ICON_LABELS } from './space-icons'
+import { TabRowMenu } from './tab-row-menu'
 
 type Tab = chrome.tabs.Tab
 
@@ -57,11 +58,17 @@ export function SpaceSection({
   view,
   actions,
   onDeleteSpace,
+  tabTitles,
+  anyMuted,
 }: {
   state: SpacesState
   view: SidebarView
   actions: SpacesActions
   onDeleteSpace: () => void
+  /** Names given to tabs in the sidebar, by tab id (session storage). */
+  tabTitles: Readonly<Record<string, string>>
+  /** Whether any tab in the window is muted, to offer unmuting them all. */
+  anyMuted: boolean
 }) {
   const { space } = view
   const [renaming, setRenaming] = useState<string | null>(null)
@@ -121,56 +128,43 @@ export function SpaceSection({
   }
 
   const tabRow = (tab: Tab) => {
-    const label = tabLabel(tab)
     const tabId = tab.id as number
+    const label = tabLabel(tab, tabTitles[String(tabId)])
+    const icon = (
+      <PageIcon url={tab.url ?? tab.pendingUrl} favIconUrl={tab.favIconUrl} />
+    )
     return (
       <SidebarRow
         key={tabId}
-        icon={
-          <PageIcon
-            url={tab.url ?? tab.pendingUrl}
-            favIconUrl={tab.favIconUrl}
-          />
-        }
+        icon={icon}
         label={label}
         active={!!tab.active}
         onActivate={() => void actions.activateTab(tabId)}
+        editing={
+          renaming === String(tabId) ? (
+            <RenameField
+              value={label}
+              label="Tab name"
+              icon={icon}
+              onSave={(name) => {
+                setRenaming(null)
+                void actions.renameTab(tabId, name)
+              }}
+              onCancel={() => setRenaming(null)}
+            />
+          ) : undefined
+        }
         actions={
           <>
-            <SidebarRowMenu label={`More for ${label}`}>
-              <DropdownMenuItem
-                onClick={() => void actions.pinTab(space.id, tab)}
-                disabled={!tab.url?.startsWith('http')}
-              >
-                <Pin aria-hidden />
-                Pin to {space.name}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => void actions.addFavorite(tab)}
-                disabled={!tab.url?.startsWith('http')}
-              >
-                <Star aria-hidden />
-                Add to favorites
-              </DropdownMenuItem>
-              {otherSpaces.length > 0 ? (
-                <DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel>Move to space</DropdownMenuLabel>
-                  {otherSpaces.map((other) => {
-                    const Glyph = SPACE_ICON_COMPONENTS[other.icon]
-                    return (
-                      <DropdownMenuItem
-                        key={other.id}
-                        onClick={() => void actions.moveTab(tab, other.id)}
-                      >
-                        <Glyph aria-hidden />
-                        {other.name}
-                      </DropdownMenuItem>
-                    )
-                  })}
-                </DropdownMenuGroup>
-              ) : null}
-            </SidebarRowMenu>
+            <TabRowMenu
+              tab={tab}
+              label={label}
+              space={space}
+              otherSpaces={otherSpaces}
+              todayTabs={view.tabs}
+              actions={actions}
+              onRename={() => setRenaming(String(tabId))}
+            />
             <CloseButton
               label={`Close ${label}`}
               onClick={() => void actions.closeTab(tabId)}
@@ -252,6 +246,20 @@ export function SpaceSection({
                   <FolderPlus aria-hidden />
                   New folder
                 </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => void actions.setAllMuted(true)}
+                >
+                  <VolumeX aria-hidden />
+                  Mute all tabs
+                </DropdownMenuItem>
+                {anyMuted ? (
+                  <DropdownMenuItem
+                    onClick={() => void actions.setAllMuted(false)}
+                  >
+                    <Volume2 aria-hidden />
+                    Unmute all tabs
+                  </DropdownMenuItem>
+                ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   disabled={index <= 0}

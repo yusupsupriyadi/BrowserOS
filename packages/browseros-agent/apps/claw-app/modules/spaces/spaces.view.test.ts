@@ -140,4 +140,11 @@ describe('tabLabel', () => {
       tabLabel({ title: 'chrome://newtab/', url: 'chrome://newtab/' }),
     ).toBe('New Tab')
   })
+
+  it('shows a rename in place of the title', () => {
+    const page = { title: 'A', url: 'https://a.com' }
+    expect(tabLabel(page, 'Mine')).toBe('Mine')
+    expect(tabLabel(page, '')).toBe('A')
+    expect(tabLabel(page, undefined)).toBe('A')
+  })
 })

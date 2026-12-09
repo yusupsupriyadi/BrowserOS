@@ -31,6 +31,7 @@ import { replacePinnedUrl } from './spaces.pinned'
 import {
   linkPinnedTab,
   loadSpaces,
+  setTabTitle,
   setWindowSpaceId,
   updateArchive,
   updateSpaces,
@@ -86,6 +87,33 @@ export function spacesActions(windowId: number) {
 
     activateTab: (tabId: number) => chrome.tabs.update(tabId, { active: true }),
     closeTab: (tabId: number) => chrome.tabs.remove(tabId),
+    renameTab: (tabId: number, title: string) => setTabTitle(tabId, title),
+    duplicateTab: (tabId: number) => chrome.tabs.duplicate(tabId),
+    copyLink: (url: string) => navigator.clipboard.writeText(url),
+
+    /**
+     * Closes the Today tabs listed after this one, as Arc's "archive tabs
+     * below"; the background files them in the archive as they close.
+     */
+    async archiveTabsBelow(tabId: number, tabs: readonly Tab[]) {
+      const index = tabs.findIndex((tab) => tab.id === tabId)
+      const below = tabs
+        .slice(index + 1)
+        .flatMap((tab) => (typeof tab.id === 'number' ? [tab.id] : []))
+      if (index !== -1 && below.length > 0) await chrome.tabs.remove(below)
+    },
+
+    /** Mutes or unmutes every tab in the window, as Arc's "mute all tabs". */
+    async setAllMuted(muted: boolean) {
+      const tabs = await chrome.tabs.query({ windowId })
+      await Promise.all(
+        tabs.flatMap((tab) =>
+          typeof tab.id === 'number'
+            ? [chrome.tabs.update(tab.id, { muted })]
+            : [],
+        ),
+      )
+    },
 
     async newTab() {
       await openInSpace(windowId, await shownSpace())
