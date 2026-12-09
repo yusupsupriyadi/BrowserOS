@@ -61,6 +61,29 @@ export interface Favorite {
   url: string
 }
 
+/**
+ * How long a tab may sit unused before the background closes it into the
+ * archive, as Arc does; "never" turns that off.
+ */
+export const AUTO_ARCHIVE_AFTER = ['12h', '24h', '7d', '30d', 'never'] as const
+
+export type AutoArchiveAfter = (typeof AUTO_ARCHIVE_AFTER)[number]
+
+const HOUR_MS = 3_600_000
+const DAY_MS = 24 * HOUR_MS
+
+export const AUTO_ARCHIVE_MS: Record<
+  Exclude<AutoArchiveAfter, 'never'>,
+  number
+> = {
+  '12h': 12 * HOUR_MS,
+  '24h': DAY_MS,
+  '7d': 7 * DAY_MS,
+  '30d': 30 * DAY_MS,
+}
+
+export const DEFAULT_AUTO_ARCHIVE: AutoArchiveAfter = '12h'
+
 export interface SpacesState {
   version: 1
   /**
@@ -75,6 +98,7 @@ export interface SpacesState {
   favorites: Favorite[]
   /** Pinned tabs and folders by space id, in the order they are listed. */
   pinned: Record<string, PinnedEntry[]>
+  autoArchive: AutoArchiveAfter
 }
 
 /** A tab closed inside a space, kept so it can be opened again. */

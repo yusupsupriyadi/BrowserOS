@@ -10,6 +10,9 @@
 
 import {
   type ArchivedTab,
+  AUTO_ARCHIVE_AFTER,
+  type AutoArchiveAfter,
+  DEFAULT_AUTO_ARCHIVE,
   type Favorite,
   MAX_ARCHIVED,
   MAX_FAVORITES,
@@ -35,6 +38,7 @@ export function createDefaultState(): SpacesState {
     lastSpaceId: personal.id,
     favorites: [],
     pinned: { [personal.id]: [] },
+    autoArchive: DEFAULT_AUTO_ARCHIVE,
   }
 }
 
@@ -118,6 +122,11 @@ export function parseState(raw: unknown): SpacesState {
     lastSpaceId,
     favorites,
     pinned,
+    autoArchive: AUTO_ARCHIVE_AFTER.includes(
+      raw.autoArchive as AutoArchiveAfter,
+    )
+      ? (raw.autoArchive as AutoArchiveAfter)
+      : DEFAULT_AUTO_ARCHIVE,
   }
 }
 
