@@ -17,6 +17,8 @@ import { PageIcon } from '@/components/spaces/sidebar-rows'
 import { gatherItems, runItem } from '@/modules/command-bar/command-bar.actions'
 import {
   type CommandItem,
+  defaultIndex,
+  enterItem,
   rankItems,
   searchItem,
 } from '@/modules/command-bar/command-bar.model'
@@ -47,6 +49,9 @@ export function CommandBar() {
   const [windowId, setWindowId] = useState<number | null>(null)
   const [query, setQuery] = useState('')
   const [items, setItems] = useState<CommandItem[]>([])
+  // The text the shown rows were found for; it trails `query` while the
+  // next results load.
+  const [shownQuery, setShownQuery] = useState('')
   const [selected, setSelected] = useState(0)
   const [busy, setBusy] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -65,8 +70,10 @@ export function CommandBar() {
       if (!alive) return
       const ranked = rankItems(query, found, 8)
       const search = searchItem(query)
-      setItems(search ? [...ranked, search] : ranked)
-      setSelected(0)
+      const next = search ? [...ranked, search] : ranked
+      setItems(next)
+      setShownQuery(query)
+      setSelected(defaultIndex(query, next))
     })
     return () => {
       alive = false
@@ -92,7 +99,7 @@ export function CommandBar() {
       setSelected((index) => Math.max(index - 1, 0))
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      void choose(items[selected])
+      void choose(enterItem(query, shownQuery, items, selected))
     } else if (event.key === 'Escape') {
       event.preventDefault()
       window.close()

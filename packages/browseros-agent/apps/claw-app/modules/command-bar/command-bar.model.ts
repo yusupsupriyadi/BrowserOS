@@ -72,3 +72,40 @@ export function searchItem(query: string): CommandItem | null {
   const text = query.trim()
   return text ? { id: 'search', kind: 'search', title: text } : null
 }
+
+/**
+ * The row Enter runs before the arrow keys move: what was typed, as the
+ * omnibox does, unless an open tab or pin's title starts with it (then
+ * Enter switches to it). Actions and history never run by default, so
+ * typing "mute" searches for "mute" rather than muting every tab.
+ */
+export function defaultIndex(
+  query: string,
+  items: readonly CommandItem[],
+): number {
+  const text = query.trim().toLowerCase()
+  if (!text) return 0
+  const open = items.findIndex(
+    (item) =>
+      (item.kind === 'tab' || item.kind === 'pinned') &&
+      item.title.toLowerCase().startsWith(text),
+  )
+  if (open !== -1) return open
+  const search = items.findIndex((item) => item.kind === 'search')
+  return search === -1 ? 0 : search
+}
+
+/**
+ * What Enter runs. Results arrive a moment after each keystroke; when the
+ * rows shown are still for older text, Enter opens what is typed now
+ * instead of a row meant for something else.
+ */
+export function enterItem(
+  query: string,
+  shownQuery: string,
+  items: readonly CommandItem[],
+  selected: number,
+): CommandItem | undefined {
+  if (shownQuery !== query) return searchItem(query) ?? undefined
+  return items[selected]
+}

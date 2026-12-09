@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'bun:test'
-import { type CommandItem, rankItems, searchItem } from './command-bar.model'
+import {
+  type CommandItem,
+  defaultIndex,
+  enterItem,
+  rankItems,
+  searchItem,
+} from './command-bar.model'
 
 const item = (
   id: string,
@@ -62,5 +68,65 @@ describe('searchItem', () => {
       kind: 'search',
       title: 'cats',
     })
+  })
+})
+
+describe('defaultIndex', () => {
+  const action: CommandItem = {
+    id: 'a',
+    kind: 'action',
+    title: 'Mute all tabs',
+    actionId: 'mute-all',
+  }
+  const tab: CommandItem = {
+    id: 't',
+    kind: 'tab',
+    title: 'Example Domain',
+    url: 'https://example.com/',
+    tabId: 3,
+  }
+  const history: CommandItem = {
+    id: 'h',
+    kind: 'history',
+    title: 'Weather today',
+    url: 'https://w.test/',
+  }
+
+  it('runs the typed text, not an action that happens to match', () => {
+    const items = [action, searchItem('mute') as CommandItem]
+    expect(items[defaultIndex('mute', items)].kind).toBe('search')
+  })
+
+  it('runs the typed text rather than an old history entry', () => {
+    const items = [history, searchItem('weather') as CommandItem]
+    expect(items[defaultIndex('weather', items)].kind).toBe('search')
+  })
+
+  it('switches to an open tab whose title starts with the text', () => {
+    const items = [tab, searchItem('exa') as CommandItem]
+    expect(items[defaultIndex('exa', items)].kind).toBe('tab')
+  })
+
+  it('starts at the top while nothing is typed', () => {
+    expect(defaultIndex('', [action, tab])).toBe(0)
+  })
+})
+
+describe('enterItem', () => {
+  const tab: CommandItem = { id: 't', kind: 'tab', title: 'Example', tabId: 3 }
+  it('uses the shown row when the results belong to the text', () => {
+    expect(enterItem('exa', 'exa', [tab], 0)).toBe(tab)
+  })
+
+  it('opens what was typed when the results are still for older text', () => {
+    expect(enterItem('example.com', 'example.co', [tab], 0)).toEqual({
+      id: 'search',
+      kind: 'search',
+      title: 'example.com',
+    })
+  })
+
+  it('runs nothing for empty text with no results yet', () => {
+    expect(enterItem('', 'x', [], 0)).toBeUndefined()
   })
 })
