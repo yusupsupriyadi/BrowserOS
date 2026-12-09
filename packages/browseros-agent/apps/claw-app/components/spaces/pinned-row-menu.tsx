@@ -7,6 +7,7 @@
 import {
   Folder,
   FolderOutput,
+  FolderPlus,
   Pencil,
   Pin,
   PinOff,
@@ -35,12 +36,14 @@ export function PinnedRowMenu({
   folders,
   actions,
   onRename,
+  onMoveToNewFolder,
 }: {
   row: PinnedRowView
   space: Space
   folders: readonly PinnedFolder[]
   actions: SpacesActions
   onRename: () => void
+  onMoveToNewFolder: () => void
 }) {
   const { pinned, tab, wandered } = row
   const currentUrl = tab?.url ?? ''
@@ -71,6 +74,10 @@ export function PinnedRowMenu({
       <DropdownMenuItem onClick={onRename}>
         <Pencil aria-hidden />
         Rename
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={onMoveToNewFolder}>
+        <FolderPlus aria-hidden />
+        Move to new folder
       </DropdownMenuItem>
       {folders.length > 0 ? (
         <DropdownMenuGroup>

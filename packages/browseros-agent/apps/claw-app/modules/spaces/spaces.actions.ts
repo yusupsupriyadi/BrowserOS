@@ -27,7 +27,12 @@ import {
   toggleFolder,
   unpin,
 } from './spaces.model'
-import { replacePinnedUrl } from './spaces.pinned'
+import {
+  folderLinks,
+  moveToNewFolder,
+  replacePinnedUrl,
+  setAllFolders,
+} from './spaces.pinned'
 import {
   linkPinnedTab,
   loadSpaces,
@@ -134,6 +139,29 @@ export function spacesActions(windowId: number) {
       if (pinnedId && typeof opened === 'number') {
         await linkPinnedTab(opened, pinnedId)
       }
+    },
+
+    setAllFolders: (spaceId: string, open: boolean) =>
+      updateSpaces((state) => setAllFolders(state, spaceId, open)),
+
+    async copyFolderLinks(
+      spaceId: string,
+      folderId: string,
+      format: 'plain' | 'markdown',
+    ) {
+      const text = folderLinks(await loadSpaces(), spaceId, folderId, format)
+      if (text) await navigator.clipboard.writeText(text)
+    },
+
+    /** Puts a pinned tab in a new folder; returns its id so it can be renamed. */
+    async moveToNewFolder(spaceId: string, pinnedId: string): Promise<string> {
+      let folderId = ''
+      await updateSpaces((state) => {
+        const made = moveToNewFolder(state, spaceId, pinnedId)
+        folderId = made.folderId
+        return made.state
+      })
+      return folderId
     },
 
     backToPinned: (tabId: number, url: string) =>

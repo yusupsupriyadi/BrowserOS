@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Folder,
+  FolderClosed,
   FolderOpen,
   FolderPlus,
   Pencil,
@@ -34,6 +35,7 @@ import {
 } from '@/modules/spaces/spaces.types'
 import type { PinnedRowView, SidebarView } from '@/modules/spaces/spaces.view'
 import { tabLabel } from '@/modules/spaces/spaces.view'
+import { FolderRowMenu } from './folder-row-menu'
 import { PinnedRowMenu } from './pinned-row-menu'
 import {
   CloseButton,
@@ -114,6 +116,11 @@ export function SpaceSection({
               folders={folders}
               actions={actions}
               onRename={() => setRenaming(pinned.id)}
+              onMoveToNewFolder={() =>
+                void actions
+                  .moveToNewFolder(space.id, pinned.id)
+                  .then((id) => setRenaming(id))
+              }
             />
             {typeof tab?.id === 'number' ? (
               <CloseButton
@@ -246,6 +253,24 @@ export function SpaceSection({
                   <FolderPlus aria-hidden />
                   New folder
                 </DropdownMenuItem>
+                {folders.length > 0 ? (
+                  <>
+                    <DropdownMenuItem
+                      onClick={() => void actions.setAllFolders(space.id, true)}
+                    >
+                      <FolderOpen aria-hidden />
+                      Expand all folders
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() =>
+                        void actions.setAllFolders(space.id, false)
+                      }
+                    >
+                      <FolderClosed aria-hidden />
+                      Collapse all folders
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
                 <DropdownMenuItem
                   onClick={() => void actions.setAllMuted(true)}
                 >
@@ -324,18 +349,13 @@ export function SpaceSection({
                   ) : undefined
                 }
                 actions={
-                  <SidebarRowMenu label={`More for the ${folder.name} folder`}>
-                    <DropdownMenuItem onClick={() => setRenaming(folder.id)}>
-                      <Pencil aria-hidden />
-                      Rename folder
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => void actions.unpin(space.id, folder.id)}
-                    >
-                      <Trash2 aria-hidden />
-                      Delete folder, keep its tabs
-                    </DropdownMenuItem>
-                  </SidebarRowMenu>
+                  <FolderRowMenu
+                    folder={folder}
+                    spaceId={space.id}
+                    empty={rows.length === 0}
+                    actions={actions}
+                    onRename={() => setRenaming(folder.id)}
+                  />
                 }
               />,
               ...(folder.open ? rows.map((row) => pinnedRow(row, true)) : []),
