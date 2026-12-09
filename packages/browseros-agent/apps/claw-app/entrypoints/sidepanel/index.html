@@ -13,7 +13,25 @@
       const resolved = resolveTheme(getStoredTheme())
       document.documentElement.classList.remove('light', 'dark')
       document.documentElement.classList.add(resolved)
+      // In GoatBrowser the sidebar sits in the window (host=strip) and leaves
+      // its background clear, so it takes the window's own colour: the
+      // space's tint, or the Windows backdrop.
+      if (new URLSearchParams(location.search).get('host') === 'strip') {
+        document.documentElement.classList.add('goat-strip')
+      }
     </script>
+    <style>
+      html.goat-strip,
+      html.goat-strip body,
+      html.goat-strip .bg-sidebar {
+        background: transparent;
+      }
+      /* One step darker than the app's muted text, as the window's own: it
+         keeps 4.5:1 on every space's tint. */
+      html.goat-strip:not(.dark) {
+        --muted-foreground: #57524a;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
