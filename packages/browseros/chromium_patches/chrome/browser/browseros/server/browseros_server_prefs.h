@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/browseros/server/browseros_server_prefs.h b/chrome/browser/browseros/server/browseros_server_prefs.h
 new file mode 100644
-index 0000000000000..4e88e044d184d
+index 0000000000000..c588a05af7579
 --- /dev/null
 +++ b/chrome/browser/browseros/server/browseros_server_prefs.h
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,51 @@
 +// Copyright 2024 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -17,8 +17,14 @@ index 0000000000000..4e88e044d184d
 +
 +namespace browseros_server {
 +
-+// Default ports for the baked server product.
-+#if BUILDFLAG(BROWSEROS_PRODUCT_BROWSERCLAW)
++// Default ports for the baked server product. GoatBrowser has its own so it can
++// run beside BrowserOS neo, whose proxy port (9010) agents are configured for.
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++inline constexpr int kDefaultCDPPort = 9120;
++inline constexpr int kDefaultProxyPort = 9020;
++inline constexpr int kDefaultProxyHttpsPort = 9021;
++inline constexpr int kDefaultServerPort = 9220;
++#elif BUILDFLAG(BROWSEROS_PRODUCT_BROWSERCLAW)
 +inline constexpr int kDefaultCDPPort = 9110;
 +inline constexpr int kDefaultProxyPort = 9010;
 +inline constexpr int kDefaultProxyHttpsPort = 9011;

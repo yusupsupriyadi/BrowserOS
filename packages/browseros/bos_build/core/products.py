@@ -14,6 +14,9 @@ from typing import Any, Dict, Optional, Tuple
 BROWSEROS_AGENT_EXTENSION_ID = "bflpfmnmnokmjhmgnolecpppdbdophmk"
 BROWSEROS_BUG_REPORTER_EXTENSION_ID = "adlpneommgkgeanpaekgoaolcpncohkf"
 BROWSERCLAW_EXTENSION_ID = "pjimfkbpehlcllblajnpfamdfjhhlgkc"
+# GoatBrowser signs its own build of claw-app with a key the owner keeps outside
+# the repo (GOATBROWSER_KEY), so the same app gets a different ID.
+GOATBROWSER_EXTENSION_ID = "bnmlkdgadhlnficokjebikdaaobpekpo"
 # Packaged to the CDN but neither bundled nor in the update feeds.
 BROWSEROS_CONTROLLER_EXTENSION_ID = "nlnihljpboknmfagkikhkdblbedophja"
 

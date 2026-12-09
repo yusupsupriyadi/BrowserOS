@@ -1,15 +1,16 @@
 diff --git a/chrome/browser/browseros/buildflags.gni b/chrome/browser/browseros/buildflags.gni
 new file mode 100644
-index 0000000000000..e9c2702ebc12a
+index 0000000000000..d4cededbc529a
 --- /dev/null
 +++ b/chrome/browser/browseros/buildflags.gni
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,49 @@
 +# Copyright 2024 The Chromium Authors
 +# Use of this source code is governed by a BSD-style license that can be
 +# found in the LICENSE file.
 +
 +declare_args() {
-+  # Product identity to ship this build as: "browseros" or "browserclaw".
++  # Product identity to ship this build as: "browseros", "browserclaw" or
++  # "goatbrowser". GoatBrowser is the fork's own app in the neo family.
 +  # Baked into the binary at build time so runtime switches and field trials
 +  # cannot change product identity for shipped artifacts.
 +  browseros_product = "browseros"
@@ -24,17 +25,30 @@ index 0000000000000..e9c2702ebc12a
 +  browseros_package_all_server_resources = true
 +}
 +
-+assert(browseros_product == "browseros" || browseros_product == "browserclaw",
-+       "browseros_product must be 'browseros' or 'browserclaw'")
++assert(browseros_product == "browseros" || browseros_product == "browserclaw" ||
++           browseros_product == "goatbrowser",
++       "browseros_product must be 'browseros', 'browserclaw' or 'goatbrowser'")
 +
++# GoatBrowser runs the neo stack (claw server, neo extension, onboarding), so
++# every BrowserClaw behaviour applies to it. Only identity code (install modes,
++# profile root, ports, update channels) checks browseros_product_goatbrowser.
++browseros_product_goatbrowser = browseros_product == "goatbrowser"
 +browseros_product_browseros = browseros_product == "browseros"
-+browseros_product_browserclaw = browseros_product == "browserclaw"
++browseros_product_browserclaw =
++    browseros_product == "browserclaw" || browseros_product_goatbrowser
++
++# A separately installed GoatBrowser must never turn into another product.
++assert(!browseros_product_goatbrowser ||
++           !browseros_allow_runtime_product_override,
++       "goatbrowser builds need browseros_allow_runtime_product_override=false")
 +
 +# macOS profile root: substituted into app-Info.plist's CrProductDirName by
 +# //chrome:chrome_app. Linux/Windows read the buildflags directly in
 +# chrome_paths_linux.cc / chromium_install_modes.h. Changing a value orphans
 +# every existing install's profile.
-+if (browseros_product_browserclaw) {
++if (browseros_product_goatbrowser) {
++  browseros_product_dir_name = "GoatBrowser"
++} else if (browseros_product_browserclaw) {
 +  browseros_product_dir_name = "BrowserClaw"
 +} else {
 +  browseros_product_dir_name = "BrowserOS"

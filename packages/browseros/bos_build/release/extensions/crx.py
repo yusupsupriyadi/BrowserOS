@@ -4,6 +4,7 @@ packager.py; command assembly and process execution are split so tests
 never need a real chrome."""
 
 import os
+import shutil
 import platform
 import subprocess
 import tempfile
@@ -78,7 +79,9 @@ def _protobuf_bytes_field(data: bytes, wanted: int) -> bytes:
 def _extension_id(raw_id: bytes) -> str:
     if len(raw_id) != 16:
         raise ValueError("CRX extension id must contain 16 bytes")
-    return "".join(chr(ord("a") + nibble) for byte in raw_id for nibble in divmod(byte, 16))
+    return "".join(
+        chr(ord("a") + nibble) for byte in raw_id for nibble in divmod(byte, 16)
+    )
 
 
 def read_crx_extension_id(data: bytes) -> str:
@@ -153,13 +156,21 @@ def find_chrome_binary(
 
 
 def pack_extension_command(
-    chrome_binary: str, dist_dir: Path, key_path: Path
+    chrome_binary: str,
+    dist_dir: Path,
+    key_path: Path,
+    user_data_dir: Optional[Path] = None,
 ) -> List[str]:
-    return [
+    command = [
         chrome_binary,
         f"--pack-extension={dist_dir.absolute()}",
         f"--pack-extension-key={key_path}",
     ]
+    if user_data_dir is not None:
+        # Without its own profile, Chrome hands the command to an instance
+        # already running on the default profile (the owner's browser).
+        command.append(f"--user-data-dir={user_data_dir}")
+    return command
 
 
 def _run(cmd: List[str]) -> subprocess.CompletedProcess:
@@ -190,8 +201,9 @@ def pack_crx(
         key_file.write(signing_key_contents)
         key_path = Path(key_file.name)
 
+    profile = Path(tempfile.mkdtemp(prefix="browseros-pack-profile-"))
     try:
-        result = run(pack_extension_command(chrome_binary, dist_dir, key_path))
+        result = run(pack_extension_command(chrome_binary, dist_dir, key_path, profile))
         if result.returncode != 0:
             raise RuntimeError(
                 f"chrome --pack-extension failed ({result.returncode}): {result.stderr}"
@@ -209,3 +221,4 @@ def pack_crx(
         return output_path
     finally:
         key_path.unlink(missing_ok=True)
+        shutil.rmtree(profile, ignore_errors=True)

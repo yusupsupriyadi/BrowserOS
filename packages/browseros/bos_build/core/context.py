@@ -137,7 +137,10 @@ class Context:
 
         if not self.artifact_only:
             versions_mod.validate_release_chromium_version(
-                self.root_dir, self.chromium_version, self.build_type
+                self.root_dir,
+                self.chromium_version,
+                self.build_type,
+                self.product.id,
             )
 
         if not self.browseros_build_offset:
@@ -346,10 +349,12 @@ class Context:
         if self.build_type != "debug":
             return self.product.required_extension_ids
 
-        from ..products import PRODUCTS
+        from ..products import PRODUCTS, RELEASED_PRODUCT_IDS
 
+        # Debug builds switch between the upstream products at runtime.
+        # GoatBrowser bakes its identity and is never a runtime target.
         required: Dict[str, str] = {}
-        for product in PRODUCTS.values():
+        for product in (PRODUCTS[product_id] for product_id in RELEASED_PRODUCT_IDS):
             for extension_id, name in product.required_extension_ids:
                 required.setdefault(extension_id, name)
         return tuple(required.items())

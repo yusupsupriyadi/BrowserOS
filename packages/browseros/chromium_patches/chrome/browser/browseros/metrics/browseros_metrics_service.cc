@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/browseros/metrics/browseros_metrics_service.cc b/chrome/browser/browseros/metrics/browseros_metrics_service.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..97180c8484b889a9eb8a77b832300cb8cf8b0543
+index 0000000000000000000000000000000000000000..2b1b582b310e4cffbafaf4432757b669cbc71872
 --- /dev/null
 +++ b/chrome/browser/browseros/metrics/browseros_metrics_service.cc
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,280 @@
 +// Copyright 2025 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -24,6 +24,7 @@ index 0000000000000000000000000000000000000000..97180c8484b889a9eb8a77b832300cb8
 +#include "base/system/sys_info.h"
 +#include "base/task/task_traits.h"
 +#include "base/task/thread_pool.h"
++#include "chrome/browser/browseros/buildflags.h"
 +#include "chrome/browser/browseros/metrics/browseros_installation_id.h"
 +#include "components/version_info/version_info.h"
 +#include "content/public/browser/browser_thread.h"
@@ -121,6 +122,11 @@ index 0000000000000000000000000000000000000000..97180c8484b889a9eb8a77b832300cb8
 +                                           base::DictValue properties) {
 +  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 +  if (shutdown_) {
++    return;
++  }
++  // GoatBrowser is a personal build of this fork: it reports nothing to the
++  // upstream BrowserOS analytics project the keys above belong to.
++  if (BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)) {
 +    return;
 +  }
 +  if (event_name.empty()) {

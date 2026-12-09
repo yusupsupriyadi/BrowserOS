@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/browseros/extensions/browseros_extension_loader.cc b/chrome/browser/browseros/extensions/browseros_extension_loader.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..c7fb41d2ca313acc489b49396a4116659ae3eb7e
+index 0000000000000000000000000000000000000000..d7b16fc6b84b8a1a62aa8dcf4818c72d05d34c51
 --- /dev/null
 +++ b/chrome/browser/browseros/extensions/browseros_extension_loader.cc
-@@ -0,0 +1,645 @@
+@@ -0,0 +1,642 @@
 +// Copyright 2024 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -64,10 +64,8 @@ index 0000000000000000000000000000000000000000..c7fb41d2ca313acc489b49396a411665
 +
 +BrowserOSExtensionLoader::BrowserOSExtensionLoader(Profile* profile)
 +    : profile_(profile),
-+      config_url_(
-+          base::FeatureList::IsEnabled(features::kBrowserOsAlphaFeatures)
-+              ? kBrowserOSAlphaConfigUrl
-+              : kBrowserOSConfigUrl),
++      config_url_(ExtensionConfigUrl(
++          base::FeatureList::IsEnabled(features::kBrowserOsAlphaFeatures))),
 +      primary_id_(IsBrowserClawProduct() ? kBrowserClawExtensionId
 +                                         : kAgentExtensionId),
 +      installer_(std::make_unique<BrowserOSExtensionInstaller>()),
@@ -405,9 +403,8 @@ index 0000000000000000000000000000000000000000..c7fb41d2ca313acc489b49396a411665
 +      base::DictValue retained;
 +      retained.Set(
 +          extensions::ExternalProviderImpl::kExternalUpdateUrl,
-+          base::FeatureList::IsEnabled(features::kBrowserOsAlphaFeatures)
-+              ? kBrowserOSAlphaUpdateUrl
-+              : kBrowserOSUpdateUrl);
++          ExtensionUpdateUrl(
++              base::FeatureList::IsEnabled(features::kBrowserOsAlphaFeatures)));
 +      prefs.Set(id, std::move(retained));
 +    }
 +  }

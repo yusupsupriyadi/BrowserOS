@@ -42,7 +42,8 @@ BROWSERCLAW_PRODUCT = ProductDescriptor.define(
 BROWSERCLAW_SERVER_BUNDLE = ServerBundle(
     id="browserclaw-server",
     name="BrowserOS Claw Server",
-    product_ids=("browserclaw",),
+    # GoatBrowser ships the same server as a member of the neo family.
+    product_ids=("browserclaw", "goatbrowser"),
     chromium_output_root="BrowserClawServer",
     local_resources_root=Path("resources/binaries/browseros_claw_server_rust"),
     chromium_resources_root=Path("chrome/browser/browseros/claw_server/resources"),

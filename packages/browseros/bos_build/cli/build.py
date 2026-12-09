@@ -78,7 +78,7 @@ def main(
         None,
         "--product",
         "-p",
-        help="Product to build (browseros, browserclaw)",
+        help="Product to build (browseros, browserclaw, goatbrowser)",
     ),
     modules: Optional[str] = typer.Option(
         None,
@@ -367,7 +367,9 @@ def main(
             "extra_gn_args": extra_gn_args,
         }
         try:
-            patch_header = _patch_source_header(patch_root, build_type or "debug")
+            patch_header = _patch_source_header(
+                patch_root, build_type or "debug", product
+            )
             pipeline = resolve_pipeline(
                 cli_args, execution_order=EXECUTION_ORDER, quiet=show_plan
             )
@@ -570,14 +572,16 @@ class _PlanProjection:
     build_runs: Callable[[], List[Tuple[Context, List[str]]]] = _display_only_runs
 
 
-def _patch_source_header(patch_root: Optional[Path], build_type: str) -> List[str]:
+def _patch_source_header(
+    patch_root: Optional[Path], build_type: str, product: Optional[str] = None
+) -> List[str]:
     """Validate selected patch inputs without requiring a Chromium checkout."""
     root = (patch_root or get_package_root()).expanduser().resolve()
     if root != get_package_root().resolve():
         version, _ = load_external_patch_version(root)
     else:
         version, _ = load_chromium_version(root)
-    validate_release_chromium_version(get_package_root(), version, build_type)
+    validate_release_chromium_version(get_package_root(), version, build_type, product)
     if patch_root is None:
         return []
     return [f"Chromium patch root: {root}", f"Chromium version: {version}"]
@@ -670,7 +674,9 @@ def _resolve_preset(
                 switches, skip=tuple(dict.fromkeys((*switches.skip, *cli_skip)))
             )
         switches = switches.resolved()
-        patch_header = _patch_source_header(patch_root, switches.build_type)
+        patch_header = _patch_source_header(
+            patch_root, switches.build_type, switches.product
+        )
         if prepared_resources is not None and switches.resource_mode != "source":
             raise ValueError("--prepared-resources requires source mode")
         if source_sha is not None and switches.resource_mode != "source":

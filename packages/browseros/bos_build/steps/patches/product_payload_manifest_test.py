@@ -83,7 +83,7 @@ class ProductPayloadManifestPatchTest(unittest.TestCase):
     def test_gn_sources_follow_product_matrix(self) -> None:
         build = _patched_source("chrome/browser/browseros/bundled_extensions/BUILD.gn")
         assignment = re.search(
-            r"_bundled_extensions_sources = \[(?P<body>.*?)\n\]",
+            r"_bundled_extensions_sources = \[(?P<body>.*?)\]",
             build,
             re.DOTALL,
         )
@@ -94,32 +94,42 @@ class ProductPayloadManifestPatchTest(unittest.TestCase):
         agent = "bflpfmnmnokmjhmgnolecpppdbdophmk.crx"
         bug_reporter = "adlpneommgkgeanpaekgoaolcpncohkf.crx"
         browserclaw = "pjimfkbpehlcllblajnpfamdfjhhlgkc.crx"
+        goatbrowser = "bnmlkdgadhlnficokjebikdaaobpekpo.crx"
         base_sources = _source_literals(assignment.group("body"))
+        upstream_sources = _conditional_sources(build, "_bundles_upstream_extensions")
         browseros_sources = _conditional_sources(
             build,
             "browseros_allow_runtime_product_override || browseros_product_browseros",
         )
-        browserclaw_sources = _conditional_sources(
-            build,
-            "browseros_allow_runtime_product_override || browseros_product_browserclaw",
-        )
+        browserclaw_sources = _conditional_sources(build, "_bundles_neo_app")
+        goatbrowser_sources = _conditional_sources(build, "browseros_product_goatbrowser")
 
         self.assertIn('import("//chrome/browser/browseros/buildflags.gni")', build)
-        self.assertEqual(base_sources, {manifest, bug_reporter})
+        self.assertEqual(base_sources, {manifest})
+        self.assertEqual(upstream_sources, {bug_reporter})
         self.assertEqual(browseros_sources, {agent})
         self.assertEqual(browserclaw_sources, {browserclaw})
+        self.assertEqual(goatbrowser_sources, {goatbrowser})
+        # GoatBrowser also sets browseros_product_browserclaw, so neo's app and
+        # the upstream bug reporter must be gated off for it explicitly.
+        self.assertIn(
+            "_bundles_upstream_extensions = !browseros_product_goatbrowser", build
+        )
+        self.assertRegex(
+            build,
+            r"_bundles_neo_app =\s+_bundles_upstream_extensions && "
+            r"\(browseros_allow_runtime_product_override \|\|\s+"
+            r"browseros_product_browserclaw\)",
+        )
         self.assertEqual(
-            base_sources | browseros_sources,
+            base_sources | upstream_sources | browseros_sources,
             {manifest, agent, bug_reporter},
         )
         self.assertEqual(
-            base_sources | browserclaw_sources,
+            base_sources | upstream_sources | browserclaw_sources,
             {manifest, browserclaw, bug_reporter},
         )
-        self.assertEqual(
-            base_sources | browseros_sources | browserclaw_sources,
-            {manifest, agent, browserclaw, bug_reporter},
-        )
+        self.assertEqual(base_sources | goatbrowser_sources, {manifest, goatbrowser})
 
 
 if __name__ == "__main__":

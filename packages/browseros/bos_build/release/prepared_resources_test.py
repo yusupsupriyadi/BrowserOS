@@ -12,6 +12,7 @@ from pathlib import Path
 from bos_build.core.products import (
     BROWSEROS_AGENT_EXTENSION_ID,
     BROWSEROS_BUG_REPORTER_EXTENSION_ID,
+    GOATBROWSER_EXTENSION_ID,
 )
 from bos_build.release.prepared_resources import (
     PreparationRequest,
@@ -69,7 +70,8 @@ def _onboarding_zip(path: Path, version: str = "0.0.12") -> None:
 
 
 class FakeOperations:
-    def __init__(self) -> None:
+    def __init__(self, product_extension_id: str = BROWSEROS_AGENT_EXTENSION_ID) -> None:
+        self.product_extension_id = product_extension_id
         self.extension_builds = []
         self.manifest_fetches = 0
         self.downloads = []
@@ -77,7 +79,7 @@ class FakeOperations:
 
     def build_product_extension(self, request, destination) -> None:
         self.extension_builds.append((request.product, destination))
-        destination.write_bytes(_crx(BROWSEROS_AGENT_EXTENSION_ID, b"agent"))
+        destination.write_bytes(_crx(self.product_extension_id, b"agent"))
 
     def fetch_manifest(self, url: str) -> str:
         self.manifest_fetches += 1
@@ -138,6 +140,32 @@ class PreparedResourcesTest(unittest.TestCase):
             manifest.files["bug_reporter_crx"].version,
             "54.0.0.0",
         )
+
+    def test_goatbrowser_bundles_no_bug_reporter_and_never_fetches_the_feed(self) -> None:
+        request = PreparationRequest(
+            product="goatbrowser",
+            parent_sha=PARENT_SHA,
+            source_sha=SOURCE_SHA,
+            browser_version="0.31.0",
+            component_versions={
+                "claw-server-rust": "0.0.104",
+                "browserclaw": "0.2.70.0",
+                "claw-onboard": "0.0.12",
+            },
+            output_dir=self.root / "goat",
+            manifest_url="https://cdn.browseros.com/extensions/bundled-manifest.xml",
+        )
+        operations = FakeOperations(GOATBROWSER_EXTENSION_ID)
+
+        manifest = prepare_common_resources(request, operations)
+
+        self.assertEqual(operations.manifest_fetches, 0)
+        self.assertEqual(operations.downloads, [])
+        self.assertEqual(set(manifest.files), {"product_crx", "onboarding"})
+        self.assertEqual(
+            manifest.files["product_crx"].extension_id, GOATBROWSER_EXTENSION_ID
+        )
+        self.assertEqual(validate_prepared_resources(request.output_dir, request), manifest)
 
     def test_valid_reuse_performs_no_build_network_or_signing(self) -> None:
         first = FakeOperations()

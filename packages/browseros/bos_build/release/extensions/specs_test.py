@@ -8,6 +8,7 @@ from ...core.products import (
     BROWSEROS_BUG_REPORTER_EXTENSION_ID,
     BROWSEROS_CONTROLLER_EXTENSION_ID,
     BROWSERCLAW_EXTENSION_ID,
+    GOATBROWSER_EXTENSION_ID,
 )
 from ...lib.paths import get_package_root
 from ..feeds.spec import EXTENSIONS as FEED_EXTENSIONS
@@ -24,15 +25,29 @@ PRODUCT_IDS = {
     BROWSEROS_BUG_REPORTER_EXTENSION_ID,
     BROWSEROS_CONTROLLER_EXTENSION_ID,
     BROWSERCLAW_EXTENSION_ID,
+    GOATBROWSER_EXTENSION_ID,
 }
 
 
 class SpecTableTest(unittest.TestCase):
-    def test_table_holds_exactly_the_four_extensions(self):
+    def test_table_holds_exactly_the_five_extensions(self):
         self.assertEqual(
             {spec.name for spec in EXTENSION_SPECS},
-            {"agent", "controller", "bugreporter", "browserclaw"},
+            {"agent", "controller", "bugreporter", "browserclaw", "goatbrowser"},
         )
+
+    def test_goatbrowser_builds_claw_app_without_upstream_keys(self):
+        goat = spec_by_name("goatbrowser")
+        claw = spec_by_name("browserclaw")
+        self.assertEqual(goat.build, claw.build)
+        self.assertEqual(goat.dist_path, claw.dist_path)
+        self.assertEqual(goat.extension_id, GOATBROWSER_EXTENSION_ID)
+        self.assertEqual(goat.signing_key_env, "GOATBROWSER_KEY")
+        self.assertNotIn("VITE_CLAW_POSTHOG_KEY", goat.env)
+        self.assertEqual(goat.required_env, ())
+        # Same claw-app package, so the same release version.
+        self.assertEqual(goat.component_id, "browserclaw")
+        self.assertEqual(claw.component_id, "browserclaw")
 
     def test_names_ids_and_signing_envs_are_unique(self):
         names = [spec.name for spec in EXTENSION_SPECS]
@@ -135,7 +150,11 @@ class SpecTableTest(unittest.TestCase):
             spec_by_name("nope")
 
     def test_select_specs_all_and_single(self):
-        self.assertEqual(select_specs(None), EXTENSION_SPECS)
+        released = tuple(spec for spec in EXTENSION_SPECS if spec.released)
+        self.assertEqual(select_specs(None), released)
+        # GoatBrowser's build is local only; naming it still selects it.
+        self.assertNotIn("goatbrowser", [spec.name for spec in released])
+        self.assertEqual(select_specs("goatbrowser"), (spec_by_name("goatbrowser"),))
         self.assertEqual(select_specs("agent"), (spec_by_name("agent"),))
         with self.assertRaises(ValueError):
             select_specs("agent-v2")

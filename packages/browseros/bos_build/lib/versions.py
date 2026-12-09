@@ -13,7 +13,7 @@ Version inputs live in the repo:
 
 from pathlib import Path
 import re
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 from .utils import join_paths
 
@@ -37,11 +37,19 @@ def load_chromium_version(root_dir: Path) -> Tuple[str, Dict[str, str]]:
     return "", version_dict
 
 
+# Products this fork builds from its own public patch package by design. The
+# floor protects upstream products from shipping an older public package; a
+# fork product has no newer package to fall back to.
+PUBLIC_PATCH_PRODUCTS = frozenset({"goatbrowser"})
+
+
 def validate_release_chromium_version(
-    root_dir: Path, version: str, build_type: str
+    root_dir: Path, version: str, build_type: str, product_id: Optional[str] = None
 ) -> None:
     """Enforce the build package's optional source floor for release artifacts."""
     if build_type != "release":
+        return
+    if product_id in PUBLIC_PATCH_PRODUCTS:
         return
     policy = root_dir / "bos_build/config/BROWSEROS_RELEASE_MIN_CHROMIUM_VERSION"
     if not policy.exists():

@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/win/winsparkle_glue.cc b/chrome/browser/win/winsparkle_glue.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..f86e22cf3df9d1aa48c25b7366c8b5d7162eef6b
+index 0000000000000000000000000000000000000000..685b1ddc7c9fac67c61f6156f77857cc1db8be01
 --- /dev/null
 +++ b/chrome/browser/win/winsparkle_glue.cc
-@@ -0,0 +1,377 @@
+@@ -0,0 +1,385 @@
 +// Copyright 2024 BrowserOS Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -32,6 +32,7 @@ index 0000000000000000000000000000000000000000..f86e22cf3df9d1aa48c25b7366c8b5d7
 +#include "base/time/time.h"
 +#include "base/version_info/version_info.h"
 +#include "build/build_config.h"
++#include "chrome/browser/browseros/buildflags.h"
 +#include "chrome/browser/browseros/core/browseros_product.h"
 +#include "chrome/installer/util/util_constants.h"
 +#include "content/public/browser/browser_thread.h"
@@ -270,6 +271,13 @@ index 0000000000000000000000000000000000000000..f86e22cf3df9d1aa48c25b7366c8b5d7
 +  auto* command_line = base::CommandLine::ForCurrentProcess();
 +  if (command_line && command_line->HasSwitch("disable-updates")) {
 +    VLOG(1) << "WinSparkle: updates disabled via command line";
++    return false;
++  }
++
++  // GoatBrowser is built locally from this fork. The appcasts above publish
++  // BrowserOS neo builds, which would install over it.
++  if (BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)) {
++    VLOG(1) << "WinSparkle: GoatBrowser does not take BrowserOS updates";
 +    return false;
 +  }
 +

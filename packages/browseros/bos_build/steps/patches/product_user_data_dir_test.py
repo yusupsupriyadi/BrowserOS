@@ -58,17 +58,33 @@ def _patched_install_modes() -> str:
         return destination.read_text()
 
 
-def _product_identity_branches(source: str) -> tuple[str, str]:
-    """Return the BrowserClaw and BrowserOS compile-time identity branches."""
+def _all_identity_branches(source: str) -> tuple[str, str, str]:
+    """Return the GoatBrowser, BrowserClaw and BrowserOS identity branches.
+
+    GoatBrowser also sets BROWSEROS_PRODUCT_BROWSERCLAW, so its branch must
+    come first for the BrowserClaw branch to stay neo's own.
+    """
     match = re.search(
-        r"#if BUILDFLAG\(BROWSEROS_PRODUCT_BROWSERCLAW\)\n"
+        r"#if BUILDFLAG\(BROWSEROS_PRODUCT_GOATBROWSER\)\n"
+        r"(?P<goatbrowser>.*?)\n"
+        r"#elif BUILDFLAG\(BROWSEROS_PRODUCT_BROWSERCLAW\)\n"
         r"(?P<browserclaw>.*?)\n#else\n(?P<browseros>.*?)\n#endif",
         source,
         re.DOTALL,
     )
     if match is None:
-        raise AssertionError("missing BrowserClaw install identity buildflag branch")
-    return match.group("browserclaw"), match.group("browseros")
+        raise AssertionError("missing product install identity buildflag branches")
+    return (
+        match.group("goatbrowser"),
+        match.group("browserclaw"),
+        match.group("browseros"),
+    )
+
+
+def _product_identity_branches(source: str) -> tuple[str, str]:
+    """Return the BrowserClaw and BrowserOS compile-time identity branches."""
+    _, browserclaw, browseros = _all_identity_branches(source)
+    return browserclaw, browseros
 
 
 def _field_initializer(source: str, field: str) -> str:
@@ -120,7 +136,9 @@ class ProductUserDataDirPatchTest(unittest.TestCase):
         self.assertRegex(
             buildflags,
             re.compile(
-                r'\+if \(browseros_product_browserclaw\) \{\n'
+                r'\+if \(browseros_product_goatbrowser\) \{\n'
+                r'\+  browseros_product_dir_name = "GoatBrowser"\n'
+                r'\+\} else if \(browseros_product_browserclaw\) \{\n'
                 r'\+  browseros_product_dir_name = "BrowserClaw"\n'
                 r'\+\} else \{\n'
                 r'\+  browseros_product_dir_name = "BrowserOS"\n'
@@ -146,9 +164,18 @@ class ProductUserDataDirPatchTest(unittest.TestCase):
         install_modes = _patched_install_modes()
         browserclaw, browseros = _product_identity_branches(install_modes)
 
+        goatbrowser, _, _ = _all_identity_branches(install_modes)
         self.assertEqual(
-            install_modes.count("#if BUILDFLAG(BROWSEROS_PRODUCT_BROWSERCLAW)"),
+            install_modes.count("#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)"),
             1,
+        )
+        self.assertEqual(
+            install_modes.count("#elif BUILDFLAG(BROWSEROS_PRODUCT_BROWSERCLAW)"),
+            1,
+        )
+        self.assertIn(
+            'inline constexpr wchar_t kProductPathName[] = L"GoatBrowser";',
+            goatbrowser,
         )
         self.assertIn(
             'inline constexpr wchar_t kProductPathName[] = L"BrowserClaw";',
@@ -220,6 +247,22 @@ class ProductUserDataDirPatchTest(unittest.TestCase):
         self.assertIn('L"924012147-"', browserclaw)
         self.assertIn('L"924012148-"', browseros)
 
+        goatbrowser, _, _ = _all_identity_branches(install_modes)
+        expected_goat = {
+            "base_app_name": 'L"GoatBrowser"',
+            "base_app_id": 'L"GoatBrowser"',
+            "browser_prog_id_prefix": 'L"GoatHTML"',
+            "browser_prog_id_description": 'L"GoatBrowser HTML Document"',
+            "direct_launch_url_scheme": '"goatbrowser"',
+            "pdf_prog_id_prefix": 'L"GoatPDF"',
+            "pdf_prog_id_description": 'L"GoatBrowser PDF Document"',
+            "active_setup_guid": 'L"{C4FFD9EE-4228-42D1-A3FF-F28466045143}"',
+        }
+        for field, value in expected_goat.items():
+            with self.subTest(field=field, product="goatbrowser"):
+                self.assertEqual(_field_initializer(goatbrowser, field), value)
+        self.assertIn('L"924012149-"', goatbrowser)
+
         for field in (
             "base_app_name",
             "base_app_id",
@@ -253,6 +296,15 @@ class ProductUserDataDirPatchTest(unittest.TestCase):
         }
 
         self.assertTrue(browserclaw_guids.isdisjoint(browseros_guids))
+        goatbrowser, _, _ = _all_identity_branches(install_modes)
+        goatbrowser_guids = {
+            _guid(_field_initializer(goatbrowser, field)) for field in guid_fields
+        }
+        # GoatBrowser installs beside both; sharing any registration would let
+        # one install overwrite or remove another's.
+        self.assertTrue(goatbrowser_guids.isdisjoint(browserclaw_guids))
+        self.assertTrue(goatbrowser_guids.isdisjoint(browseros_guids))
+        self.assertEqual(len(goatbrowser_guids), len(guid_fields))
         expected_clsids = {
             "toast_activator_clsid": (
                 "D0A19C03-EE25-463B-B38F-08516D2B1A79",

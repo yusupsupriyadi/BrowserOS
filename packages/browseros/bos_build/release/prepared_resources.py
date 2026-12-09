@@ -267,7 +267,11 @@ def validate_prepared_resources(
             raise ValueError(f"Prepared-resource {field} does not match")
     if dict(manifest.component_versions) != dict(expected.component_versions):
         raise ValueError("Prepared-resource component versions do not match")
-    required_roles = {"product_crx", "bug_reporter_crx", "onboarding"}
+    source = source_resources_for_product(expected.product)
+    bundles_bug_reporter = "bugreporter" in source.external_extension_names
+    required_roles = {"product_crx", "onboarding"}
+    if bundles_bug_reporter:
+        required_roles.add("bug_reporter_crx")
     if set(manifest.files) != required_roles:
         raise ValueError("Prepared-resource managed file set is incomplete")
 
@@ -289,7 +293,6 @@ def validate_prepared_resources(
             if actual_id != prepared_file.extension_id:
                 raise ValueError(f"Prepared-resource extension identity mismatch: {role}")
 
-    source = source_resources_for_product(expected.product)
     product_spec = spec_by_name(source.extension_name)
     product_file = manifest.files["product_crx"]
     if (
@@ -298,9 +301,10 @@ def validate_prepared_resources(
         != expected.component_versions[source.extension_component]
     ):
         raise ValueError("Prepared product extension identity does not match")
-    bug_reporter = manifest.files["bug_reporter_crx"]
-    if bug_reporter.extension_id != BROWSEROS_BUG_REPORTER_EXTENSION_ID:
-        raise ValueError("Prepared bug reporter identity does not match")
+    if bundles_bug_reporter:
+        bug_reporter = manifest.files["bug_reporter_crx"]
+        if bug_reporter.extension_id != BROWSEROS_BUG_REPORTER_EXTENSION_ID:
+            raise ValueError("Prepared bug reporter identity does not match")
     onboarding = manifest.files["onboarding"]
     _validate_onboarding_archive(
         root / onboarding.path,
@@ -354,14 +358,24 @@ def prepare_common_resources(
         if read_crx_extension_id(product_crx.read_bytes()) != product_spec.extension_id:
             raise ValueError("Built product CRX identity does not match its product")
 
-        manifest_xml = operations.fetch_manifest(request.manifest_url)
-        bug_version, bug_url = _resolve_manifest_extension(
-            manifest_xml, BROWSEROS_BUG_REPORTER_EXTENSION_ID
-        )
-        bug_crx = extension_dir / f"{BROWSEROS_BUG_REPORTER_EXTENSION_ID}.crx"
-        bug_crx.write_bytes(operations.download(bug_url))
-        if read_crx_extension_id(bug_crx.read_bytes()) != BROWSEROS_BUG_REPORTER_EXTENSION_ID:
-            raise ValueError("Downloaded bug reporter CRX identity does not match")
+        bug_reporter_files = {}
+        # The bug reporter is a published upstream CRX; products that bundle
+        # none (GoatBrowser) never contact the upstream extension feed.
+        if "bugreporter" in source.external_extension_names:
+            manifest_xml = operations.fetch_manifest(request.manifest_url)
+            bug_version, bug_url = _resolve_manifest_extension(
+                manifest_xml, BROWSEROS_BUG_REPORTER_EXTENSION_ID
+            )
+            bug_crx = extension_dir / f"{BROWSEROS_BUG_REPORTER_EXTENSION_ID}.crx"
+            bug_crx.write_bytes(operations.download(bug_url))
+            if read_crx_extension_id(bug_crx.read_bytes()) != BROWSEROS_BUG_REPORTER_EXTENSION_ID:
+                raise ValueError("Downloaded bug reporter CRX identity does not match")
+            bug_reporter_files["bug_reporter_crx"] = _prepared_file(
+                staging,
+                bug_crx,
+                bug_version,
+                BROWSEROS_BUG_REPORTER_EXTENSION_ID,
+            )
 
         onboarding_dir = staging / "onboarding"
         onboarding_dir.mkdir()
@@ -384,12 +398,7 @@ def prepare_common_resources(
                     product_version,
                     product_spec.extension_id,
                 ),
-                "bug_reporter_crx": _prepared_file(
-                    staging,
-                    bug_crx,
-                    bug_version,
-                    BROWSEROS_BUG_REPORTER_EXTENSION_ID,
-                ),
+                **bug_reporter_files,
                 "onboarding": _prepared_file(
                     staging,
                     onboarding,

@@ -458,7 +458,13 @@ class CopyResourcesTest(unittest.TestCase):
         self.assertTrue(server_ops)
         for op in server_ops:
             with self.subTest(name=op["name"]):
-                self.assertIn(op["product"], ("browseros", "browserclaw"))
+                products = op["product"]
+                if isinstance(products, str):
+                    products = [products]
+                self.assertTrue(products)
+                self.assertLessEqual(
+                    set(products), {"browseros", "browserclaw", "goatbrowser"}
+                )
                 self.assertTrue(op["managed"])
                 self.assertTrue(op["required"])
 

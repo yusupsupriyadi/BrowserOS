@@ -1,5 +1,5 @@
 diff --git a/chrome/install_static/chromium_install_modes.h b/chrome/install_static/chromium_install_modes.h
-index a6d969df56d13d94eaa968934f909d6fd23b5f2f..56bf2a72ca207aefee13cbdf984ee7fbe7d3afcc 100644
+index a6d969df56d13d94eaa968934f909d6fd23b5f2f..14d07e18c36b18f7eede83e5f92a944b661531c5 100644
 --- a/chrome/install_static/chromium_install_modes.h
 +++ b/chrome/install_static/chromium_install_modes.h
 @@ -10,6 +10,7 @@
@@ -10,7 +10,7 @@ index a6d969df56d13d94eaa968934f909d6fd23b5f2f..56bf2a72ca207aefee13cbdf984ee7fb
  #include "chrome/common/chrome_icon_resources_win.h"
  #include "chrome/install_static/install_constants.h"
  
-@@ -19,9 +20,83 @@ namespace install_static {
+@@ -19,9 +20,113 @@ namespace install_static {
  // and user data directory paths. May be empty if no such dir is to be used.
  inline constexpr wchar_t kCompanyPathName[] = L"";
  
@@ -36,7 +36,37 @@ index a6d969df56d13d94eaa968934f909d6fd23b5f2f..56bf2a72ca207aefee13cbdf984ee7fb
 -inline constexpr wchar_t kProductPathName[] = L"Chromium";
 +// and user data directory paths. Per-product so BrowserOS and BrowserClaw get
 +// disjoint user-data roots (and singletons) under %LOCALAPPDATA%.
-+#if BUILDFLAG(BROWSEROS_PRODUCT_BROWSERCLAW)
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++// GoatBrowser installs beside BrowserOS neo, so every registration below is its
++// own: a shared value would let one install overwrite or uninstall the other's.
++inline constexpr wchar_t kProductPathName[] = L"GoatBrowser";
++inline constexpr ProductInstallIdentity kProductInstallIdentity = {
++    .base_app_name = L"GoatBrowser",
++    .base_app_id = L"GoatBrowser",
++    .browser_prog_id_prefix = L"GoatHTML",
++    .browser_prog_id_description = L"GoatBrowser HTML Document",
++    .direct_launch_url_scheme = "goatbrowser",
++    .pdf_prog_id_prefix = L"GoatPDF",
++    .pdf_prog_id_description = L"GoatBrowser PDF Document",
++    .active_setup_guid = L"{C4FFD9EE-4228-42D1-A3FF-F28466045143}",
++    .toast_activator_clsid = {0xF39DA892,
++                              0xA0F8,
++                              0x45F0,
++                              {0x9A, 0x2E, 0xA9, 0x05, 0x8E, 0x78, 0x12, 0xBC}},
++    .elevator_clsid = {0xFF206975,
++                       0x1C09,
++                       0x4F28,
++                       {0x8C, 0xCE, 0x47, 0x7F, 0xF3, 0x82, 0xC5, 0x4D}},
++    .tracing_service_clsid = {0xAEE2EA7A,
++                              0xEC6A,
++                              0x4F10,
++                              {0xBB, 0x45, 0x23, 0xEA, 0xE6, 0x28, 0xA2, 0x09}},
++    .sandbox_sid_prefix =
++        L"S-1-15-2-3251537155-1984446955-2931258699-841473695-"
++        L"1938553385-"
++        L"924012149-",
++};
++#elif BUILDFLAG(BROWSEROS_PRODUCT_BROWSERCLAW)
 +inline constexpr wchar_t kProductPathName[] = L"BrowserClaw";
 +inline constexpr ProductInstallIdentity kProductInstallIdentity = {
 +    .base_app_name = L"BrowserOS neo",
@@ -96,7 +126,7 @@ index a6d969df56d13d94eaa968934f909d6fd23b5f2f..56bf2a72ca207aefee13cbdf984ee7fb
  
  // The brand-specific safe browsing client name.
  inline constexpr char kSafeBrowsingName[] = "chromium";
-@@ -52,42 +127,29 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
+@@ -52,42 +157,29 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
          .install_suffix =
              L"",  // Empty install_suffix for the primary install mode.
          .logo_suffix = L"",  // No logo suffix for the primary install mode.
@@ -155,7 +185,7 @@ index a6d969df56d13d94eaa968934f909d6fd23b5f2f..56bf2a72ca207aefee13cbdf984ee7fb
          .tracing_service_iid = {0xe0b03e2d,
                                  0x7682,
                                  0x4d83,
-@@ -108,10 +170,7 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
+@@ -108,10 +200,7 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
              icon_resources::kHtmlDocIndex,  // HTML doc icon resource index.
          .pdf_doc_icon_resource_index =
              icon_resources::kPDFDocIndex,  // PDF doc icon resource index.

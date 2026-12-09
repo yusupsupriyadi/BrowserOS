@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/browseros/core/browseros_prefs.cc b/chrome/browser/browseros/core/browseros_prefs.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..124b82ba59d3d59e45be075d75f8c4dde7676c1d
+index 0000000000000000000000000000000000000000..b86d60643212d4adb09c629a521e99621c63db69
 --- /dev/null
 +++ b/chrome/browser/browseros/core/browseros_prefs.cc
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,165 @@
 +// Copyright 2025 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -11,6 +11,7 @@ index 0000000000000000000000000000000000000000..124b82ba59d3d59e45be075d75f8c4dd
 +#include "chrome/browser/browseros/core/browseros_prefs.h"
 +
 +#include "build/build_config.h"
++#include "chrome/browser/browseros/buildflags.h"
 +#include "chrome/browser/browseros/core/browseros_constants.h"
 +#include "chrome/browser/browseros/core/browseros_product.h"
 +#include "chrome/browser/ui/actions/chrome_action_id.h"
@@ -122,8 +123,12 @@ index 0000000000000000000000000000000000000000..124b82ba59d3d59e45be075d75f8c4dd
 +  const PrefService::Preference* user_color_pref =
 +      pref_service->FindPreference(::prefs::kUserColor);
 +  if (user_color_pref && user_color_pref->IsDefaultValue()) {
-+    pref_service->SetInteger(::prefs::kUserColor,
-+                             static_cast<int>(SkColorSetRGB(136, 136, 136)));
++    // GoatBrowser seeds its moss primary (#3F6B3A); the neutral variant keeps
++    // the frame stone-grey with moss reserved for accents, as in its design.
++    const SkColor seed = BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++                             ? SkColorSetRGB(0x3F, 0x6B, 0x3A)
++                             : SkColorSetRGB(136, 136, 136);
++    pref_service->SetInteger(::prefs::kUserColor, static_cast<int>(seed));
 +    pref_service->SetString(::prefs::kCurrentThemeID, "user_color_theme_id");
 +    pref_service->SetInteger(
 +        ::prefs::kBrowserColorVariant,

@@ -156,9 +156,28 @@ class DefineBehaviorTest(unittest.TestCase):
 
 
 class RegistryTest(unittest.TestCase):
-    def test_registry_has_both_products_and_default(self):
-        self.assertEqual(set(PRODUCTS), {"browseros", "browserclaw"})
+    def test_registry_has_every_product_and_default(self):
+        self.assertEqual(set(PRODUCTS), {"browseros", "browserclaw", "goatbrowser"})
         self.assertEqual(DEFAULT_PRODUCT_ID, "browseros")
+
+    def test_goatbrowser_installs_beside_browserclaw(self):
+        goat = PRODUCTS["goatbrowser"]
+        claw = PRODUCTS["browserclaw"]
+        self.assertEqual(goat.gn_product, "goatbrowser")
+        self.assertEqual(goat.display_name, "GoatBrowser")
+        self.assertEqual(goat.server_bundle_ids, ("browserclaw-server",))
+        self.assertEqual(
+            goat.required_extension_ids,
+            (("bnmlkdgadhlnficokjebikdaaobpekpo", "GoatBrowser app"),),
+        )
+        # Every Windows registration differs, or one install would replace the other.
+        self.assertNotEqual(
+            goat.windows.installer_app_id, claw.windows.installer_app_id
+        )
+        self.assertNotEqual(
+            goat.windows.app_user_model_id, claw.windows.app_user_model_id
+        )
+        self.assertNotEqual(goat.mac.bundle_id, claw.mac.bundle_id)
 
     def test_unknown_product_raises(self):
         with self.assertRaisesRegex(ValueError, "Unknown build.product"):

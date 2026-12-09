@@ -112,6 +112,60 @@ copy_operations:
     type: "directory"
     product: "browserclaw"
 
+  - name: "GoatBrowser Product Logo Icons"
+    source: "resources/goatbrowser/icons/*.png"
+    destination: "chrome/app/theme/chromium/"
+    type: "files"
+    product: "goatbrowser"
+
+  - name: "GoatBrowser Product Logo AI Files"
+    source: "resources/goatbrowser/icons/*.ai"
+    destination: "chrome/app/theme/chromium/"
+    type: "files"
+    product: "goatbrowser"
+
+  - name: "GoatBrowser Product Logo SVG Files"
+    source: "resources/goatbrowser/icons/*.svg"
+    destination: "chrome/app/theme/chromium/"
+    type: "files"
+    product: "goatbrowser"
+
+  - name: "GoatBrowser ChromeOS Icons"
+    source: "resources/goatbrowser/icons/chromeos"
+    destination: "chrome/app/theme/chromium/chromeos"
+    type: "directory"
+    product: "goatbrowser"
+
+  - name: "GoatBrowser Linux Icons"
+    source: "resources/goatbrowser/icons/linux"
+    destination: "chrome/app/theme/chromium/linux"
+    type: "directory"
+    product: "goatbrowser"
+
+  - name: "GoatBrowser Mac Icons"
+    source: "resources/goatbrowser/icons/mac"
+    destination: "chrome/app/theme/chromium/mac"
+    type: "directory"
+    product: "goatbrowser"
+
+  - name: "GoatBrowser Windows Icons"
+    source: "resources/goatbrowser/icons/win"
+    destination: "chrome/app/theme/chromium/win"
+    type: "directory"
+    product: "goatbrowser"
+
+  - name: "GoatBrowser DPI 100% Icons"
+    source: "resources/goatbrowser/icons/default_100_percent"
+    destination: "chrome/app/theme/default_100_percent/chromium"
+    type: "directory"
+    product: "goatbrowser"
+
+  - name: "GoatBrowser DPI 200% Icons"
+    source: "resources/goatbrowser/icons/default_200_percent"
+    destination: "chrome/app/theme/default_200_percent/chromium"
+    type: "directory"
+    product: "goatbrowser"
+
   - name: "BrowserOS Server Resources - macOS ARM64"
     source: "resources/binaries/browseros_server/darwin-arm64/resources"
     destination: "chrome/browser/browseros/server/resources"
@@ -179,7 +233,7 @@ copy_operations:
         to: "bin/browseros-claw-server"
         optional: true
     type: "directory"
-    product: "browserclaw"
+    product: ["browserclaw", "goatbrowser"]
     managed: true
     required: true
     os: ["macos"]
@@ -194,7 +248,7 @@ copy_operations:
         to: "bin/browseros-claw-server"
         optional: true
     type: "directory"
-    product: "browserclaw"
+    product: ["browserclaw", "goatbrowser"]
     managed: true
     required: true
     os: ["macos"]
@@ -209,7 +263,7 @@ copy_operations:
         to: "bin/browseros-claw-server"
         optional: true
     type: "directory"
-    product: "browserclaw"
+    product: ["browserclaw", "goatbrowser"]
     managed: true
     required: true
     os: ["linux"]
@@ -224,7 +278,7 @@ copy_operations:
         to: "bin/browseros-claw-server"
         optional: true
     type: "directory"
-    product: "browserclaw"
+    product: ["browserclaw", "goatbrowser"]
     managed: true
     required: true
     os: ["linux"]
@@ -239,7 +293,7 @@ copy_operations:
         to: "bin/browseros-claw-server.exe"
         optional: true
     type: "directory"
-    product: "browserclaw"
+    product: ["browserclaw", "goatbrowser"]
     managed: true
     required: true
     os: ["windows"]

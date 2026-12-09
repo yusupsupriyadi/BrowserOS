@@ -12,7 +12,7 @@ from ..lib.notify import slack_subscriber
 from ..lib.paths import get_package_root
 from ..core.runner import StepExecutionError, run as run_steps
 from ..lib.utils import log_info, log_error
-from ..products import PRODUCTS
+from ..products import PRODUCTS, RELEASED_PRODUCT_IDS
 
 from ..release import (
     AVAILABLE_MODULES,
@@ -173,7 +173,11 @@ def list_releases(
         execute_module(release_ctx, ListModule())
         return
 
-    products = [_resolve_product(product)] if product else list(PRODUCTS.values())
+    products = (
+        [_resolve_product(product)]
+        if product
+        else [PRODUCTS[product_id] for product_id in RELEASED_PRODUCT_IDS]
+    )
     release_ctx = create_release_context("", product=product)
     log_info("📋 Listing available releases")
     execute_module(

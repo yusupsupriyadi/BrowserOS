@@ -19,6 +19,7 @@ from ...core.products import (
     BROWSEROS_BUG_REPORTER_EXTENSION_ID,
     BROWSEROS_CONTROLLER_EXTENSION_ID,
     BROWSERCLAW_EXTENSION_ID,
+    GOATBROWSER_EXTENSION_ID,
 )
 
 
@@ -59,6 +60,14 @@ class ExtensionSpec:
     env: Tuple[str, ...] = ()
     required_env: Tuple[str, ...] = ()
     env_dir: str = ""
+    # False for builds that are never published to R2 or the update feeds.
+    released: bool = True
+    # Release component whose version this build carries; defaults to name.
+    version_component: str = ""
+
+    @property
+    def component_id(self) -> str:
+        return self.version_component or self.name
 
     def crx_filename(self, version: str) -> str:
         return f"{self.name}-{version}.crx"
@@ -134,6 +143,22 @@ EXTENSION_SPECS: Tuple[ExtensionSpec, ...] = (
         required_env=("VITE_CLAW_POSTHOG_KEY",),
         env_dir="apps/claw-app",
     ),
+    # GoatBrowser's build of the same app. It is signed with GoatBrowser's own
+    # key and built without the upstream PostHog key, so it sends no analytics.
+    ExtensionSpec(
+        name="goatbrowser",
+        source=InRepoSource(path="packages/browseros-agent"),
+        pre_build="bun ci",
+        build="bun run --filter @browseros/claw-app build",
+        dist_path="apps/claw-app/dist/chrome-mv3",
+        manifest_path="apps/claw-app/package.json",
+        extension_id=GOATBROWSER_EXTENSION_ID,
+        signing_key_env="GOATBROWSER_KEY",
+        env=("NODE_ENV",),
+        env_dir="apps/claw-app",
+        released=False,
+        version_component="browserclaw",
+    ),
 )
 
 
@@ -146,7 +171,7 @@ def spec_by_name(name: str) -> ExtensionSpec:
 
 
 def select_specs(name: Optional[str]) -> Tuple[ExtensionSpec, ...]:
-    """Specs for one --name, or the whole table when name is None."""
+    """Specs for one --name, or every released spec when name is None."""
     if name is None:
-        return EXTENSION_SPECS
+        return tuple(spec for spec in EXTENSION_SPECS if spec.released)
     return (spec_by_name(name),)

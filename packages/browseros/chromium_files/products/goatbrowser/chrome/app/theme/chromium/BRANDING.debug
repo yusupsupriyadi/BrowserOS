@@ -1,0 +1,10 @@
+COMPANY_FULLNAME=GoatBrowser Development
+COMPANY_SHORTNAME=GoatBrowser Dev
+PRODUCT_FULLNAME=GoatBrowser Dev
+PRODUCT_SHORTNAME=GoatBrowser Dev
+PRODUCT_INSTALLER_FULLNAME=GoatBrowser Dev Installer
+PRODUCT_INSTALLER_SHORTNAME=GoatBrowser Dev Installer
+COPYRIGHT=Copyright @LASTCHANGE_YEAR@ GoatBrowser Development. All rights reserved.
+MAC_BUNDLE_ID=com.goatbrowser.dev.GoatBrowser
+MAC_CREATOR_CODE=Cr24
+MAC_TEAM_ID=

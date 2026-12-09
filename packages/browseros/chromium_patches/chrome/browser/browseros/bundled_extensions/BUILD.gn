@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/browseros/bundled_extensions/BUILD.gn b/chrome/browser/browseros/bundled_extensions/BUILD.gn
 new file mode 100644
-index 0000000000000000000000000000000000000000..dcc0720c667865f28b40801cd250c5aadcfe60d1
+index 0000000000000000000000000000000000000000..7c5956490fab911d0eecd8dcb1bb8852b53db78b
 --- /dev/null
 +++ b/chrome/browser/browseros/bundled_extensions/BUILD.gn
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,57 @@
 +# Copyright 2024 The Chromium Authors
 +# Use of this source code is governed by a BSD-style license that can be
 +# found in the LICENSE file.
@@ -19,19 +19,34 @@ index 0000000000000000000000000000000000000000..dcc0720c667865f28b40801cd250c5aa
 +# 3. Add the .crx file to the sources list below
 +# 4. Ensure the extension's manifest.json has an update_url for future updates
 +
-+_bundled_extensions_sources = [
-+  "bundled_extensions.json",
-+  "adlpneommgkgeanpaekgoaolcpncohkf.crx",  # Bug Reporter
-+]
++_bundled_extensions_sources = [ "bundled_extensions.json" ]
++
++# GoatBrowser bundles only its own build of the neo app, signed with its own
++# key: the bug reporter is signed upstream and reports to upstream BrowserOS,
++# and GoatBrowser also sets browseros_product_browserclaw.
++_bundles_upstream_extensions = !browseros_product_goatbrowser
++_bundles_neo_app =
++    _bundles_upstream_extensions && (browseros_allow_runtime_product_override ||
++                                     browseros_product_browserclaw)
++
++if (_bundles_upstream_extensions) {
++  _bundled_extensions_sources +=
++      [ "adlpneommgkgeanpaekgoaolcpncohkf.crx" ]  # Bug Reporter
++}
 +
 +if (browseros_allow_runtime_product_override || browseros_product_browseros) {
 +  _bundled_extensions_sources +=
 +      [ "bflpfmnmnokmjhmgnolecpppdbdophmk.crx" ]  # Agent
 +}
 +
-+if (browseros_allow_runtime_product_override || browseros_product_browserclaw) {
++if (_bundles_neo_app) {
 +  _bundled_extensions_sources +=
 +      [ "pjimfkbpehlcllblajnpfamdfjhhlgkc.crx" ]  # BrowserClaw
++}
++
++if (browseros_product_goatbrowser) {
++  _bundled_extensions_sources +=
++      [ "bnmlkdgadhlnficokjebikdaaobpekpo.crx" ]  # GoatBrowser
 +}
 +
 +if (!is_mac) {

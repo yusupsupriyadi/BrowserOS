@@ -31,6 +31,16 @@ SOURCE_RESOURCES = {
         extension_name="browserclaw",
         onboarding_component="claw-onboard",
     ),
+    # GoatBrowser builds the same neo server, extension and onboarding from
+    # this checkout; only its Chromium identity differs.
+    "goatbrowser": SourceResources(
+        product_id="goatbrowser",
+        server_component="claw-server-rust",
+        extension_component="browserclaw",
+        extension_name="goatbrowser",
+        onboarding_component="claw-onboard",
+        external_extension_names=(),
+    ),
 }
 
 

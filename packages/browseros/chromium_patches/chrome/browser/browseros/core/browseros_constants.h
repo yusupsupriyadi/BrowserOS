@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/browseros/core/browseros_constants.h b/chrome/browser/browseros/core/browseros_constants.h
 new file mode 100644
-index 0000000000000..e7b9a3a608cde
+index 0000000000000..3625524b4617e
 --- /dev/null
 +++ b/chrome/browser/browseros/core/browseros_constants.h
-@@ -0,0 +1,242 @@
+@@ -0,0 +1,277 @@
 +// Copyright 2024 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -17,6 +17,7 @@ index 0000000000000..e7b9a3a608cde
 +#include <vector>
 +
 +#include "base/command_line.h"
++#include "chrome/browser/browseros/buildflags.h"
 +#include "chrome/browser/browseros/core/browseros_product.h"
 +#include "chrome/browser/browseros/core/browseros_switches.h"
 +
@@ -37,13 +38,43 @@ index 0000000000000..e7b9a3a608cde
 +inline constexpr char kBugReporterExtensionId[] =
 +    "adlpneommgkgeanpaekgoaolcpncohkf";
 +
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++// GoatBrowser signs its own build of the neo app with its own key (kept by the
++// owner outside the repo), so the app has its own ID. Every BrowserClaw
++// behaviour keyed on this constant applies to it.
++inline constexpr char kBrowserClawExtensionId[] =
++    "bnmlkdgadhlnficokjebikdaaobpekpo";
++#else
 +inline constexpr char kBrowserClawExtensionId[] =
 +    "pjimfkbpehlcllblajnpfamdfjhhlgkc";
++#endif
 +
 +inline constexpr char kBrowserOSUpdateUrl[] =
 +    "https://cdn.browseros.com/extensions/update-manifest.xml";
 +inline constexpr char kBrowserOSAlphaUpdateUrl[] =
 +    "https://cdn.browseros.com/extensions/update-manifest.alpha.xml";
++
++// GoatBrowser bundles the extensions built from this fork. The feeds above
++// publish BrowserOS releases, which would replace them, so GoatBrowser reads no
++// remote extension config and gives catalog extensions an update URL that
++// Chromium's downloader skips (it never fetches data: URLs).
++inline constexpr bool kExtensionFeedsEnabled =
++    !BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER);
++inline constexpr char kNoExtensionUpdateUrl[] = "data:,";
++
++inline const char* ExtensionConfigUrl(bool alpha) {
++  if (!kExtensionFeedsEnabled) {
++    return "";
++  }
++  return alpha ? kBrowserOSAlphaConfigUrl : kBrowserOSConfigUrl;
++}
++
++inline const char* ExtensionUpdateUrl(bool alpha) {
++  if (!kExtensionFeedsEnabled) {
++    return kNoExtensionUpdateUrl;
++  }
++  return alpha ? kBrowserOSAlphaUpdateUrl : kBrowserOSUpdateUrl;
++}
 +
 +inline constexpr char kBrowserOSHost[] = "browseros";
 +
@@ -69,7 +100,11 @@ index 0000000000000..e7b9a3a608cde
 +
 +inline constexpr BrowserOSExtensionInfo kBrowserOSExtensions[] = {
 +    {kAgentExtensionId, false, false, BrowserOSExtensionProduct::kBrowserOS},
++#if !BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++    // GoatBrowser bundles no bug reporter: it is signed with an upstream key
++    // and reports to upstream BrowserOS.
 +    {kBugReporterExtensionId, true, false, BrowserOSExtensionProduct::kAll},
++#endif
 +    {kBrowserClawExtensionId, false, false,
 +     BrowserOSExtensionProduct::kBrowserClaw},
 +};

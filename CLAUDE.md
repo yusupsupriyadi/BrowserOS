@@ -65,6 +65,27 @@ To lift the freeze: delete the two hosts lines (or restore `hosts.bak` from the 
 then run `ipconfig /flushdns`. Updates return within about 15 minutes and bring back the
 monetized versions.
 
+### GoatBrowser (the fork's own browser)
+
+`bos_build` has a third product, `goatbrowser`: the neo stack (claw server, claw-app,
+onboarding) under its own identity, installable beside BrowserOS neo. The design is in
+`design/goatbrowser/browser-build-design.md`.
+
+- Identity: `%LOCALAPPDATA%\GoatBrowser`, its own GUIDs/CLSIDs, ProgIDs `GoatHTML`/`GoatPDF`,
+  scheme `goatbrowser`, ports CDP 9120 / proxy 9020 / server 9220.
+- It never takes upstream browser, server or extension updates, sends no native metrics, and
+  its server never rewrites agents' MCP configs or shared skills (`harnessReadOnly`).
+- Its app is claw-app signed with GoatBrowser's own key, extension ID
+  `bnmlkdgadhlnficokjebikdaaobpekpo`. The private key is
+  `%USERPROFILE%\.goatbrowser\extension-key.pem`, passed as `GOATBROWSER_KEY`. Never commit it;
+  losing it changes the ID and orphans the extension's data. It bundles no bug reporter.
+- Build on Windows (VS 2022 with ATL/MFC, Windows SDK 10.0.28000) from a clean commit, with
+  the Chromium checkout in `C:\src\goat\src` and `CHROME_BINARY` set for CRX packing:
+  `browseros build --preset release --product goatbrowser --arch x64 --provision none
+  --no-clean --resource-mode source --source-sha <HEAD> --no-sign --no-upload
+  --chromium-src C:\src\goat\src --gn-arg is_official_build=false`.
+- `tools/goatbrowser_icons.py` renders its icons from the claw-app mark paths.
+
 ## Repository layout
 
 - `packages/browseros/`: the Chromium fork. `chromium_patches/` and `series_patches/` are the

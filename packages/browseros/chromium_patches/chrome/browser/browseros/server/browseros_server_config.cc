@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/browseros/server/browseros_server_config.cc b/chrome/browser/browseros/server/browseros_server_config.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..c383a4374cc5a7bd4c4408c4efbdeb7d96acdc23
+index 0000000000000000000000000000000000000000..abede0012f637f356389ee06e521278fda343c52
 --- /dev/null
 +++ b/chrome/browser/browseros/server/browseros_server_config.cc
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,186 @@
 +// Copyright 2024 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -11,6 +11,7 @@ index 0000000000000000000000000000000000000000..c383a4374cc5a7bd4c4408c4efbdeb7d
 +#include "chrome/browser/browseros/server/browseros_server_config.h"
 +
 +#include "base/strings/stringprintf.h"
++#include "chrome/browser/browseros/buildflags.h"
 +#include "chrome/browser/browseros/core/browseros_product.h"
 +
 +namespace browseros {
@@ -40,7 +41,9 @@ index 0000000000000000000000000000000000000000..c383a4374cc5a7bd4c4408c4efbdeb7d
 +    FILE_PATH_LITERAL("browseros-claw-server"),
 +    FILE_PATH_LITERAL("config.json"),
 +    "/system/health",
-+    true,
++    // GoatBrowser ships the server built from this fork and must never swap
++    // in an upstream release from the appcast below.
++    !BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER),
 +    {
 +        // Isolate Claw OTA state under .browseros/BrowserClawServer/.
 +        FILE_PATH_LITERAL("BrowserClawServer"),
@@ -90,6 +93,11 @@ index 0000000000000000000000000000000000000000..c383a4374cc5a7bd4c4408c4efbdeb7d
 +
 +  base::DictValue flags;
 +  flags.Set("allow_remote_in_mcp", config.allow_remote_in_mcp);
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++  // GoatBrowser runs beside BrowserOS neo, which owns the agents' shared
++  // browseros-neo MCP entries and skills; its server must not repoint them.
++  flags.Set("harnessReadOnly", true);
++#endif
 +  root.Set("flags", std::move(flags));
 +
 +  base::DictValue instance;

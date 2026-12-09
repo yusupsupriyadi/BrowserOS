@@ -87,10 +87,10 @@ def build_extension_crx(
     elif not stamp_version:
         source_version = _manifest_version(manifest_path)
         expected = (
-            normalize_component_version(spec.name, version) if in_repo else version
+            normalize_component_version(spec.component_id, version) if in_repo else version
         )
         actual = (
-            component_version_from_package(spec.name, source_version)
+            component_version_from_package(spec.component_id, source_version)
             if in_repo
             else source_version
         )
