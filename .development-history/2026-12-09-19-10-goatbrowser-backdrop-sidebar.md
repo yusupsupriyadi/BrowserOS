@@ -43,11 +43,15 @@ request) a sidebar with no background of its own so it blends with the window.
 
 - Backdrop drops the space colour; it applies after a restart.
 - A forced app theme different from the browser's mode can mismatch the clear sidebar.
-- Not installed yet: the release build from `1ac385d66` was stopped by the session for low
-  memory (step 177/663); the installed GoatBrowser is still the 0.2.74 build. Verified on the
-  out-dir build only.
+- Installed: release from `1ac385d66` (29m 52s), installed `chrome.dll` hash = build, extension
+  0.2.75.0; in a scratch profile on the installed app the sidebar matches the frame (#D9DDDE),
+  `toggleSidebar` returns true, the backdrop shows one Mica colour (#EFF4F9).
+- The installed backdrop also showed Windows' own caption buttons faintly under GoatBrowser's
+  (DWM glass over the whole window). Fixed in `e87794853` (no whole-window glass; Mica still
+  shows, #EFF4F9 everywhere on the out-dir build) but not installed: its release build was
+  stopped by the session for low memory (step 164/665). The backdrop is off by default.
 
 ## Follow-up
 
-- Rerun `run-build2.ps1 -Sha 1ac385d66...` when memory allows, install, check the dll hash and
-  extension 0.2.75.
+- Rerun `run-build2.ps1 -Sha e87794853...` when memory allows, install, check the caption corner
+  with the backdrop on.
