@@ -13,6 +13,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import {
+  MenuSlotProvider,
+  useContextMenuArea,
+  useMenuSlot,
+} from './context-menu-area'
 
 /**
  * One sidebar line (design page 07, "Tab"): a 16px icon, the title in 13px,
@@ -45,47 +50,55 @@ export function SidebarRow({
   'aria-expanded'?: boolean
   'aria-label'?: string
 }) {
+  // A right-click on the row opens its "…" menu, when it has one.
+  const { slot, onContextMenu } = useContextMenuArea()
   return (
-    <li
-      className={cn(
-        'group/row relative flex h-9 items-center rounded-lg transition-colors',
-        active ? 'bg-card' : 'hover:bg-card/60',
-        className,
-      )}
-    >
-      {editing ?? (
-        <button
-          type="button"
-          onClick={onActivate}
-          aria-current={active ? 'page' : undefined}
-          aria-expanded={aria['aria-expanded']}
-          aria-label={aria['aria-label']}
-          className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg pr-1 pl-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span aria-hidden className="grid size-4 shrink-0 place-items-center">
-            {icon}
-          </span>
-          <span
-            className={cn(
-              'min-w-0 flex-1 truncate text-[13px] leading-5',
-              muted ? 'text-muted-foreground' : 'text-sidebar-foreground',
-            )}
+    <MenuSlotProvider value={slot}>
+      <li
+        onContextMenu={editing ? undefined : onContextMenu}
+        className={cn(
+          'group/row relative flex h-9 items-center rounded-lg transition-colors',
+          active ? 'bg-card' : 'hover:bg-card/60',
+          className,
+        )}
+      >
+        {editing ?? (
+          <button
+            type="button"
+            onClick={onActivate}
+            aria-current={active ? 'page' : undefined}
+            aria-expanded={aria['aria-expanded']}
+            aria-label={aria['aria-label']}
+            className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg pr-1 pl-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {label}
+            <span
+              aria-hidden
+              className="grid size-4 shrink-0 place-items-center"
+            >
+              {icon}
+            </span>
+            <span
+              className={cn(
+                'min-w-0 flex-1 truncate text-[13px] leading-5',
+                muted ? 'text-muted-foreground' : 'text-sidebar-foreground',
+              )}
+            >
+              {label}
+            </span>
+          </button>
+        )}
+        {trailing && !editing ? (
+          <span className="shrink-0 whitespace-nowrap pr-2.5 text-[12px] text-muted-foreground leading-4">
+            {trailing}
           </span>
-        </button>
-      )}
-      {trailing && !editing ? (
-        <span className="shrink-0 whitespace-nowrap pr-2.5 text-[12px] text-muted-foreground leading-4">
-          {trailing}
-        </span>
-      ) : null}
-      {actions && !editing ? (
-        <span className="flex shrink-0 items-center pr-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 has-[[data-popup-open]]:opacity-100">
-          {actions}
-        </span>
-      ) : null}
-    </li>
+        ) : null}
+        {actions && !editing ? (
+          <span className="flex shrink-0 items-center pr-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 has-[[data-popup-open]]:opacity-100">
+            {actions}
+          </span>
+        ) : null}
+      </li>
+    </MenuSlotProvider>
   )
 }
 
@@ -126,7 +139,10 @@ export function CloseButton({
   )
 }
 
-/** The "…" menu at the end of a row; its items come from the caller. */
+/**
+ * The "…" menu at the end of a row; its items come from the caller. It also
+ * opens at the pointer when its row (or the area around it) is right-clicked.
+ */
 export function SidebarRowMenu({
   label,
   children,
@@ -134,8 +150,45 @@ export function SidebarRowMenu({
   label: string
   children: ReactNode
 }) {
+  const slot = useMenuSlot()
+  const [open, setOpen] = useState(false)
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null)
+  // Read when the menu closes: a pointer-opened menu does not send focus to
+  // the hidden "…" button unless it was closed from the keyboard.
+  const openedAtPoint = useRef(false)
+
+  useEffect(() => {
+    if (!slot) return
+    const openAt = (at: { x: number; y: number }) => {
+      openedAtPoint.current = true
+      setPoint(at)
+      setOpen(true)
+    }
+    slot.current = openAt
+    return () => {
+      if (slot.current === openAt) slot.current = null
+    }
+  }, [slot])
+
+  const anchor = point
+    ? {
+        getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0),
+      }
+    : undefined
+
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (next && !openedAtPoint.current) setPoint(null)
+      }}
+      onOpenChangeComplete={(next) => {
+        if (next) return
+        openedAtPoint.current = false
+        setPoint(null)
+      }}
+    >
       <DropdownMenuTrigger
         aria-label={label}
         title={label}
@@ -143,7 +196,15 @@ export function SidebarRowMenu({
       >
         <Ellipsis aria-hidden className="size-3.5" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52 text-[13px]">
+      <DropdownMenuContent
+        align={anchor ? 'start' : 'end'}
+        sideOffset={anchor ? 2 : 4}
+        anchor={anchor}
+        finalFocus={(closeType) =>
+          !openedAtPoint.current || closeType === 'keyboard'
+        }
+        className="w-52 text-[13px]"
+      >
         {children}
       </DropdownMenuContent>
     </DropdownMenu>

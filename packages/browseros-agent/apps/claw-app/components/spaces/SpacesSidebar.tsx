@@ -15,6 +15,7 @@ import {
 import type { Space } from '@/modules/spaces/spaces.types'
 import { sidebarView, tabLabel } from '@/modules/spaces/spaces.view'
 import { ArchiveList } from './ArchiveList'
+import { MenuSlotProvider, useContextMenuArea } from './context-menu-area'
 import { FavoritesGrid } from './FavoritesGrid'
 import { MediaControls } from './MediaControls'
 import { SpaceBar } from './SpaceBar'
@@ -74,6 +75,10 @@ export function SpacesSidebar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [actions, state])
 
+  // A right-click on the list outside a row opens the space menu, which
+  // registers here from inside SpaceSection.
+  const spaceMenuArea = useContextMenuArea()
+
   if (!state || !actions || windowId === null) {
     return <div className="h-svh bg-sidebar" aria-busy />
   }
@@ -86,98 +91,106 @@ export function SpacesSidebar() {
       id="spaces-sidebar"
       className="flex h-svh flex-col bg-sidebar text-sidebar-foreground"
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2 pt-2 pb-2 [scrollbar-width:thin]">
-        <FavoritesGrid
-          favorites={state.favorites}
-          activeUrl={activeTab?.url}
-          onOpen={(favorite) => void actions.openFavorite(favorite, tabs)}
-          onRemove={(favorite) => void actions.removeFavorite(favorite.id)}
-        />
+      <MenuSlotProvider value={spaceMenuArea.slot}>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: right-click is a pointer shortcut to the space menu; its "…" button is the keyboard path. */}
+        <div
+          onContextMenu={spaceMenuArea.onContextMenu}
+          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2 pt-2 pb-2 [scrollbar-width:thin]"
+        >
+          <FavoritesGrid
+            favorites={state.favorites}
+            activeUrl={activeTab?.url}
+            onOpen={(favorite) => void actions.openFavorite(favorite, tabs)}
+            onRemove={(favorite) => void actions.removeFavorite(favorite.id)}
+          />
 
-        {view.chromePinned.length > 0 ? (
-          <ul aria-label="Pinned in the browser" className="flex flex-col">
-            {view.chromePinned.map((tab) => (
-              <SidebarRow
-                key={tab.id}
-                icon={<PageIcon url={tab.url} favIconUrl={tab.favIconUrl} />}
-                label={tabLabel(tab)}
-                active={!!tab.active}
-                onActivate={() => void actions.activateTab(tab.id as number)}
-              />
-            ))}
-          </ul>
-        ) : null}
+          {view.chromePinned.length > 0 ? (
+            <ul aria-label="Pinned in the browser" className="flex flex-col">
+              {view.chromePinned.map((tab) => (
+                <SidebarRow
+                  key={tab.id}
+                  icon={<PageIcon url={tab.url} favIconUrl={tab.favIconUrl} />}
+                  label={tabLabel(tab)}
+                  active={!!tab.active}
+                  onActivate={() => void actions.activateTab(tab.id as number)}
+                />
+              ))}
+            </ul>
+          ) : null}
 
-        {confirmDelete ? (
-          <div
-            role="alertdialog"
-            aria-labelledby="delete-space-title"
-            aria-describedby="delete-space-hint"
-            className="flex flex-col gap-2 rounded-lg bg-card p-3"
-          >
-            <p
-              id="delete-space-title"
-              className="font-semibold text-[13px] text-foreground leading-5"
+          {confirmDelete ? (
+            <div
+              role="alertdialog"
+              aria-labelledby="delete-space-title"
+              aria-describedby="delete-space-hint"
+              className="flex flex-col gap-2 rounded-lg bg-card p-3"
             >
-              Delete {confirmDelete.name}?
-            </p>
-            <p
-              id="delete-space-hint"
-              className="text-[13px] text-muted-foreground leading-5"
-            >
-              Its tabs stay open and leave the space. Its pinned tabs are
-              removed.
-            </p>
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                className="bg-destructive/10 text-red-ink hover:bg-destructive/20"
-                onClick={() => {
-                  const space = confirmDelete
-                  setConfirmDelete(null)
-                  void actions.deleteSpace(space)
-                }}
+              <p
+                id="delete-space-title"
+                className="font-semibold text-[13px] text-foreground leading-5"
               >
-                Delete space
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                autoFocus
-                onClick={() => setConfirmDelete(null)}
+                Delete {confirmDelete.name}?
+              </p>
+              <p
+                id="delete-space-hint"
+                className="text-[13px] text-muted-foreground leading-5"
               >
-                Keep it
-              </Button>
+                Its tabs stay open and leave the space. Its pinned tabs are
+                removed.
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  className="bg-destructive/10 text-red-ink hover:bg-destructive/20"
+                  onClick={() => {
+                    const space = confirmDelete
+                    setConfirmDelete(null)
+                    void actions.deleteSpace(space)
+                  }}
+                >
+                  Delete space
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  autoFocus
+                  onClick={() => setConfirmDelete(null)}
+                >
+                  Keep it
+                </Button>
+              </div>
             </div>
-          </div>
-        ) : null}
+          ) : null}
 
-        {archiveOpen ? (
-          <ArchiveList
-            archive={archive}
-            autoArchive={state.autoArchive}
-            onAutoArchiveChange={(after) => void actions.setAutoArchive(after)}
-            onRestore={(entry) => void actions.restore(entry)}
-            onClear={() => void actions.clearArchive()}
-          />
-        ) : (
-          <SpaceSection
-            state={state}
-            view={view}
-            actions={actions}
-            onDeleteSpace={() => setConfirmDelete(view.space)}
-            tabTitles={tabTitles}
-            anyMuted={tabs.some((tab) => tab.mutedInfo?.muted)}
-          />
-        )}
+          {archiveOpen ? (
+            <ArchiveList
+              archive={archive}
+              autoArchive={state.autoArchive}
+              onAutoArchiveChange={(after) =>
+                void actions.setAutoArchive(after)
+              }
+              onRestore={(entry) => void actions.restore(entry)}
+              onClear={() => void actions.clearArchive()}
+            />
+          ) : (
+            <SpaceSection
+              state={state}
+              view={view}
+              actions={actions}
+              onDeleteSpace={() => setConfirmDelete(view.space)}
+              tabTitles={tabTitles}
+              anyMuted={tabs.some((tab) => tab.mutedInfo?.muted)}
+            />
+          )}
 
-        {!archiveOpen && view.otherGroups.length > 0 ? (
-          <OtherGroups
-            groups={view.otherGroups}
-            onActivate={(tabId) => void actions.activateTab(tabId)}
-          />
-        ) : null}
-      </div>
+          {!archiveOpen && view.otherGroups.length > 0 ? (
+            <OtherGroups
+              groups={view.otherGroups}
+              onActivate={(tabId) => void actions.activateTab(tabId)}
+            />
+          ) : null}
+        </div>
+      </MenuSlotProvider>
 
       <MediaControls tabs={tabs} />
 
