@@ -16,6 +16,7 @@ import type { Space } from '@/modules/spaces/spaces.types'
 import { sidebarView, tabLabel } from '@/modules/spaces/spaces.view'
 import { ArchiveList } from './ArchiveList'
 import { FavoritesGrid } from './FavoritesGrid'
+import { MediaControls } from './MediaControls'
 import { SpaceBar } from './SpaceBar'
 import { SpaceSection } from './SpaceSection'
 import { PageIcon, SidebarRow } from './sidebar-rows'
@@ -177,6 +178,8 @@ export function SpacesSidebar() {
           />
         ) : null}
       </div>
+
+      <MediaControls tabs={tabs} />
 
       <SpaceBar
         spaces={state.spaces}
