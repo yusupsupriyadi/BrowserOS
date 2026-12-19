@@ -27,6 +27,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
+import { useShowSpaceName } from '@/lib/sidebar-settings'
 import { isGoatBrowser } from '@/modules/command-bar/browser-os'
 import type { SpacesActions } from '@/modules/spaces/spaces.actions'
 import { spaceNameProblem } from '@/modules/spaces/spaces.model'
@@ -185,152 +186,155 @@ export function SpaceSection({
     )
   }
 
+  const showSpaceName = useShowSpaceName()
+  const spaceMenu = (
+    <SidebarRowMenu label={`More for the ${space.name} space`}>
+      <DropdownMenuItem onClick={() => setRenaming(space.id)}>
+        <Pencil aria-hidden />
+        Rename space
+      </DropdownMenuItem>
+      <DropdownMenuGroup>
+        <DropdownMenuLabel>Icon</DropdownMenuLabel>
+        {/* A grid inside the menu, not a submenu: the side panel is
+          too narrow for a submenu to open beside its parent. */}
+        <DropdownMenuRadioGroup
+          value={space.icon}
+          onValueChange={(value) =>
+            void actions.setIcon(space.id, value as SpaceIcon)
+          }
+          className="grid grid-cols-6 gap-0.5 px-1 pb-1"
+        >
+          {SPACE_ICONS.map((icon) => {
+            const Glyph = SPACE_ICON_COMPONENTS[icon]
+            return (
+              <DropdownMenuRadioItem
+                key={icon}
+                value={icon}
+                aria-label={SPACE_ICON_LABELS[icon]}
+                title={SPACE_ICON_LABELS[icon]}
+                className="size-7 justify-center p-0 data-checked:bg-accent-tint data-checked:text-accent-ink [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
+              >
+                <Glyph aria-hidden />
+              </DropdownMenuRadioItem>
+            )
+          })}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuGroup>
+      {isGoatBrowser() ? (
+        <SpaceColorItems space={space} actions={actions} />
+      ) : null}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        onClick={() =>
+          void actions.addFolder(space.id).then((id) => setRenaming(id))
+        }
+      >
+        <FolderPlus aria-hidden />
+        New folder
+      </DropdownMenuItem>
+      {folders.length > 0 ? (
+        <>
+          <DropdownMenuItem
+            onClick={() => void actions.setAllFolders(space.id, true)}
+          >
+            <FolderOpen aria-hidden />
+            Expand all folders
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => void actions.setAllFolders(space.id, false)}
+          >
+            <FolderClosed aria-hidden />
+            Collapse all folders
+          </DropdownMenuItem>
+        </>
+      ) : null}
+      <DropdownMenuItem onClick={() => void actions.setAllMuted(true)}>
+        <VolumeX aria-hidden />
+        Mute all tabs
+      </DropdownMenuItem>
+      {anyMuted ? (
+        <DropdownMenuItem onClick={() => void actions.setAllMuted(false)}>
+          <Volume2 aria-hidden />
+          Unmute all tabs
+        </DropdownMenuItem>
+      ) : null}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        onClick={() => void actions.copySpaceAsMarkdown(space, view.tabs)}
+      >
+        <FileText aria-hidden />
+        Copy space as Markdown
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        disabled={index <= 0}
+        onClick={() => void actions.moveSpace(space.id, -1)}
+      >
+        <ChevronLeft aria-hidden />
+        Move left
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        disabled={index >= state.spaces.length - 1}
+        onClick={() => void actions.moveSpace(space.id, 1)}
+      >
+        <ChevronRight aria-hidden />
+        Move right
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      {/* Red words, not the kit's destructive variant: the menu's
+        glass surface forces that variant to a pale ink. */}
+      <DropdownMenuItem
+        disabled={state.spaces.length <= 1}
+        onClick={onDeleteSpace}
+        className="text-red-ink focus:text-red-ink [&_svg]:text-red-ink"
+      >
+        <Trash2 aria-hidden />
+        Delete space…
+      </DropdownMenuItem>
+    </SidebarRowMenu>
+  )
+
   return (
-    <section aria-labelledby="space-heading" className="flex flex-col">
-      <div className="group/space flex h-8 items-center gap-2 pr-1 pl-2.5">
-        {renaming === space.id ? (
-          <ul className="flex h-8 min-w-0 flex-1">
-            <li className="flex min-w-0 flex-1">
-              <RenameField
-                value={space.name}
-                label="Space name"
-                problem={(name) => spaceNameProblem(state, name, space.id)}
-                onSave={(name) => {
-                  setRenaming(null)
-                  void actions.renameSpace(space, name)
-                }}
-                onCancel={() => setRenaming(null)}
+    <section
+      aria-labelledby={showSpaceName ? 'space-heading' : undefined}
+      className="flex flex-col"
+    >
+      {showSpaceName ? (
+        <div className="group/space flex h-8 items-center gap-2 pr-1 pl-2.5">
+          {renaming === space.id ? (
+            <ul className="flex h-8 min-w-0 flex-1">
+              <li className="flex min-w-0 flex-1">
+                <RenameField
+                  value={space.name}
+                  label="Space name"
+                  problem={(name) => spaceNameProblem(state, name, space.id)}
+                  onSave={(name) => {
+                    setRenaming(null)
+                    void actions.renameSpace(space, name)
+                  }}
+                  onCancel={() => setRenaming(null)}
+                />
+              </li>
+            </ul>
+          ) : (
+            <>
+              <SpaceGlyph
+                aria-hidden
+                className="size-3 text-muted-foreground"
               />
-            </li>
-          </ul>
-        ) : (
-          <>
-            <SpaceGlyph aria-hidden className="size-3 text-muted-foreground" />
-            <h2
-              id="space-heading"
-              className="min-w-0 flex-1 truncate font-semibold text-[12px] text-muted-foreground leading-4"
-            >
-              {space.name}
-            </h2>
-            <span className="opacity-0 transition-opacity focus-within:opacity-100 group-hover/space:opacity-100 has-[[data-popup-open]]:opacity-100">
-              <SidebarRowMenu label={`More for the ${space.name} space`}>
-                <DropdownMenuItem onClick={() => setRenaming(space.id)}>
-                  <Pencil aria-hidden />
-                  Rename space
-                </DropdownMenuItem>
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>Icon</DropdownMenuLabel>
-                  {/* A grid inside the menu, not a submenu: the side panel is
-                      too narrow for a submenu to open beside its parent. */}
-                  <DropdownMenuRadioGroup
-                    value={space.icon}
-                    onValueChange={(value) =>
-                      void actions.setIcon(space.id, value as SpaceIcon)
-                    }
-                    className="grid grid-cols-6 gap-0.5 px-1 pb-1"
-                  >
-                    {SPACE_ICONS.map((icon) => {
-                      const Glyph = SPACE_ICON_COMPONENTS[icon]
-                      return (
-                        <DropdownMenuRadioItem
-                          key={icon}
-                          value={icon}
-                          aria-label={SPACE_ICON_LABELS[icon]}
-                          title={SPACE_ICON_LABELS[icon]}
-                          className="size-7 justify-center p-0 data-checked:bg-accent-tint data-checked:text-accent-ink [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
-                        >
-                          <Glyph aria-hidden />
-                        </DropdownMenuRadioItem>
-                      )
-                    })}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuGroup>
-                {isGoatBrowser() ? (
-                  <SpaceColorItems space={space} actions={actions} />
-                ) : null}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() =>
-                    void actions
-                      .addFolder(space.id)
-                      .then((id) => setRenaming(id))
-                  }
-                >
-                  <FolderPlus aria-hidden />
-                  New folder
-                </DropdownMenuItem>
-                {folders.length > 0 ? (
-                  <>
-                    <DropdownMenuItem
-                      onClick={() => void actions.setAllFolders(space.id, true)}
-                    >
-                      <FolderOpen aria-hidden />
-                      Expand all folders
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        void actions.setAllFolders(space.id, false)
-                      }
-                    >
-                      <FolderClosed aria-hidden />
-                      Collapse all folders
-                    </DropdownMenuItem>
-                  </>
-                ) : null}
-                <DropdownMenuItem
-                  onClick={() => void actions.setAllMuted(true)}
-                >
-                  <VolumeX aria-hidden />
-                  Mute all tabs
-                </DropdownMenuItem>
-                {anyMuted ? (
-                  <DropdownMenuItem
-                    onClick={() => void actions.setAllMuted(false)}
-                  >
-                    <Volume2 aria-hidden />
-                    Unmute all tabs
-                  </DropdownMenuItem>
-                ) : null}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() =>
-                    void actions.copySpaceAsMarkdown(space, view.tabs)
-                  }
-                >
-                  <FileText aria-hidden />
-                  Copy space as Markdown
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  disabled={index <= 0}
-                  onClick={() => void actions.moveSpace(space.id, -1)}
-                >
-                  <ChevronLeft aria-hidden />
-                  Move left
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  disabled={index >= state.spaces.length - 1}
-                  onClick={() => void actions.moveSpace(space.id, 1)}
-                >
-                  <ChevronRight aria-hidden />
-                  Move right
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                {/* Red words, not the kit's destructive variant: the menu's
-                    glass surface forces that variant to a pale ink. */}
-                <DropdownMenuItem
-                  disabled={state.spaces.length <= 1}
-                  onClick={onDeleteSpace}
-                  className="text-red-ink focus:text-red-ink [&_svg]:text-red-ink"
-                >
-                  <Trash2 aria-hidden />
-                  Delete space…
-                </DropdownMenuItem>
-              </SidebarRowMenu>
-            </span>
-          </>
-        )}
-      </div>
+              <h2
+                id="space-heading"
+                className="min-w-0 flex-1 truncate font-semibold text-[12px] text-muted-foreground leading-4"
+              >
+                {space.name}
+              </h2>
+              <span className="opacity-0 transition-opacity focus-within:opacity-100 group-hover/space:opacity-100 has-[[data-popup-open]]:opacity-100">
+                {spaceMenu}
+              </span>
+            </>
+          )}
+        </div>
+      ) : null}
 
       {view.pinned.length > 0 ? (
         <ul aria-label={`Pinned in ${space.name}`} className="flex flex-col">
@@ -379,7 +383,18 @@ export function SpaceSection({
         </ul>
       ) : null}
 
-      <div aria-hidden className="mx-2 my-2 h-px bg-sidebar-border" />
+      {showSpaceName ? (
+        <div aria-hidden className="mx-2 my-2 h-px bg-sidebar-border" />
+      ) : (
+        // With the name hidden the space menu moves onto the divider, so
+        // rename, icon, colour and the rest stay one hover away.
+        <div className="group/space my-1 flex h-6 items-center gap-1 pr-1 pl-2">
+          <div aria-hidden className="h-px flex-1 bg-sidebar-border" />
+          <span className="opacity-0 transition-opacity focus-within:opacity-100 group-hover/space:opacity-100 has-[[data-popup-open]]:opacity-100">
+            {spaceMenu}
+          </span>
+        </div>
+      )}
 
       <ul aria-label={`Open in ${space.name}`} className="flex flex-col">
         <SidebarRow

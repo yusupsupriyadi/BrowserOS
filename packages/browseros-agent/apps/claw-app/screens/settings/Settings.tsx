@@ -25,6 +25,7 @@ import { BackdropSetting } from './BackdropSetting'
 import { HelpSettings } from './HelpSettings'
 import { LinkRulesSettings } from './LinkRulesSettings'
 import { PrivacySettings } from './PrivacySettings'
+import { ShowSpaceNameSetting } from './ShowSpaceNameSetting'
 import { StorageSettings } from './StorageSettings'
 import { SettingRow, SettingsSection } from './settings.components'
 
@@ -216,6 +217,7 @@ function Appearance() {
         }
       />
       <BackdropSetting />
+      <ShowSpaceNameSetting />
     </SettingsSection>
   )
 }
