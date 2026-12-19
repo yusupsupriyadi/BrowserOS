@@ -25,23 +25,23 @@ const BAR_STYLE = `
   .bar {
     position: fixed; top: 10px; right: 12px; z-index: 2147483647;
     display: flex; gap: 4px; padding: 4px;
-    background: #FFFDF9; border: 1px solid #DDD8CD; border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(43, 42, 39, 0.12);
+    background: #fdfcff; border: 1px solid #dcd9e5; border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(30, 24, 52, 0.12);
     font: 500 12px/16px system-ui, sans-serif;
   }
   button {
     all: unset; cursor: pointer; padding: 5px 10px; border-radius: 7px;
-    color: #2B2A27;
+    color: #23212b;
   }
-  button:hover { background: #E7E3DA; }
+  button:hover { background: #e8e6ef; }
   button:focus-visible, select:focus-visible {
-    outline: 2px solid #3F6B3A; outline-offset: 1px;
+    outline: 2px solid #4a35b8; outline-offset: 1px;
   }
   select {
-    font: inherit; color: #2B2A27; background: transparent; border: 0;
+    font: inherit; color: #23212b; background: transparent; border: 0;
     cursor: pointer; padding: 4px 6px; border-radius: 7px;
   }
-  select:hover { background: #E7E3DA; }
+  select:hover { background: #e8e6ef; }
 `
 
 function addBar(kind: 'peek' | 'quick', spaces: PeekContextReply['spaces']) {

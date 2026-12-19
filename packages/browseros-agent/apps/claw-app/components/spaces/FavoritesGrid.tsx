@@ -13,7 +13,7 @@ import { PageIcon } from './sidebar-rows'
 /**
  * The favourites at the top of the sidebar (design page 07, "Situs
  * tersemat"): four tiles a row, 52 by 44 with radius 8 on the card surface,
- * the same in every space. The tile whose page is on screen gets the moss
+ * the same in every space. The tile whose page is on screen gets the violet
  * ring; the small cross removes a favourite.
  */
 export function FavoritesGrid({

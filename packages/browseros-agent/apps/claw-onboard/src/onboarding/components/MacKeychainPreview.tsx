@@ -48,7 +48,7 @@ export function MacKeychainPreview({ className }: { className?: string }) {
               strokeLinecap="round"
             />
           </svg>
-          {/* The requesting app's icon badge: the mark on its moss tile. */}
+          {/* The requesting app's icon badge: the app tile. */}
           <NeoMark
             tile
             detail="simple"

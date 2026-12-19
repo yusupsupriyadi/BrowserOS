@@ -11,10 +11,7 @@
  * provenance matters, and says "Awaiting user input" in amber words.
  */
 
-import {
-  GOAT_MARK_OFFSET,
-  GOAT_MARK_SIMPLE_PATH,
-} from '@/components/brand/goat-mark-paths'
+import { GOAT_MARK_SIMPLE_PATH } from '@browseros/shared/constants/goat-mark'
 import type { TakeoverContext } from './takeover.types'
 
 export interface TakeoverBarHandlers {
@@ -29,7 +26,7 @@ export interface TakeoverBar {
 
 // Inlined so the bar renders inside its shadow root without a
 // web-accessible-resource round trip or the page CSP blocking an <img>.
-const MARK_SVG = `<svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true" focusable="false"><path transform="${GOAT_MARK_OFFSET}" d="${GOAT_MARK_SIMPLE_PATH}" fill="currentColor" fill-rule="evenodd"/></svg>`
+const MARK_SVG = `<svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true" focusable="false"><path d="${GOAT_MARK_SIMPLE_PATH}" fill="currentColor" fill-rule="evenodd"/></svg>`
 
 // Lucide glyphs (hand, minus, chevron-right) at 14px, matching the app's icons.
 const icon = (paths: string) =>
@@ -42,18 +39,20 @@ const CHEVRON_ICON = icon('<path d="m9 18 6-6-6-6"/>')
 
 // The design's GoatBrowser tokens, scoped to the shadow root: the host page's
 // styles never reach in, so the bar carries its own light and dark values and
-// follows the visitor's colour scheme, as the extension pages do.
+// follows the visitor's colour scheme, as the extension pages do. The values
+// mirror entrypoints/newtab/styles.css (violet accent, lavender greys); keep
+// the two in step when the palette changes.
 export const TAKEOVER_BAR_CSS = `
 :host { all: initial; }
 /* The all:initial reset plus explicit display rules below outrank the UA
    [hidden] default, so force it or minimize leaves both states on screen. */
 [hidden] { display: none !important; }
 .nt-root {
-  --card: #fffdf9; --foreground: #2b2a27; --muted-foreground: #686358;
-  --border: #ddd8cd; --border-strong: #b9b2a3; --input: #8f887b;
-  --primary: #3f6b3a; --primary-foreground: #ffffff; --accent-ink: #35602f;
-  --amber: #b7791f; --amber-ink: #7a4e0b; --muted: #e7e3da; --ring: #3f6b3a;
-  --shadow: rgba(0, 0, 0, 0.1);
+  --card: #fdfcff; --foreground: #23212b; --muted-foreground: #615e70;
+  --border: #dcd9e5; --border-strong: #b4b0c2; --input: #8a8799;
+  --primary: #4a35b8; --primary-foreground: #ffffff; --accent-ink: #3d2b9e;
+  --amber: #b7791f; --amber-ink: #7a4e0b; --muted: #e8e6ef; --ring: #4a35b8;
+  --shadow: rgba(30, 24, 52, 0.12);
   position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2147483000;
   font-family: "Schibsted Grotesk Variable", "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-size: 14px; line-height: 21px; color: var(--foreground);
@@ -61,10 +60,10 @@ export const TAKEOVER_BAR_CSS = `
 }
 @media (prefers-color-scheme: dark) {
   .nt-root {
-    --card: #242320; --foreground: #e8e4dc; --muted-foreground: #a8a397;
-    --border: rgba(255, 248, 235, 0.14); --border-strong: #4c4943; --input: rgba(255, 248, 235, 0.4);
-    --primary: #8dbf7f; --primary-foreground: #14200f; --accent-ink: #a9d29c;
-    --amber: #e3a94a; --amber-ink: #edbe6e; --muted: #34322e; --ring: #8dbf7f;
+    --card: #23222b; --foreground: #e7e5ef; --muted-foreground: #a6a3b3;
+    --border: rgba(240, 236, 255, 0.14); --border-strong: #4b4856; --input: rgba(240, 236, 255, 0.4);
+    --primary: #ad9eff; --primary-foreground: #1a1240; --accent-ink: #c4b9ff;
+    --amber: #e3a94a; --amber-ink: #edbe6e; --muted: #29282f; --ring: #ad9eff;
     --shadow: rgba(0, 0, 0, 0.5);
   }
 }
@@ -98,8 +97,8 @@ export const TAKEOVER_BAR_CSS = `
 .nt-note::placeholder { color: var(--muted-foreground); opacity: 1; }
 .nt-handback { height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--primary);
   color: var(--primary-foreground); font-weight: 500; font-size: 14px; line-height: 21px; white-space: nowrap; }
-/* The design's 80% primary drops white text to 4.0:1; the darker moss keeps it
-   above AA while still reading as a hover. */
+/* A lighter hover would drop white text below AA; the deeper violet keeps it
+   above 4.5:1 while still reading as a hover. */
 .nt-handback:hover { background: var(--accent-ink); }
 .nt-handback:disabled { opacity: 0.5; cursor: default; }
 .nt-pill-btn { float: right; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 36px;

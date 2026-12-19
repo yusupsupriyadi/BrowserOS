@@ -20,7 +20,7 @@ import {
   settingsNavItem,
 } from './app-nav.data'
 
-// Shared by the text tabs and the Settings icon button: the moss tint marks
+// Shared by the text tabs and the Settings icon button: the violet tint marks
 // the current page with a filled shape as well as a colour change.
 const NAV_TARGET_CLASS =
   'outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring'

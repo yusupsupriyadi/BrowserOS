@@ -196,7 +196,7 @@ export function DemoNeoWindow({
             )}
           />
         </div>
-        <DemoNeoMark className="size-[22px] rounded-md" />
+        <DemoNeoMark size={22} />
       </div>
 
       {frame.pageShown ? (
@@ -299,7 +299,7 @@ export function DemoNeoWindow({
         </div>
       ) : (
         <div className="flex flex-1 items-center justify-center px-7 pt-5 pb-10">
-          <DemoNeoMark className="size-[72px] rounded-[18px] opacity-18" />
+          <DemoNeoMark size={72} className="opacity-18" />
         </div>
       )}
     </div>

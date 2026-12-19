@@ -30,6 +30,10 @@
       "types": "./src/constants/urls.ts",
       "default": "./src/constants/urls.ts"
     },
+    "./constants/goat-mark": {
+      "types": "./src/constants/goat-mark.ts",
+      "default": "./src/constants/goat-mark.ts"
+    },
     "./constants/paths": {
       "types": "./src/constants/paths.ts",
       "default": "./src/constants/paths.ts"

@@ -116,12 +116,13 @@ function Turn({ turn, first, reveal, onToggleItem }: TurnProps) {
   }
 
   if (bubbles.length === 0 && !typing) return null
-  // GoatBrowser speaks without bubbles: its mark heads the turn (48 px on the
+  // GoatBrowser speaks without bubbles: its app tile heads the turn (48 px on the
   // greeting, 32 px after) and the lines sit on the page. A reply above adds
   // 12 px, so a turn starts 28 px below the person's bubble.
   return (
     <div className={cn('flex shrink-0 items-start gap-4', !first && 'mt-3')}>
       <NeoMark
+        tile
         className={cn(
           'origin-[50%_60%] transition-transform duration-400 ease-out motion-reduce:transition-none',
           first ? 'size-12' : 'size-8',

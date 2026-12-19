@@ -10,12 +10,15 @@
  * palette via variables so `.dark` can flip the whole system by re-declaring
  * plain variables.
  *
- * Palette: GoatBrowser stone and moss. The values are the "GoatBrowser"
- * variable collection in design/goatbrowser/goatbrowser-ui.figcraft (Light
- * and Dark modes), where every variable is named after the property here:
- * change a value there first, then copy it. Moss green #3f6b3a is the one
+ * Palette: GoatBrowser violet and lavender grey. The values are the
+ * "GoatBrowser" variable collection in design/goatbrowser/goatbrowser-ui.figcraft
+ * (Light and Dark modes), where every variable is named after the property
+ * here: change a value there first, then copy it. Violet #4a35b8 is the one
  * saturated colour, kept for the active nav item, action links and primary
- * buttons; warm stone neutrals carry every surface and the ink scale.
+ * buttons; cool greys with a slight lavender tint carry every surface and the
+ * ink scale. The owner chose a purple gradient (#4a35b8 to #8466fa) as the
+ * brand on 2026-12-19; it is drawn only on the app tile and the brand mark,
+ * never on surfaces, because white text over its light end is under 4.5:1.
  *
  * `accent` deliberately equals `primary` in this app: the codebase
  * uses accent as the vivid brand color (pulse dots, emphasis text,
@@ -83,8 +86,8 @@
   --color-accent-tint: var(--accent-tint);
   --color-accent-tint-2: var(--accent-tint-2);
 
-  /* Cyanotype activity surface (the name predates the moss palette; the plate
-     is now deep moss). --on-cyanotype / --on-cyanotype-2 are the ink pair for
+  /* Cyanotype activity surface (the name predates the violet palette; the plate
+     is now deep violet). --on-cyanotype / --on-cyanotype-2 are the ink pair for
      that saturated plate (live-activity captions, the MCP endpoint strip).
      They are mapped EXPLICITLY: a plain custom property is
      not a Tailwind utility, and that failure is silent — `text-on-cyanotype`
@@ -351,7 +354,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Selection: tint with the accent so it reads as the moss palette, not the
+/* Selection: tint with the accent so it reads as the violet palette, not the
    browser's default blue.
    Foreground is pinned to ink so light-on-dark surfaces (the MCP URL block,
    for example) stay readable when selected. */
@@ -384,57 +387,57 @@ body {
 :root {
   color-scheme: light;
 
-  /* Stone and moss, Light mode. Warm stone neutrals step from --card (the
-     page, #fffdf9) down to --background and --muted; --input (#8f887b) is the
-     control boundary at 3.46:1 on the page, while --border (#ddd8cd) only
+  /* Violet and lavender grey, Light mode. The neutrals step from --card (the
+     page, #fdfcff) down to --background and --muted; --input (#8a8799) is the
+     control boundary at 3.42:1 on the page, while --border (#dcd9e5) only
      separates content and is never the sole edge of a control. */
-  --background: #f6f4ef;
-  --foreground: #2b2a27;
-  --card: #fffdf9;
-  --card-foreground: #2b2a27;
-  --popover: #fffdf9;
-  --popover-foreground: #2b2a27;
-  --primary: #3f6b3a;
+  --background: #f5f4f9;
+  --foreground: #23212b;
+  --card: #fdfcff;
+  --card-foreground: #23212b;
+  --popover: #fdfcff;
+  --popover-foreground: #23212b;
+  --primary: #4a35b8;
   --primary-foreground: #ffffff;
-  --secondary: #e8ede0;
-  --secondary-foreground: #35602f;
-  --muted: #e7e3da;
-  --muted-foreground: #686358;
-  --accent: #3f6b3a;
+  --secondary: #ebe8f8;
+  --secondary-foreground: #3d2b9e;
+  --muted: #e8e6ef;
+  --muted-foreground: #615e70;
+  --accent: #4a35b8;
   --accent-foreground: #ffffff;
   --destructive: #b13f2c;
   --destructive-foreground: #ffffff;
-  --border: #ddd8cd;
-  --input: #8f887b;
-  --ring: #3f6b3a;
-  --chart-1: #3f6b3a;
-  --chart-2: #6f8f58;
+  --border: #dcd9e5;
+  --input: #8a8799;
+  --ring: #4a35b8;
+  --chart-1: #4a35b8;
+  --chart-2: #8466fa;
   --chart-3: #c98f2e;
-  --chart-4: #d6b5a3;
-  --chart-5: #8a8478;
-  --sidebar: #efece5;
-  --sidebar-foreground: #2b2a27;
-  --sidebar-primary: #3f6b3a;
+  --chart-4: #c9b8e8;
+  --chart-5: #878497;
+  --sidebar: #eeedf4;
+  --sidebar-foreground: #23212b;
+  --sidebar-primary: #4a35b8;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #dfe7d6;
-  --sidebar-accent-foreground: #2f552b;
-  --sidebar-border: #ddd8cd;
-  --sidebar-ring: #3f6b3a;
+  --sidebar-accent: #e2ddf6;
+  --sidebar-accent-foreground: #35279a;
+  --sidebar-border: #dcd9e5;
+  --sidebar-ring: #4a35b8;
 
   /* shadcn's base radius, read only by vendored calc() offsets. Every
      rounded-* class comes from the explicit ramp in @theme instead. */
   --radius: 0.75rem;
 
-  /* Shadow colours for the indirection set up in @theme inline: a warm
-     brown-black so lifted surfaces sit on the stone page instead of reading
-     as a cool grey haze. */
-  --shadow-key: rgba(42, 34, 20, 0.05);
-  --shadow-ambient: rgba(42, 34, 20, 0.04);
-  --shadow-pop-key: rgba(42, 34, 20, 0.14);
-  --shadow-pop-ambient: rgba(42, 34, 20, 0.08);
-  --shot-ring: rgba(74, 63, 42, 0.12);
-  --shot-key: rgba(42, 34, 20, 0.45);
-  --shot-ambient: rgba(42, 34, 20, 0.12);
+  /* Shadow colours for the indirection set up in @theme inline: a violet
+     black so lifted surfaces sit in the same family as the lavender page
+     instead of reading as a neutral grey haze. */
+  --shadow-key: rgba(30, 24, 52, 0.05);
+  --shadow-ambient: rgba(30, 24, 52, 0.04);
+  --shadow-pop-key: rgba(30, 24, 52, 0.14);
+  --shadow-pop-ambient: rgba(30, 24, 52, 0.08);
+  --shot-ring: rgba(52, 44, 82, 0.12);
+  --shot-key: rgba(30, 24, 52, 0.45);
+  --shot-ambient: rgba(30, 24, 52, 0.12);
   /* Tailwind's three stock shadow alphas, verbatim, so overriding the stock
      scale in @theme is a no-op in light mode. */
   --shadow-tint-1: rgb(0 0 0 / 0.05);
@@ -442,54 +445,54 @@ body {
   --shadow-tint-3: rgb(0 0 0 / 0.25);
 
   /* Bespoke surfaces. ink-deep stays a dark chip in both themes (the replay
-     viewport pill). --mcp-endpoint is the moss brand chip on the MCP endpoint
-     strip, the same value in both themes. */
-  --bg-canvas: #f6f4ef;
-  --bg-sunken: #e7e3da;
-  --card-tint: #faf8f3;
-  --ink-deep: #262521;
-  --mcp-endpoint: #3f6b3a;
-  --border-2: #e7e3da;
+     viewport pill). --mcp-endpoint is the violet brand chip on the MCP
+     endpoint strip, the same value in both themes. */
+  --bg-canvas: #f5f4f9;
+  --bg-sunken: #e8e6ef;
+  --card-tint: #f9f8fc;
+  --ink-deep: #211f29;
+  --mcp-endpoint: #4a35b8;
+  --border-2: #e8e6ef;
   /* A real step deeper than --border, for focused inputs and separators that
      need weight on a raised panel. */
-  --border-strong: #b9b2a3;
+  --border-strong: #b4b0c2;
 
-  /* Elevated stone step so alternate rows, hover states and bg-sunken can
+  /* Elevated grey step so alternate rows, hover states and bg-sunken can
      differ from the base --muted value. */
-  --sky-tint-2: #e7e3da;
+  --sky-tint-2: #e8e6ef;
 
   /* Surround for embedded media (website thumbnails, the replay viewport).
      Transparent in light; dark paints a scrim so bright pages do not glare. */
   --media-scrim: transparent;
-  --ink: #2b2a27;
-  --ink-2: #4f4b44;
-  --ink-3: #686358;
-  /* --ink-4 is for icons and placeholders only: 3.7:1 on the page. Text that
-     carries meaning, such as timestamps, uses --ink-3. */
-  --ink-4: #8a8478;
-  --accent-2: #355c31;
-  --accent-ink: #35602f;
-  --accent-tint: #e8ede0;
-  --accent-tint-2: #d5e0c9;
-  --cyanotype-blue: #35602f;
-  --cyanotype-blue-hover: #2c4f28;
-  /* Ink pair for the saturated moss plate. Same value in both themes: the
+  --ink: #23212b;
+  --ink-2: #4a4757;
+  --ink-3: #615e70;
+  /* --ink-4 is for icons and placeholders only: 3.65:1 on the page. Text
+     that carries meaning, such as timestamps, uses --ink-3. */
+  --ink-4: #858296;
+  --accent-2: #3d2b9e;
+  --accent-ink: #3d2b9e;
+  --accent-tint: #ebe8f8;
+  --accent-tint-2: #d9d2f4;
+  --cyanotype-blue: #3d2b9e;
+  --cyanotype-blue-hover: #32237f;
+  /* Ink pair for the saturated violet plate. Same value in both themes: the
      plate is dark in both, so its ink does not invert. */
   --on-cyanotype: #ffffff;
   --on-cyanotype-2: rgba(255, 255, 255, 0.84);
-  --cyanotype-well: #ece8e0;
-  --cyanotype-border: #d6d0c4;
-  --cyanotype-ink: #23221f;
-  --cyanotype-muted: #5a554c;
-  --cyanotype-soft: #686358;
-  --cyanotype-rule: #e6e1d7;
-  --cyanotype-hover: #f2efe8;
+  --cyanotype-well: #ebe9f1;
+  --cyanotype-border: #d3d0de;
+  --cyanotype-ink: #1f1d26;
+  --cyanotype-muted: #56535f;
+  --cyanotype-soft: #615e70;
+  --cyanotype-rule: #e5e3ec;
+  --cyanotype-hover: #f1f0f6;
   --cyanotype-live: #16936f;
   --cyanotype-live-ink: #053b2e;
   --cyanotype-live-text: #0e6b55;
   --cyanotype-error: #a93a26;
   /* Status hues are earthy (teal-green, ochre, brick) so they stay apart
-     from the moss accent: "Done" must not read as a link. */
+     from the violet accent: "Done" must not read as a link. */
   --green: #1a8a70;
   --green-tint: #ddf0e8;
   --amber: #b7791f;
@@ -501,73 +504,74 @@ body {
   --red-ink: #953322;
   --blue: #2f6b8a;
 
-  /* Ledger table: a quiet stone header strip with muted labels. */
-  --ledger-head: #efece5;
-  --ledger-head-ink: #686358;
-  --ledger-band: #f2efe8;
-  --ledger-band-ink: #5a554c;
-  --ledger-border: #d6d0c4;
-  --ledger-divider: #e6e1d7;
-  --ledger-link: #35602f;
-  --ledger-ink: #23221f;
-  --ledger-ink-2: #4f4b44;
-  --ledger-ink-3: #686358;
+  /* Ledger table: a quiet grey header strip with muted labels. */
+  --ledger-head: #eeedf4;
+  --ledger-head-ink: #615e70;
+  --ledger-band: #f1f0f6;
+  --ledger-band-ink: #56535f;
+  --ledger-border: #d3d0de;
+  --ledger-divider: #e5e3ec;
+  --ledger-link: #3d2b9e;
+  --ledger-ink: #1f1d26;
+  --ledger-ink-2: #4a4757;
+  --ledger-ink-3: #615e70;
 }
-/* Stone and moss, Dark mode. The product calls this "Gray"; the stored value
-   and the compiled seam stay `dark`. The same warm stone family as light,
-   stepped down: the page (--card #242320) sits one plane above --background,
-   and --sidebar sits below it the way the window surface sits below the
-   content card. Moss lifts to #8dbf7f so it keeps its weight on dark stone.
+/* Violet and lavender grey, Dark mode. The product calls this "Gray"; the
+   stored value and the compiled seam stay `dark`. The same lavender grey
+   family as light, stepped down: the page (--card #23222b) sits one plane
+   above --background, and --sidebar sits below it the way the window surface
+   sits below the content card. Violet lifts to #ad9eff so it keeps its weight
+   on the dark greys.
 
    Every text token here clears WCAG AA (4.5:1) against --background, --card
-   and --sidebar. The focus ring is the moss accent: a focused control's 1px
-   border-ring edge is 7.4:1 against the page. */
+   and --sidebar. The focus ring is the violet accent: it is 6.8:1 against
+   the page. */
 .dark {
   color-scheme: dark;
-  --background: #1c1b19;
-  --foreground: #e8e4dc;
-  --card: #242320;
-  --card-foreground: #e8e4dc;
+  --background: #1b1a21;
+  --foreground: #e7e5ef;
+  --card: #23222b;
+  --card-foreground: #e7e5ef;
   /* A real elevation step above --card: dropdown-menu.tsx and select.tsx
      render `bg-popover/70` behind a backdrop blur, and a popover equal to the
      card would dissolve into the page under it. */
-  --popover: #2e2c28;
-  --popover-foreground: #e8e4dc;
-  --primary: #8dbf7f;
-  --primary-foreground: #14200f;
-  --secondary: #2a3326;
-  --secondary-foreground: #cfe3c6;
-  --muted: #2a2925;
-  --muted-foreground: #a8a397;
+  --popover: #2d2b36;
+  --popover-foreground: #e7e5ef;
+  --primary: #ad9eff;
+  --primary-foreground: #1a1240;
+  --secondary: #2c2842;
+  --secondary-foreground: #d6cffc;
+  --muted: #29282f;
+  --muted-foreground: #a6a3b3;
   /* accent == primary is the house convention (see the header comment). */
-  --accent: #8dbf7f;
-  --accent-foreground: #14200f;
+  --accent: #ad9eff;
+  --accent-foreground: #1a1240;
   --destructive: #f08a74;
-  --destructive-foreground: #1c1b19;
+  --destructive-foreground: #1b1a21;
   /* Hairlines stay opacity-based so they follow whatever surface they land
-     on; the warm white keeps them in the stone family. --input is the control
-     boundary (3.58:1 on the page). */
-  --border: rgba(255, 248, 235, 0.14);
-  --input: rgba(255, 248, 235, 0.4);
-  --ring: #8dbf7f;
-  --chart-1: #8dbf7f;
-  --chart-2: #b5d7a8;
+     on; the lavender white keeps them in the grey family. --input is the
+     control boundary. */
+  --border: rgba(240, 236, 255, 0.14);
+  --input: rgba(240, 236, 255, 0.4);
+  --ring: #ad9eff;
+  --chart-1: #ad9eff;
+  --chart-2: #cfc6ff;
   --chart-3: #e3a94a;
-  --chart-4: #e0bfb0;
-  --chart-5: #a8a397;
-  --sidebar: #171614;
-  --sidebar-foreground: #e8e4dc;
-  --sidebar-primary: #8dbf7f;
-  --sidebar-primary-foreground: #14200f;
-  --sidebar-accent: #2a3326;
-  --sidebar-accent-foreground: #b5d7a8;
-  --sidebar-border: rgba(255, 248, 235, 0.14);
-  --sidebar-ring: #8dbf7f;
+  --chart-4: #c9b8e8;
+  --chart-5: #a6a3b3;
+  --sidebar: #16151b;
+  --sidebar-foreground: #e7e5ef;
+  --sidebar-primary: #ad9eff;
+  --sidebar-primary-foreground: #1a1240;
+  --sidebar-accent: #2c2842;
+  --sidebar-accent-foreground: #cfc6ff;
+  --sidebar-border: rgba(240, 236, 255, 0.14);
+  --sidebar-ring: #ad9eff;
 
   /* Shadow colours. These are only reachable because @theme inline routes
      --shadow-card / --shadow-pop / the stock scale through variables; a
      literal value up there is baked at build time and nothing declared in
-     this block could touch it. Surface separation is small on dark stone, so
+     this block could touch it. Surface separation is small on dark grey, so
      shadows need real alpha to read at all. */
   --shadow-key: rgb(0 0 0 / 0.4);
   --shadow-ambient: rgb(0 0 0 / 0.28);
@@ -580,34 +584,34 @@ body {
   --shadow-tint-2: rgb(0 0 0 / 0.5);
   --shadow-tint-3: rgb(0 0 0 / 0.65);
 
-  --bg-canvas: #191816;
-  --bg-sunken: #121110;
-  --card-tint: #2a2925;
-  --ink-deep: #0e0d0c;
-  --mcp-endpoint: #3f6b3a;
-  --border-2: #36342f;
-  --border-strong: #4c4943;
-  --sky-tint-2: #302e2a;
+  --bg-canvas: #18171e;
+  --bg-sunken: #111015;
+  --card-tint: #29282f;
+  --ink-deep: #0d0c11;
+  --mcp-endpoint: #4a35b8;
+  --border-2: #35333e;
+  --border-strong: #4b4856;
+  --sky-tint-2: #2f2d37;
   --media-scrim: rgba(0, 0, 0, 0.5);
-  --ink: #e8e4dc;
-  --ink-2: #cbc6bc;
-  --ink-3: #a8a397;
-  --ink-4: #8a857b;
-  --accent-2: #a9d29c;
-  --accent-ink: #a9d29c;
-  --accent-tint: #2a3326;
-  --accent-tint-2: #34402f;
-  --cyanotype-blue: #2f5a2b;
-  --cyanotype-blue-hover: #386a33;
+  --ink: #e7e5ef;
+  --ink-2: #c9c6d4;
+  --ink-3: #a6a3b3;
+  --ink-4: #888596;
+  --accent-2: #c4b9ff;
+  --accent-ink: #c4b9ff;
+  --accent-tint: #2c2842;
+  --accent-tint-2: #373052;
+  --cyanotype-blue: #3d2b9e;
+  --cyanotype-blue-hover: #4a35b8;
   --on-cyanotype: #ffffff;
   --on-cyanotype-2: rgba(255, 255, 255, 0.84);
-  --cyanotype-well: #2a2925;
-  --cyanotype-border: #36342f;
-  --cyanotype-ink: #e8e4dc;
-  --cyanotype-muted: #cbc6bc;
-  --cyanotype-soft: #a8a397;
-  --cyanotype-rule: #302e2a;
-  --cyanotype-hover: #302e2a;
+  --cyanotype-well: #29282f;
+  --cyanotype-border: #35333e;
+  --cyanotype-ink: #e7e5ef;
+  --cyanotype-muted: #c9c6d4;
+  --cyanotype-soft: #a6a3b3;
+  --cyanotype-rule: #2f2d37;
+  --cyanotype-hover: #2f2d37;
   --cyanotype-live: #4cc9a6;
   --cyanotype-live-ink: #062a20;
   --cyanotype-live-text: #4cc9a6;
@@ -623,16 +627,16 @@ body {
   --red-ink: #f4a493;
   --blue: #7fb3cf;
 
-  --ledger-head: #24231f;
-  --ledger-head-ink: #a8a397;
-  --ledger-band: #23221e;
-  --ledger-band-ink: #b3aea4;
-  --ledger-border: #36342f;
-  --ledger-divider: #302e2a;
-  --ledger-link: #a9d29c;
-  --ledger-ink: #e8e4dc;
-  --ledger-ink-2: #cbc6bc;
-  --ledger-ink-3: #a8a397;
+  --ledger-head: #23222b;
+  --ledger-head-ink: #a6a3b3;
+  --ledger-band: #211f28;
+  --ledger-band-ink: #b2afbe;
+  --ledger-border: #35333e;
+  --ledger-divider: #2f2d37;
+  --ledger-link: #c4b9ff;
+  --ledger-ink: #e7e5ef;
+  --ledger-ink-2: #c9c6d4;
+  --ledger-ink-3: #a6a3b3;
 }
 
 /*
@@ -667,7 +671,7 @@ body {
   font-size: 14px;
   line-height: 21px;
 }
-/* Both actions are quiet moss words, as the design draws them. */
+/* Both actions are quiet violet words, as the design draws them. */
 .goat-diagnostics .diagnostics-actions {
   gap: 24px;
   padding-top: 4px;

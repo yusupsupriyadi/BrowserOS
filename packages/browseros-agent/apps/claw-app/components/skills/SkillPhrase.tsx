@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 /**
  * "use the neo-x skill", wrapping only between words (design text style GoatBrowser/Mono). The
- * skill name is one unbreakable piece in the moss ink, so the eye lands on it; it ellipsises only
+ * skill name is one unbreakable piece in the violet ink, so the eye lands on it; it ellipsises only
  * when it is wider than the line.
  */
 export function SkillPhrase({

@@ -16,19 +16,15 @@ import { GoatMark } from '@/components/brand/GoatMark'
 import { cn } from '@/lib/utils'
 import type { BadgeState } from './timeline'
 
-/** The GoatBrowser mark on a moss tile, as the app icon draws it. */
-export function DemoNeoMark({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'grid shrink-0 select-none place-items-center rounded-[22%] bg-primary text-primary-foreground [&>svg]:size-[64%]',
-        className,
-      )}
-    >
-      <GoatMark size={16} />
-    </span>
-  )
+/** The GoatBrowser app tile, as the demo's dock and window title draw it. */
+export function DemoNeoMark({
+  size,
+  className,
+}: {
+  size: number
+  className?: string
+}) {
+  return <GoatMark tile size={size} className={cn('select-none', className)} />
 }
 
 /**
@@ -208,7 +204,7 @@ export function NeoConnectedChip({ className }: { className?: string }) {
         className,
       )}
     >
-      <DemoNeoMark className="size-3.5 rounded-[4px]" />
+      <DemoNeoMark size={14} />
       GoatBrowser
       <Check aria-hidden className="size-[11px]" strokeWidth={2.5} />
     </span>

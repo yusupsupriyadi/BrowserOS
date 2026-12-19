@@ -82,7 +82,7 @@ export function PlaybackTransport({
           disabled={disabled}
           showTicks={false}
           // The design's thin scrubber: a 4px muted track with the played part
-          // in moss and a round moss handle, inside the full-height hit area.
+          // in violet and a round violet handle, inside the full-height hit area.
           className="h-8 rounded-none bg-transparent [&>div:first-child>div]:rounded-full [&>div:first-child>div]:bg-primary [&>div:first-child]:inset-y-[14px] [&>div:first-child]:rounded-full [&>div:first-child]:bg-muted [&_[role=slider]]:size-3 [&_[role=slider]]:bg-primary [&_[role=slider]]:ring-card"
         />
         {/* Same 10px inset as the slider's handle, so marks line up with time. */}

@@ -4,8 +4,11 @@
 
 /*
  * GoatBrowser onboarding palette (design file "goatbrowser-ui", variable
- * collection "GoatBrowser", Light mode): warm paper neutrals with one moss
- * accent.
+ * collection "GoatBrowser", Light mode): cool greys with a slight lavender
+ * tint and one violet accent. The owner's purple gradient (#4a35b8 to
+ * #8466fa) belongs to the app tile and brand mark only; text and controls use
+ * the flat #4a35b8, because white text over the gradient's light end is below
+ * 4.5:1.
  *
  * The shadcn primitives read --color-background, --color-foreground,
  * --color-primary, etc. We re-point those at plain app-palette variables so
@@ -14,7 +17,7 @@
  * .dark. The page itself sits on `card`, the surface the design draws the
  * onboarding screens on; `background` is the browser chrome tone.
  *
- * `accent` deliberately equals `primary`: the app uses accent as the moss
+ * `accent` deliberately equals `primary`: the app uses accent as the violet
  * brand colour (logo mark, emphasis text), not shadcn's pale hover tint.
  */
 @theme inline {
@@ -77,8 +80,8 @@
     system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --shadow-card: 0 1px 2px rgb(42 34 20 / 0.05), 0 1px 3px rgb(42 34 20 / 0.04);
-  --shadow-pop: 0 8px 30px rgb(42 34 20 / 0.14), 0 2px 8px rgb(42 34 20 / 0.08);
+  --shadow-card: 0 1px 2px rgb(30 24 52 / 0.05), 0 1px 3px rgb(30 24 52 / 0.04);
+  --shadow-pop: 0 8px 30px rgb(30 24 52 / 0.14), 0 2px 8px rgb(30 24 52 / 0.08);
   --animate-pulse-dot: pulse-dot 1.4s ease-in-out infinite;
   --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
   --animate-fade-in: fade-in 0.35s ease both;
@@ -177,40 +180,40 @@ body {
 
 :root {
   color-scheme: light;
-  --background: #f6f4ef;
-  --foreground: #2b2a27;
-  --card: #fffdf9;
-  --card-foreground: #2b2a27;
-  --popover: #fffdf9;
-  --popover-foreground: #2b2a27;
-  --primary: #3f6b3a;
+  --background: #f5f4f9;
+  --foreground: #23212b;
+  --card: #fdfcff;
+  --card-foreground: #23212b;
+  --popover: #fdfcff;
+  --popover-foreground: #23212b;
+  --primary: #4a35b8;
   --primary-foreground: #ffffff;
-  --secondary: #e8ede0;
-  --secondary-foreground: #35602f;
-  --muted: #e7e3da;
-  --muted-foreground: #686358;
-  --accent: #3f6b3a;
+  --secondary: #ebe8f8;
+  --secondary-foreground: #3d2b9e;
+  --muted: #e8e6ef;
+  --muted-foreground: #615e70;
+  --accent: #4a35b8;
   --accent-foreground: #ffffff;
   --destructive: #b13f2c;
   --destructive-foreground: #ffffff;
-  --border: #ddd8cd;
-  --input: #8f887b;
-  --ring: #3f6b3a;
+  --border: #dcd9e5;
+  --input: #8a8799;
+  --ring: #4a35b8;
 
-  --bg-canvas: #f6f4ef;
-  --bg-sunken: #e7e3da;
-  --card-tint: #faf8f3;
-  --border-2: #e7e3da;
-  --border-strong: #b9b2a3;
-  --ink-deep: #262521;
-  --ink: #2b2a27;
-  --ink-2: #4f4b44;
-  --ink-3: #686358;
-  --ink-4: #8a8478;
-  --accent-2: #355c31;
-  --accent-ink: #35602f;
-  --accent-tint: #e8ede0;
-  --accent-tint-2: #d5e0c9;
+  --bg-canvas: #f5f4f9;
+  --bg-sunken: #e8e6ef;
+  --card-tint: #f9f8fc;
+  --border-2: #e8e6ef;
+  --border-strong: #b4b0c2;
+  --ink-deep: #211f29;
+  --ink: #23212b;
+  --ink-2: #4a4757;
+  --ink-3: #615e70;
+  --ink-4: #858296;
+  --accent-2: #3d2b9e;
+  --accent-ink: #3d2b9e;
+  --accent-tint: #ebe8f8;
+  --accent-tint-2: #d9d2f4;
   --green: #1a8a70;
   --green-tint: #ddf0e8;
   --green-ink: #0f6652;
@@ -227,40 +230,40 @@ body {
    claw-app. */
 .dark {
   color-scheme: dark;
-  --background: #1c1b19;
-  --foreground: #e8e4dc;
-  --card: #242320;
-  --card-foreground: #e8e4dc;
-  --popover: #2e2c28;
-  --popover-foreground: #e8e4dc;
-  --primary: #8dbf7f;
-  --primary-foreground: #14200f;
-  --secondary: #2a3326;
-  --secondary-foreground: #cfe3c6;
-  --muted: #2a2925;
-  --muted-foreground: #a8a397;
-  --accent: #8dbf7f;
-  --accent-foreground: #14200f;
+  --background: #1b1a21;
+  --foreground: #e7e5ef;
+  --card: #23222b;
+  --card-foreground: #e7e5ef;
+  --popover: #2d2b36;
+  --popover-foreground: #e7e5ef;
+  --primary: #ad9eff;
+  --primary-foreground: #1a1240;
+  --secondary: #2c2842;
+  --secondary-foreground: #d6cffc;
+  --muted: #29282f;
+  --muted-foreground: #a6a3b3;
+  --accent: #ad9eff;
+  --accent-foreground: #1a1240;
   --destructive: #f08a74;
-  --destructive-foreground: #1c1b19;
-  --border: rgb(255 248 235 / 0.14);
-  --input: rgb(255 248 235 / 0.4);
-  --ring: #8dbf7f;
+  --destructive-foreground: #1b1a21;
+  --border: rgb(240 236 255 / 0.14);
+  --input: rgb(240 236 255 / 0.4);
+  --ring: #ad9eff;
 
-  --bg-canvas: #191816;
-  --bg-sunken: #121110;
-  --card-tint: #2a2925;
-  --border-2: #36342f;
-  --border-strong: #4c4943;
-  --ink-deep: #0e0d0c;
-  --ink: #e8e4dc;
-  --ink-2: #cbc6bc;
-  --ink-3: #a8a397;
-  --ink-4: #8a857b;
-  --accent-2: #a9d29c;
-  --accent-ink: #a9d29c;
-  --accent-tint: #2a3326;
-  --accent-tint-2: #34402f;
+  --bg-canvas: #18171e;
+  --bg-sunken: #111015;
+  --card-tint: #29282f;
+  --border-2: #35333e;
+  --border-strong: #4b4856;
+  --ink-deep: #0d0c11;
+  --ink: #e7e5ef;
+  --ink-2: #c9c6d4;
+  --ink-3: #a6a3b3;
+  --ink-4: #888596;
+  --accent-2: #c4b9ff;
+  --accent-ink: #c4b9ff;
+  --accent-tint: #2c2842;
+  --accent-tint-2: #373052;
   --green: #4cc9a6;
   --green-tint: #142824;
   --green-ink: #6fd8ba;

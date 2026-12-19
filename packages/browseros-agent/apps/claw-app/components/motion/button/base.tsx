@@ -47,9 +47,9 @@ export interface ButtonLinkProps extends Omit<
 type Ripple = { id: number; x: number; y: number; size: number };
 
 // The GoatBrowser button set (design page 03, "Tombol"): 36px tall, radius 8,
-// 14px medium text. Secondary is the quiet moss tint (as in Settings' "Clean up
+// 14px medium text. Secondary is the quiet violet tint (as in Settings' "Clean up
 // now"); outline is the neutral bordered button for actions that sit together.
-// Primary hovers to the deeper moss (accent-ink) instead of the design's 80%
+// Primary hovers to the deeper violet (accent-ink) instead of the design's 80%
 // primary, which drops white text to 4.0:1; focus is a solid 2px outline
 // because the design's half-strength halo is about 2.2:1 against the page.
 const VARIANT_CLASS: Record<ButtonVariant, string> = {

@@ -130,7 +130,7 @@ export function Skills() {
 
 // ---------------------------------------------------------------------------
 
-/** The page's one quiet action, a moss link with a plus (design "Tautan"). */
+/** The page's one quiet action, a violet link with a plus (design "Tautan"). */
 function MakeByHandLink({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className={TEXT_LINK_CLASS}>

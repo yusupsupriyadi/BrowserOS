@@ -115,7 +115,7 @@ function MenuBar({ name }: { name: string | null }) {
       {name ? (
         <i className="size-3 flex-none rounded-[3.5px] bg-[#717783]" />
       ) : (
-        <DemoNeoMark className="size-[15px] rounded-[4px]" />
+        <DemoNeoMark size={15} />
       )}
       <b className="font-bold text-[13px] leading-4">{name ?? 'GoatBrowser'}</b>
       <span className="flex-1" />
@@ -230,7 +230,7 @@ function Dock({
         )
       })}
       <div aria-hidden className="flex flex-col items-center gap-[5px]">
-        <DemoNeoMark className="size-11 rounded-[11px]" />
+        <DemoNeoMark size={44} />
         <RunningDot on />
       </div>
     </div>

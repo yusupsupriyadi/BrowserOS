@@ -7,7 +7,7 @@ import type { VisitedPage } from './task-detail.helpers'
 /**
  * The web pages a task went to (design page 07, "Pages it visited"): each as
  * a line with its icon, title and address, a rule between them, and Open as a
- * moss word at the right end.
+ * violet word at the right end.
  */
 export function PagesVisited({ pages }: { pages: VisitedPage[] }) {
   if (pages.length === 0) return null

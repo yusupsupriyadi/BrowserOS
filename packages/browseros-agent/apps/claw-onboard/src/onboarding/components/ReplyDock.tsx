@@ -64,7 +64,7 @@ export function ReplyDock({
 
 type ReplyItem = Exclude<DockItem, { kind: 'profile' }>
 
-/** Solid 2 px ring with a card-coloured gap: it reads on the moss fill too. */
+/** Solid 2 px ring with a card-coloured gap: it reads on the violet fill too. */
 const FOCUS_RING =
   'focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card'
 
