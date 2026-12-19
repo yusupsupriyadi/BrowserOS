@@ -7,8 +7,9 @@ from the "Ikon maskot" artwork in design/goatbrowser/goatbrowser-ui.figcraft.
 Its 64 unit square is the app tile itself: a purple gradient (bottom #4A35B8,
 top #8466FA) with rounded corners, the head in black and the eye in white.
 Below 32 px the simple drawing is used. This script writes every file bos_build
-copies for the goatbrowser product into resources/goatbrowser/icons/. Run it
-again after the mark changes:
+copies for the goatbrowser product into resources/goatbrowser/icons/, and the
+extension's icons into claw-app's public/icon/. Run it again after the mark
+changes:
 
     uv run python tools/goatbrowser_icons.py
 """
@@ -24,6 +25,8 @@ MARK_SOURCE = (
     / "browseros-agent/packages/shared/src/constants/goat-mark.ts"
 )
 OUT = PACKAGE_ROOT / "resources/goatbrowser/icons"
+# The GoatBrowser extension (claw-app) ships its own toolbar and page icons.
+EXTENSION_ICONS = PACKAGE_ROOT.parent / "browseros-agent/apps/claw-app/public/icon"
 
 VIEWBOX = 64.0
 WHITE = (255, 255, 255, 255)
@@ -239,7 +242,10 @@ def main() -> None:
     save("win/tiles/Logo.png", render(150))
     save("win/tiles/SmallLogo.png", render(70))
     write_svg()
-    print(f"Wrote GoatBrowser icons to {OUT}")
+    EXTENSION_ICONS.mkdir(parents=True, exist_ok=True)
+    for size in (16, 32, 48, 96, 128):
+        render(size).save(EXTENSION_ICONS / f"{size}.png")
+    print(f"Wrote GoatBrowser icons to {OUT} and {EXTENSION_ICONS}")
 
 
 if __name__ == "__main__":
