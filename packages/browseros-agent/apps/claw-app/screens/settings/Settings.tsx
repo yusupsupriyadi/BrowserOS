@@ -21,6 +21,7 @@ import {
 import { useNotificationPermission } from '@/modules/attention/attention.hooks'
 import { showTestNotification } from '@/modules/attention/attention-alerts'
 import { toastApiError } from '@/modules/toast/toast'
+import { AutoPipSetting } from './AutoPipSetting'
 import { BackdropSetting } from './BackdropSetting'
 import { HelpSettings } from './HelpSettings'
 import { LinkRulesSettings } from './LinkRulesSettings'
@@ -218,6 +219,7 @@ function Appearance() {
       />
       <BackdropSetting />
       <ShowSpaceNameSetting />
+      <AutoPipSetting />
     </SettingsSection>
   )
 }

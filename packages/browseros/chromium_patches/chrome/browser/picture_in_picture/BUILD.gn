@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/picture_in_picture/BUILD.gn b/chrome/browser/picture_in_picture/BUILD.gn
+index fb6ba680ced85767a06e4b627eba5c2d3008ea42..9eb9a39c01824c7b711077bf108ce6d3c1a5a236 100644
+--- a/chrome/browser/picture_in_picture/BUILD.gn
++++ b/chrome/browser/picture_in_picture/BUILD.gn
+@@ -99,6 +99,7 @@ source_set("impl") {
+     ":picture_in_picture",
+     "//base",
+     "//chrome/browser:browser_process",
++    "//chrome/browser/browseros:buildflags",
+     "//chrome/browser/content_settings:content_settings_factory",
+     "//chrome/browser/media/webrtc",
+     "//chrome/browser/permissions",

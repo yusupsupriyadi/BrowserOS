@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/metrics/BUILD.gn b/chrome/browser/metrics/BUILD.gn
+index 34da8786ae4429a83cf29ab9b3545b4f78de1b28..c1e3856509aba32522253221d85e2790bb81daaa 100644
+--- a/chrome/browser/metrics/BUILD.gn
++++ b/chrome/browser/metrics/BUILD.gn
+@@ -274,6 +274,8 @@ source_set("impl") {
+   deps = [
+     "//build/config/compiler:compiler_buildflags",
+     "//chrome/browser:browser_process_platform_part",
++    "//chrome/browser/browseros:buildflags",
++    "//third_party/blink/public/common:headers",
+     "//chrome/browser:chrome_browser_main",
+     "//chrome/browser:flags",
+     "//chrome/browser/content_settings:content_settings_factory",
