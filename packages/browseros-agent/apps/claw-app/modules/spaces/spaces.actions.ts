@@ -9,7 +9,6 @@
  * in storage and then in every window's group title).
  */
 
-import { showCommandBar } from '@/modules/command-bar/browser-os'
 import { toastSuccess } from '@/modules/toast/toast'
 import { setAutoArchive } from './spaces.auto-archive'
 import { spaceAsMarkdown } from './spaces.markdown'
@@ -127,11 +126,10 @@ export function spacesActions(windowId: number) {
     },
 
     /**
-     * "New Tab" opens GoatBrowser's command bar, as Ctrl+T does; browsers
-     * without it get a plain new tab in the space.
+     * "New Tab" opens a tab in the shown space. With no URL the tab loads the
+     * new tab page, which this app overrides with its home (the cockpit).
      */
     async newTab() {
-      if (await showCommandBar(windowId)) return
       await openInSpace(windowId, await shownSpace())
     },
 

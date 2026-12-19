@@ -40,9 +40,6 @@ function call<T>(
   })
 }
 
-export const showCommandBar = (windowId?: number) =>
-  call((api) => api.showCommandBar, [windowId], false)
-
 /** Opens `text` as the omnibox would in a new tab; -1 when it could not. */
 export const searchOrNavigate = (text: string, windowId?: number) =>
   call((api) => api.searchOrNavigate, [text, windowId], -1)
