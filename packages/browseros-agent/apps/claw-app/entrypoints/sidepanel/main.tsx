@@ -15,6 +15,7 @@ import { SpacesSidebar } from '@/components/spaces/SpacesSidebar'
 import { ThemeProvider } from '@/components/theme-provider'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { queryClient } from '@/modules/api/queryClient'
+import { ToastHost } from '@/modules/toast/ToastHost'
 import '../newtab/styles.css'
 
 async function start() {
@@ -32,6 +33,7 @@ async function start() {
         <TooltipProvider delay={0}>
           <ThemeProvider>
             <SpacesSidebar />
+            <ToastHost />
           </ThemeProvider>
         </TooltipProvider>
       </QueryClientProvider>
