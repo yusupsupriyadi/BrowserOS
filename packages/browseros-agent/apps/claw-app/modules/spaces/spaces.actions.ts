@@ -10,7 +10,9 @@
  */
 
 import { showCommandBar } from '@/modules/command-bar/browser-os'
+import { toastSuccess } from '@/modules/toast/toast'
 import { setAutoArchive } from './spaces.auto-archive'
+import { spaceAsMarkdown } from './spaces.markdown'
 import {
   addFavorite,
   addFolder,
@@ -160,6 +162,13 @@ export function spacesActions(windowId: number) {
     ) {
       const text = folderLinks(await loadSpaces(), spaceId, folderId, format)
       if (text) await navigator.clipboard.writeText(text)
+    },
+
+    async copySpaceAsMarkdown(space: Space, tabs: readonly Tab[]) {
+      const state = await loadSpaces()
+      const markdown = spaceAsMarkdown(state, space, tabs)
+      await navigator.clipboard.writeText(markdown)
+      toastSuccess('Space copied as Markdown')
     },
 
     /** Puts a pinned tab in a new folder; returns its id so it can be renamed. */

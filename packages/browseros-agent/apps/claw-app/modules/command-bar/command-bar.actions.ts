@@ -10,14 +10,20 @@
 
 import { spacesActions } from '@/modules/spaces/spaces.actions'
 import { spaceById } from '@/modules/spaces/spaces.model'
-import { loadSpaces, windowSpaceId } from '@/modules/spaces/spaces.storage'
+import {
+  loadPinnedTabs,
+  loadSpaces,
+  windowSpaceId,
+} from '@/modules/spaces/spaces.storage'
 import { addTabsToSpace, openInSpace } from '@/modules/spaces/spaces.tabs'
+import { sidebarView } from '@/modules/spaces/spaces.view'
 import { searchOrNavigate, toggleSidebar } from './browser-os'
 import type { CommandItem } from './command-bar.model'
 
 const FIXED_ACTIONS: readonly [string, string][] = [
   ['new-folder', 'New folder'],
   ['copy-link', 'Copy link'],
+  ['copy-space', 'Copy space as Markdown'],
   ['duplicate', 'Duplicate tab'],
   ['pin', 'Pin tab'],
   ['archive', 'Archive tab'],
@@ -172,6 +178,19 @@ export async function runItem(item: CommandItem, windowId: number) {
     case 'copy-link':
       if (isWeb(active?.url)) await actions.copyLink(active.url as string)
       return
+    case 'copy-space': {
+      // The same Today list the sidebar draws: the space's own open tabs,
+      // without the ones standing in for its pins.
+      const [state, tabs, groups, links] = await Promise.all([
+        loadSpaces(),
+        chrome.tabs.query({ windowId }),
+        chrome.tabGroups.query({ windowId }),
+        loadPinnedTabs(),
+      ])
+      const today = sidebarView(state, tabs, groups, space.id, links).tabs
+      await actions.copySpaceAsMarkdown(space, today)
+      return
+    }
     case 'duplicate':
       if (typeof active?.id === 'number') await actions.duplicateTab(active.id)
       return

@@ -7,6 +7,7 @@
 import {
   ChevronLeft,
   ChevronRight,
+  FileText,
   Folder,
   FolderClosed,
   FolderOpen,
@@ -290,6 +291,15 @@ export function SpaceSection({
                     Unmute all tabs
                   </DropdownMenuItem>
                 ) : null}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() =>
+                    void actions.copySpaceAsMarkdown(space, view.tabs)
+                  }
+                >
+                  <FileText aria-hidden />
+                  Copy space as Markdown
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   disabled={index <= 0}
