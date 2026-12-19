@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
-index 8432f4946834648a5f63ddee567ee63174e26b0f..4366f0432f63d3fdd7582226b0a96f01a4f66bd0 100644
+index 8432f4946834648a5f63ddee567ee63174e26b0f..dcef15a1fe18068a5ca4e079e53c7441d8e4c571 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixers.cc
 @@ -10,6 +10,7 @@
@@ -23,7 +23,7 @@ index 8432f4946834648a5f63ddee567ee63174e26b0f..4366f0432f63d3fdd7582226b0a96f01
  
  namespace {
  
-@@ -65,6 +72,108 @@ bool ChromeColorProviderUtilsCallbacks::ColorIdToCSSColorId(
+@@ -65,6 +72,111 @@ bool ChromeColorProviderUtilsCallbacks::ColorIdToCSSColorId(
  // .inc file serves to undefine the macros the first inclusion defined.
  #include "ui/color/color_id_map_macros.inc"
  
@@ -39,15 +39,18 @@ index 8432f4946834648a5f63ddee567ee63174e26b0f..4366f0432f63d3fdd7582226b0a96f01
 +  SkColor divider;
 +};
 +
++// Cool greys with a slight lavender tint, the neutrals of the GoatBrowser app
++// (claw-app's palette): the frame is the app sidebar's colour, since the
++// sidebar is drawn transparent over it.
 +constexpr GoatPalette kGoatLight = {
-+    SkColorSetRGB(0xEF, 0xEC, 0xE5), SkColorSetRGB(0xFF, 0xFD, 0xF9),
-+    SkColorSetRGB(0x2B, 0x2A, 0x27), SkColorSetRGB(0x68, 0x63, 0x58),
-+    SkColorSetRGB(0xE7, 0xE3, 0xDA), SkColorSetRGB(0xDD, 0xD8, 0xCD)};
++    SkColorSetRGB(0xEE, 0xED, 0xF4), SkColorSetRGB(0xFD, 0xFC, 0xFF),
++    SkColorSetRGB(0x23, 0x21, 0x2B), SkColorSetRGB(0x61, 0x5E, 0x70),
++    SkColorSetRGB(0xE4, 0xE2, 0xEC), SkColorSetRGB(0xDC, 0xD9, 0xE5)};
 +
 +constexpr GoatPalette kGoatDark = {
-+    SkColorSetRGB(0x1E, 0x1D, 0x1A), SkColorSetRGB(0x28, 0x27, 0x24),
-+    SkColorSetRGB(0xED, 0xEA, 0xE3), SkColorSetRGB(0xA9, 0xA3, 0x97),
-+    SkColorSetRGB(0x33, 0x31, 0x2D), SkColorSetRGB(0x3A, 0x38, 0x33)};
++    SkColorSetRGB(0x1D, 0x1C, 0x23), SkColorSetRGB(0x27, 0x26, 0x2F),
++    SkColorSetRGB(0xEC, 0xEA, 0xF4), SkColorSetRGB(0xA9, 0xA6, 0xB6),
++    SkColorSetRGB(0x30, 0x2E, 0x38), SkColorSetRGB(0x38, 0x36, 0x3F)};
 +
 +void AddGoatBrowserColorMixer(ui::ColorProvider* provider,
 +                              const ui::ColorProviderKey& key) {
@@ -72,8 +75,8 @@ index 8432f4946834648a5f63ddee567ee63174e26b0f..4366f0432f63d3fdd7582226b0a96f01
 +    const float share = dark ? 0.16f : 0.12f;
 +    kStone = color_utils::AlphaBlend(*key.goat_window_accent, kStone, share);
 +    kHover = color_utils::AlphaBlend(*key.goat_window_accent, kHover, share);
-+    kMuted = dark ? SkColorSetRGB(0xB3, 0xAD, 0xA1)
-+                  : SkColorSetRGB(0x57, 0x52, 0x4A);
++    kMuted = dark ? SkColorSetRGB(0xB5, 0xB2, 0xC1)
++                  : SkColorSetRGB(0x4F, 0x4C, 0x5C);
 +  }
 +
 +  // A translucent window (the backdrop switch) shows the Windows backdrop
@@ -132,7 +135,7 @@ index 8432f4946834648a5f63ddee567ee63174e26b0f..4366f0432f63d3fdd7582226b0a96f01
  }  // namespace
  
  void AddChromeColorMixers(ui::ColorProvider* provider,
-@@ -88,6 +197,10 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+@@ -88,6 +200,10 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
    // Must be the last one in order to override other mixer colors.
    AddNativeChromeColorMixer(provider, key);
  
