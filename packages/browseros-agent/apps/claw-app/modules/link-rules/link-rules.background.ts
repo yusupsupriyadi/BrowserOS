@@ -10,13 +10,9 @@
  */
 
 import { isGoatBrowser, setBrowserPref } from '@/modules/command-bar/browser-os'
+import { LINK_RULES_PREF } from '@/modules/goatbrowser/goatbrowser-prefs'
 import { loadSpaces, SPACES_KEY } from '@/modules/spaces/spaces.storage'
-import {
-  browserRules,
-  LINK_RULES_KEY,
-  LINK_RULES_PREF,
-  parseRules,
-} from './link-rules.model'
+import { browserRules, LINK_RULES_KEY, parseRules } from './link-rules.model'
 
 export async function syncLinkRules() {
   const [stored, state] = await Promise.all([

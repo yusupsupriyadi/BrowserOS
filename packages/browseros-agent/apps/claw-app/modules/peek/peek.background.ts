@@ -24,9 +24,14 @@ import { isPinnedUrl, spaceById } from '@/modules/spaces/spaces.model'
 import {
   loadPinnedTabs,
   loadSpaces,
+  setWindowSpaceId,
   windowSpaceId,
 } from '@/modules/spaces/spaces.storage'
-import { openInSpace, switchSpace } from '@/modules/spaces/spaces.tabs'
+import {
+  addTabsToSpace,
+  openInSpace,
+  switchSpace,
+} from '@/modules/spaces/spaces.tabs'
 import { peekBounds } from './peek.model'
 
 /** Peek window id to the window it was opened from (session storage). */
@@ -102,27 +107,31 @@ async function openPeek(url: string, sourceWindowId: number) {
  * person picked one, else in the space that window shows. Filing the tab
  * into another space makes the window switch to it, as activating any tab of
  * a space does.
+ *
+ * The window is the one the Peek came from. When that one has closed, the
+ * last focused normal window takes the page; when no normal window is left, a
+ * new one opens on it, filed into the space.
  */
 export async function expandToSpace(tab: chrome.tabs.Tab, spaceId?: string) {
   const url = tab.url
   if (!url) return
-  const peeks = await peekWindows()
-  let target: number | undefined = peeks[String(tab.windowId)]
-  if (typeof target !== 'number') {
-    const last = await chrome.windows
-      .getLastFocused({ windowTypes: ['normal'] })
-      .catch(() => null)
-    target = last?.id
-  }
+  const state = await loadSpaces()
+  const target = await expandTarget(tab.windowId)
+  const space =
+    (spaceId ? spaceById(state, spaceId) : undefined) ??
+    (typeof target === 'number'
+      ? spaceById(state, await windowSpaceId(target, state))
+      : undefined) ??
+    state.spaces[0]
+
   if (typeof target !== 'number') {
     const made = await chrome.windows.create({ url, type: 'normal' })
-    target = made?.id
-  } else {
-    const state = await loadSpaces()
-    const space =
-      (spaceId ? spaceById(state, spaceId) : undefined) ??
-      spaceById(state, await windowSpaceId(target, state)) ??
-      state.spaces[0]
+    const madeTab = made?.tabs?.[0]?.id
+    if (space && typeof made?.id === 'number' && typeof madeTab === 'number') {
+      await addTabsToSpace([madeTab], made.id, space)
+      await setWindowSpaceId(made.id, space.id)
+    }
+  } else if (space) {
     const tabId = await openInSpace(target, space, url)
     // The new tab came forward before it joined its group, so the window has
     // not followed it into another space yet.
@@ -133,8 +142,25 @@ export async function expandToSpace(tab: chrome.tabs.Tab, spaceId?: string) {
       }
     }
     await chrome.windows.update(target, { focused: true })
+  } else {
+    await chrome.tabs.create({ windowId: target, url, active: true })
+    await chrome.windows.update(target, { focused: true })
   }
   await chrome.windows.remove(tab.windowId).catch(() => {})
+}
+
+/** The normal window an expanded Peek goes to, or undefined when none is left. */
+async function expandTarget(peekWindowId: number | undefined) {
+  const peeks = await peekWindows()
+  const source = peeks[String(peekWindowId)]
+  if (typeof source === 'number') {
+    const alive = await chrome.windows.get(source).catch(() => null)
+    if (alive) return source
+  }
+  const last = await chrome.windows
+    .getLastFocused({ windowTypes: ['normal'] })
+    .catch(() => null)
+  return typeof last?.id === 'number' ? last.id : undefined
 }
 
 export function registerPeek() {
@@ -147,12 +173,26 @@ export function registerPeek() {
     }
     const msg = message as PeekMessage
     const work = (async () => {
+      // context and open work from any window; expand, move, close only from
+      // Peek or quick-link windows.
+      if (msg.type === 'goat-peek:context') {
+        return contextFor(tab)
+      }
+      if (msg.type === 'goat-peek:open') {
+        await openPeek(msg.url, tab.windowId)
+        return true
+      }
+
+      // Remaining messages (expand, move, close) only work in Peek or quick-link windows
+      const [peeks, quick] = await Promise.all([
+        peekWindows(),
+        getQuickLinkWindows(),
+      ])
+      const isLinkWindow =
+        String(tab.windowId) in peeks || quick.includes(tab.windowId)
+      if (!isLinkWindow) return false
+
       switch (msg.type) {
-        case 'goat-peek:context':
-          return contextFor(tab)
-        case 'goat-peek:open':
-          await openPeek(msg.url, tab.windowId)
-          return true
         case 'goat-peek:expand':
           await expandToSpace(tab)
           return true

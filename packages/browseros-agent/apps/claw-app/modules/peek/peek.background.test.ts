@@ -5,7 +5,7 @@ import {
   SPACES_KEY,
   windowSpaceId,
 } from '@/modules/spaces/spaces.storage'
-import { contextFor, expandToSpace } from './peek.background'
+import { contextFor, expandToSpace, PEEK_WINDOWS_KEY } from './peek.background'
 
 const originalChrome = (globalThis as { chrome?: unknown }).chrome
 const state = {
@@ -22,11 +22,18 @@ state.pinned = { home: [], work: [] }
 let created: { windowId?: number; url?: string }[]
 let titled: string[]
 let removed: number[]
+let session: Record<string, unknown>
+
+/** The installed mock, for tests that change one of its methods. */
+const mockWindows = () =>
+  (globalThis as unknown as { chrome: { windows: Record<string, unknown> } })
+    .chrome.windows
 
 beforeEach(() => {
   created = []
   titled = []
   removed = []
+  session = {}
   const local: Record<string, unknown> = {
     [SPACES_KEY]: structuredClone(state),
   }
@@ -38,8 +45,12 @@ beforeEach(() => {
   })
   ;(globalThis as { chrome?: unknown }).chrome = {
     runtime: {},
-    storage: { local: area(local), session: area({}) },
+    storage: { local: area(local), session: area(session) },
     windows: {
+      get: async (id: number) => {
+        if (id === 3 || id === 9) return { id, type: 'normal' }
+        throw new Error('Window not found')
+      },
       getLastFocused: async () => ({ id: 3, type: 'normal' }),
       getAll: async () => [{ id: 3, type: 'normal' }],
       update: async () => ({}),
@@ -97,5 +108,43 @@ describe('quick-link windows', () => {
     expect(removed).toEqual([9])
     // The window now shows Work, the space the page went into.
     expect(await windowSpaceId(3, await loadSpaces())).toBe('work')
+  })
+
+  it('opens a Peek in the last focused window when its own window closed', async () => {
+    // Peek window 9 came from window 5, which is gone; 3 was focused last.
+    session[PEEK_WINDOWS_KEY] = { '9': 5 }
+    await expandToSpace({
+      id: 1,
+      windowId: 9,
+      url: 'https://a.test/',
+    } as chrome.tabs.Tab)
+    expect(created).toEqual([
+      { windowId: 3, url: 'https://a.test/', active: true },
+    ] as never)
+    expect(removed).toEqual([9])
+  })
+
+  it('opens a new window on the page, once, when no normal window is left', async () => {
+    const windows: unknown[] = []
+    Object.assign(mockWindows(), {
+      getLastFocused: async () => {
+        throw new Error('No window')
+      },
+      create: async (options: unknown) => {
+        windows.push(options)
+        return { id: 10, tabs: [{ id: 77 }] }
+      },
+    })
+    await expandToSpace({
+      id: 1,
+      windowId: 9,
+      url: 'https://a.test/',
+    } as chrome.tabs.Tab)
+    expect(windows).toEqual([{ url: 'https://a.test/', type: 'normal' }])
+    // The window's own tab carries the page; no second copy is opened.
+    expect(created).toEqual([])
+    expect(titled).toEqual(['Personal'])
+    expect(await windowSpaceId(10, await loadSpaces())).toBe('home')
+    expect(removed).toEqual([9])
   })
 })

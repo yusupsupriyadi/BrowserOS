@@ -11,6 +11,7 @@ import { Input } from '@/components/motion/input'
 import { useSpacesStore } from '@/components/spaces/use-spaces'
 import { isGoatBrowser } from '@/modules/command-bar/browser-os'
 import {
+  displayHost,
   LINK_RULES_KEY,
   type LinkRule,
   normalizeHost,
@@ -97,7 +98,7 @@ function LinkRulesSection() {
                   className="flex h-9 items-center gap-3 text-[13px]"
                 >
                   <span className="min-w-0 flex-1 truncate text-foreground">
-                    {rule.host}
+                    {displayHost(rule.host)}
                   </span>
                   <span className="shrink-0 text-muted-foreground">
                     {space ? `opens in ${space.name}` : 'space deleted'}

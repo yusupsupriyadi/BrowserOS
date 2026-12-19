@@ -15,10 +15,10 @@ import {
   isGoatBrowser,
   setBrowserPref,
 } from '@/modules/command-bar/browser-os'
+import { BACKDROP_PREF } from '@/modules/goatbrowser/goatbrowser-prefs'
 import { SettingRow } from './settings.components'
 
 const BACKDROP_ID = 'window-backdrop'
-const BACKDROP_PREF = 'browseros.goat.backdrop'
 
 export function BackdropSetting() {
   return isGoatBrowser() ? <BackdropRow /> : null

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { addSpace, createDefaultState } from '@/modules/spaces/spaces.model'
 import {
   browserRules,
+  displayHost,
   normalizeHost,
   parseRules,
   ruleFor,
@@ -64,5 +65,28 @@ describe('browserRules', () => {
         state,
       ),
     ).toBe(JSON.stringify([{ host: 'github.com', space: 'Work' }]))
+  })
+})
+
+describe('IDN hosts', () => {
+  it('stores a Unicode host in punycode', () => {
+    expect(normalizeHost('https://bücher.de/katalog')).toBe('xn--bcher-kva.de')
+    expect(normalizeHost('BÜCHER.de')).toBe('xn--bcher-kva.de')
+    expect(normalizeHost('xn--bcher-kva.de')).toBe('xn--bcher-kva.de')
+  })
+
+  it('does not take a host that starts with "http" for a scheme', () => {
+    expect(normalizeHost('httpbin.org/get')).toBe('httpbin.org')
+  })
+
+  it('shows a stored punycode host in Unicode', () => {
+    expect(displayHost('xn--bcher-kva.de')).toBe('bücher.de')
+    expect(displayHost('mail.xn--mnchen-3ya.de')).toBe('mail.münchen.de')
+    expect(displayHost('xn--fiqs8s')).toBe('中国')
+    expect(displayHost('github.com')).toBe('github.com')
+  })
+
+  it('shows a malformed punycode label as stored', () => {
+    expect(displayHost('xn--!!!.de')).toBe('xn--!!!.de')
   })
 })
