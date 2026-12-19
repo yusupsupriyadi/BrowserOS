@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index bfc981b7ee720c039cd927c5cfc717ed72fa1bd5..e04ba2dcbe098a2d7e3c3afd8dd341006b093d96 100644
+index bfc981b7ee720c039cd927c5cfc717ed72fa1bd5..6f11aa6210809b086431da03a27475b8e03dee86 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
 @@ -5,6 +5,7 @@
@@ -70,7 +70,20 @@ index bfc981b7ee720c039cd927c5cfc717ed72fa1bd5..e04ba2dcbe098a2d7e3c3afd8dd34100
    auto* vertical_tab_strip_state_controller =
        tabs::VerticalTabStripStateController::From(browser_view_->browser());
    if (vertical_tab_strip_state_controller) {
-@@ -2084,10 +2111,21 @@ void ToolbarView::OnShowForwardButtonChanged() {
+@@ -1674,6 +1701,12 @@ void ToolbarView::LayoutCommon() {
+ 
+   gfx::Insets interior_margin =
+       GetLayoutInsets(LayoutInset::TOOLBAR_INTERIOR_MARGIN);
++#if BUILDFLAG(BROWSEROS_PRODUCT_GOATBROWSER)
++  // 34 px controls plus 3 px above and below make the 40 px toolbar of the
++  // GoatBrowser window design.
++  interior_margin.set_top(3);
++  interior_margin.set_bottom(3);
++#endif
+ 
+   const bool is_trailing_contextual_tasks_visible =
+       IsTrailingContextualTasksButtonVisible();
+@@ -2084,10 +2117,21 @@ void ToolbarView::OnShowForwardButtonChanged() {
    InvalidateLayout();
  }
  
